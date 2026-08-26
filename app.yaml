@@ -1,0 +1,15 @@
+kind: wasmer.io/App.v0
+owner: syahlikurniawan332
+name: inkubis
+package: .
+
+capabilities:
+  database:
+    engine: postgres
+
+locality:
+  regions:
+    - fr-roub1
+
+scaling:
+  mode: single_concurrency
