@@ -13,3 +13,16 @@ locality:
 
 scaling:
   mode: single_concurrency
+
+jobs:
+  - name: migrate-and-seed
+    trigger: pre-deployment
+    action:
+      execute:
+        command: php
+        cli_args:
+          - artisan
+          - migrate
+          - --force
+          - --seed
+        timeout: 5m

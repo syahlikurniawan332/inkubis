@@ -16,35 +16,48 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::updateOrCreate(
+            ['email' => 'admin01@example.com'],
+            [
+                'name' => 'Admin 01',
+                'password' => bcrypt('password'),
+                'role' => 'admin',
+            ]
+        );
 
-        User::factory()->create([
-            'name' => 'Admin 01',
-            'email' => 'admin01@example.com',
-            'role' => 'admin',
-        ]);
-        User::factory()->create([
-            'name' => 'Tenant 01',
-            'email' => 'tenant01@example.com',
-        ]);
+        User::updateOrCreate(
+            ['email' => 'tenant01@example.com'],
+            [
+                'name' => 'Tenant 01',
+                'password' => bcrypt('password'),
+                'role' => 'tenant',
+            ]
+        );
 
-        InkubisStage::factory()->create([
-            'tahapan_inkubasi' => 'Pra-Kewirausahaan',
-            'deskripsi' => 'Tahap awal untuk mengembangkan ide bisnis.',
-        ]);
-        InkubisStage::factory()->create([
-            'tahapan_inkubasi' => 'Pra-Inkubasi',
-            'deskripsi' => 'Tahap awal untuk Seleksi Calon Tenant.',
-        ]);
-        InkubisStage::factory()->create([
-            'tahapan_inkubasi' => 'Masa-Inkubasi',
-            'deskripsi' => 'Tahap Klasikal dan Pembinaan Tenant.',
-        ]);
-        InkubisStage::factory()->create([
-            'tahapan_inkubasi' => 'Pasca-Inkubasi',
-            'deskripsi' => 'Tahap Monitoring dan Pelepasan menjadi Alumni Tenant.',
-        ]);
+        $stages = [
+            [
+                'tahapan_inkubasi' => 'Pra-Kewirausahaan',
+                'deskripsi' => 'Tahap awal untuk mengembangkan ide bisnis.',
+            ],
+            [
+                'tahapan_inkubasi' => 'Pra-Inkubasi',
+                'deskripsi' => 'Tahap awal untuk Seleksi Calon Tenant.',
+            ],
+            [
+                'tahapan_inkubasi' => 'Masa-Inkubasi',
+                'deskripsi' => 'Tahap Klasikal dan Pembinaan Tenant.',
+            ],
+            [
+                'tahapan_inkubasi' => 'Pasca-Inkubasi',
+                'deskripsi' => 'Tahap Monitoring dan Pelepasan menjadi Alumni Tenant.',
+            ],
+        ];
 
-        
+        foreach ($stages as $stage) {
+            InkubisStage::updateOrCreate(
+                ['tahapan_inkubasi' => $stage['tahapan_inkubasi']],
+                ['deskripsi' => $stage['deskripsi']]
+            );
+        }
     }
 }
