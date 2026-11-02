@@ -43,18 +43,39 @@ const showingNavigationDropdown = ref(false);
                                     Dashboard
                                 </NavLink>
                                 <NavLink
-                                    v-if="page.props.auth.user?.role === 'admin' || page.props.auth.user?.role === 'superadmin'"
+                                    v-if="page.props.auth.user?.role === 'admin' || page.props.auth.user?.role === 'super_admin'"
                                     :href="route('admin.kelola-user')"
                                     :active="route().current('admin.kelola-user')"
                                 >
                                     Manajemen User
                                 </NavLink>
                                 <NavLink
-                                    v-if="page.props.auth.user?.role === 'admin' || page.props.auth.user?.role === 'superadmin'"
+                                    v-if="page.props.auth.user?.role === 'admin' || page.props.auth.user?.role === 'super_admin'"
                                     :href="route('admin.kelola-program')"
                                     :active="route().current('admin.kelola-program')"
                                 >
                                     Manajemen Program
+                                </NavLink>
+                                <NavLink
+                                    v-if="page.props.auth.user?.role === 'admin' || page.props.auth.user?.role === 'super_admin'"
+                                    :href="route('admin.learning.index')"
+                                    :active="route().current('admin.learning.*')"
+                                >
+                                    Kelola Materi
+                                </NavLink>
+                                <NavLink
+                                    v-if="['user', 'tenant', 'staff'].includes(page.props.auth.user?.role)"
+                                    :href="route('learning.show', 'pra-inkubasi')"
+                                    :active="route().current('learning.show')"
+                                >
+                                    Materi Inkubasi
+                                </NavLink>
+                                <NavLink
+                                    v-if="page.props.auth.user?.role === 'tenant'"
+                                    :href="route('tenant.profile')"
+                                    :active="route().current('tenant.profile*')"
+                                >
+                                    Profil Usaha
                                 </NavLink>
                             </div>
                         </div>
@@ -91,7 +112,7 @@ const showingNavigationDropdown = ref(false);
                                         <DropdownLink
                                             :href="route('profile.edit')"
                                         >
-                                            Profile
+                                            Profil Akun
                                         </DropdownLink>
                                         <DropdownLink
                                             :href="route('logout')"
@@ -108,10 +129,9 @@ const showingNavigationDropdown = ref(false);
                         <!-- Hamburger -->
                         <div class="-me-2 flex items-center sm:hidden">
                             <button
-                                @click="
-                                    showingNavigationDropdown =
-                                        !showingNavigationDropdown
-                                "
+                                aria-label="Buka menu navigasi"
+                                :aria-expanded="showingNavigationDropdown"
+                                @click="showingNavigationDropdown = !showingNavigationDropdown"
                                 class="inline-flex items-center justify-center rounded-md p-2 text-gray-400 transition duration-150 ease-in-out hover:bg-gray-100 hover:text-gray-500 focus:bg-gray-100 focus:text-gray-500 focus:outline-none"
                             >
                                 <svg
@@ -165,6 +185,17 @@ const showingNavigationDropdown = ref(false);
                         </ResponsiveNavLink>
                     </div>
 
+                    <div v-if="['admin', 'super_admin'].includes(page.props.auth.user?.role)" class="space-y-1 pb-3">
+                        <ResponsiveNavLink :href="route('admin.kelola-user')" :active="route().current('admin.kelola-user')">Manajemen User</ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('admin.kelola-program')" :active="route().current('admin.kelola-program')">Manajemen Program</ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('admin.learning.index')" :active="route().current('admin.learning.*')">Kelola Materi</ResponsiveNavLink>
+                    </div>
+
+                    <div v-if="['user', 'tenant', 'staff'].includes(page.props.auth.user?.role)" class="space-y-1 pb-3">
+                        <ResponsiveNavLink :href="route('learning.show', 'pra-inkubasi')" :active="route().current('learning.show')">Materi Inkubasi</ResponsiveNavLink>
+                        <ResponsiveNavLink v-if="page.props.auth.user?.role === 'tenant'" :href="route('tenant.profile')" :active="route().current('tenant.profile*')">Profil Usaha</ResponsiveNavLink>
+                    </div>
+
                     <!-- Responsive Settings Options -->
                     <div class="border-t border-gray-200 pb-1 pt-4">
                         <div class="px-4">
@@ -178,7 +209,7 @@ const showingNavigationDropdown = ref(false);
 
                         <div class="mt-3 space-y-1">
                             <ResponsiveNavLink :href="route('profile.edit')">
-                                Profile
+                                Profil Akun
                             </ResponsiveNavLink>
                             <ResponsiveNavLink
                                 :href="route('logout')"

@@ -2,9 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\InkubisDocument;
-use App\Models\InkubisProgram;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -12,6 +9,11 @@ class InkubisTenant extends Model
 {
     /** @use HasFactory<\Database\Factories\InkubisTenantFactory> */
     use HasFactory;
+
+    protected function casts(): array
+    {
+        return ['social_media' => 'array', 'product_photos' => 'array'];
+    }
 
     // Kebalikan dari hasMany di Program
     public function inkubis()
@@ -35,5 +37,4 @@ class InkubisTenant extends Model
             'inkubis_document_id'        // FK di tabel pivot yang merujuk ke Dokumen
         )->withTimestamps();
     }
-
 }

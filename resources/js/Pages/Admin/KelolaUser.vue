@@ -1,4 +1,7 @@
 <script setup>
+import ConfirmDialog from '@/Components/ConfirmDialog.vue';
+import InputError from '@/Components/InputError.vue';
+import Modal from '@/Components/Modal.vue';
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
 import { Head, useForm } from "@inertiajs/vue3"; 
 import { ref, computed } from 'vue';
@@ -8,14 +11,13 @@ const props = defineProps({
     programs: Array
 })
 
-// --- STATE UI ---
-const roles = ['admin', 'staff', 'tenant', 'user'];
+const roleLabels = { super_admin: 'Super Admin', admin: 'Admin', staff: 'Staf', tenant: 'Tenant', user: 'Pengguna' };
+const roles = ['super_admin', 'admin', 'staff', 'tenant', 'user'];
 const activeTab = ref('user');
 const isModalOpen = ref(false);
 const isDeleteModalOpen = ref(false);
 const searchQuery = ref('');
 
-// --- STATE FORM (Inertia useForm) ---
 const form = useForm({
     id: null,
     name: '', 
@@ -24,10 +26,9 @@ const form = useForm({
     inkubator_id: null,
 });
 
-// --- LOGIC ---
 
 const filteredUsers = computed(() => {
-    // filter langsung dari props.users
+
     let data = props.users.filter(u => u.role === activeTab.value);
     if (searchQuery.value) {
         data = data.filter(u => 
@@ -41,10 +42,11 @@ const filteredUsers = computed(() => {
 
 
 const openEditModal = (user) => {
-    // Isi data form dengan user yang dipilih
+
     form.id = user.id;
     form.name = user.name;
     form.email = user.email;
+    form.clearErrors();
     form.role = user.role;
     form.inkubator_id = user.tenant?.inkubis_program_id || '';
     
@@ -52,22 +54,21 @@ const openEditModal = (user) => {
 };
 
 const updateUserRole = () => {
-    // Validasi sederhana sebelum kirim
+    if (form.processing) return;
+
     if (form.role === 'tenant' && !form.inkubator_id) {
-        alert('Tolong pilih Program Inkubator untuk user tenant.');
+        form.setError('inkubator_id', 'Pilih program tenant.');
         return;
     }
 
-    // Kirim data ke Laravel menggunakan PATCH
     form.patch(route('admin.updateRole', form.id), {
         onSuccess: () => {
             isModalOpen.value = false;
-            activeTab.value = form.role; // Pindah tab ke role baru setelah berhasil
+            activeTab.value = form.role;
             form.reset();
         },
         onFinish: () => {
-            console.log('Update role selesai');  
-          // Logika setelah selesai (opsional)
+
         },
     });
 };
@@ -79,21 +80,19 @@ const openDeleteModal = (user) => {
 };
 
 const confirmDelete = () => {
+    if (form.processing) return;
     if (!selectedUser.value) return;
 
-    // Kirim permintaan delete ke Laravel
     form.delete(route('admin.deleteUser', selectedUser.value.id), {
         onSuccess: () => {
             isDeleteModalOpen.value = false;
             selectedUser.value = null;
         },
         onFinish: () => {
-            console.log('Hapus user selesai');  
         },
     });
 };
 
-// Helper tampilan (Program Name)
 const getProgramName = (id) => {
     return props.programs
         .find(p => Number(p.id) === Number(id))
@@ -125,6 +124,7 @@ const roleDotStyle = (role) => {
 <template>
     <Head title="Manajemen User" />
     <AuthenticatedLayout>
+        
         <div class="p-8 bg-slate-50 min-h-screen">
             <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
                 <div>
@@ -145,7 +145,7 @@ const roleDotStyle = (role) => {
                 <button v-for="role in roles" :key="role" @click="activeTab = role"
                     :class="[ 'px-6 py-2 text-sm font-semibold rounded-lg capitalize transition-all', 
                     activeTab === role ? 'bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md' : 'text-slate-600 hover:bg-slate-200' ]">
-                    {{ role }}
+                    {{ roleLabels[role] }}
                 </button>
             </div>
 
@@ -179,7 +179,7 @@ const roleDotStyle = (role) => {
                             <td class="p-4 text-right">
                                 <div class="flex justify-end items-center gap-3">
 
-                                    <!-- Button Edit -->
+                                    
                                     <button 
                                         @click="openEditModal(user)" 
                                         class="text-indigo-600 font-bold hover:text-violet-700 transition-colors"
@@ -196,7 +196,7 @@ const roleDotStyle = (role) => {
                                         </svg>
                                     </button>
 
-                                    <!-- Button Delete -->
+                                    
                                     <button 
                                         @click="openDeleteModal(user)" 
                                         class="text-red-600 font-bold hover:text-red-800 transition-colors"
@@ -213,40 +213,8 @@ const roleDotStyle = (role) => {
                                         </svg>
                                     </button>
 
-                                    <!-- Delete Confirmation Modal -->
-                                    <div v-if="isDeleteModalOpen" 
-                                        class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-
-                                        <div class="bg-white rounded-2xl shadow-xl w-96 p-6 animate-fadeIn">
-                                            
-                                            <h2 class="text-lg font-bold text-gray-800 mb-3">
-                                                Konfirmasi Hapus
-                                            </h2>
-
-                                            <p class="text-gray-600 mb-6">
-                                                Apakah Anda yakin ingin menghapus akun 
-                                                <span class="font-semibold text-red-600">
-                                                    {{ selectedUser?.email }}
-                                                </span> ?
-                                            </p>
-
-                                            <div class="flex justify-end gap-3">
-                                                
-                                                <button 
-                                                    @click="isDeleteModalOpen = false"
-                                                    class="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 transition">
-                                                    Batal
-                                                </button>
-
-                                                <button 
-                                                    @click="confirmDelete"
-                                                    class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition">
-                                                    Hapus
-                                                </button>
-
-                                            </div>
-                                        </div>
-                                    </div>
+                                    
+                                    
 
                                 </div>
                             </td>
@@ -256,8 +224,10 @@ const roleDotStyle = (role) => {
                 </table>
             </div>
 
-            <div v-if="isModalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-                <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" @click="isModalOpen = false"></div>
+            
+        </div>
+    <Modal :show="isModalOpen" :closeable="!form.processing" @close="isModalOpen = false">
+                
                 
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md z-10 overflow-hidden">
                     <div class="px-6 py-4 border-b flex justify-between items-center">
@@ -273,33 +243,33 @@ const roleDotStyle = (role) => {
                             </div>
                         </div>
 
-                        <label class="block text-sm font-bold text-slate-700 mb-2">PILIH ROLE BARU</label>
+                        <p class="text-xs text-slate-500 mb-3">Aktifkan tenant dengan menerima pendaftaran di Dashboard Admin.</p><InputError :message="form.errors.role" /><label class="block text-sm font-bold text-slate-700 mb-2">PILIH ROLE BARU</label>
                         <div class="grid grid-cols-2 gap-3">
                             <button v-for="role in roles" :key="role" 
-                                @click="form.role = role"
+                                @click="form.role = role" :disabled="role === 'tenant' && !users.find(user => user.id === form.id)?.tenant"
                                 :class="[ 'px-4 py-3 rounded-xl border-2 transition-all text-sm capitalize', form.role === role ? 'border-blue-500 bg-blue-50 text-blue-700 font-bold' : 'border-slate-100 text-slate-500' ]">
-                                {{ role }}
+                                {{ roleLabels[role] }}
                             </button>
                         </div>
 
-                        <div v-if="form.role === 'tenant'" class="mt-6 pt-6 border-t">
+                        <InputError :message="form.errors.inkubator_id" /><div v-if="form.role === 'tenant'" class="mt-6 pt-6 border-t">
                             <label class="block text-sm font-bold text-slate-700 mb-2">PROGRAM INKUBATOR</label>
-                            <select v-model="form.inkubator_id" class="w-full p-3 bg-slate-50 border-2 border-slate-100 rounded-xl">
+                            <select disabled v-model="form.inkubator_id" class="w-full p-3 bg-slate-50 border-2 border-slate-100 rounded-xl">
                                 <option value="" disabled>-- Pilih Program --</option>
                                 <option v-for="program in programs" :key="program.id" :value="program.id">{{ program.nama_program }}</option>
-                            </select>
+                            </select><InputError :message="form.errors.inkubator_id" />
                         </div>
                     </div>
 
                     <div class="px-6 py-4 bg-slate-50 flex gap-3">
                         <button @click="isModalOpen = false" class="flex-1 py-2.5 font-bold text-slate-600">Batal</button>
-                        <button @click="updateUserRole" 
+                        <button @click="updateUserRole" :disabled="form.processing" 
                             class="flex-1 py-2.5 bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold rounded-xl hover:opacity-90 transition-opacity">
                             {{ form.processing ? 'Menyimpan...' : 'Simpan Perubahan' }}
                         </button>
                     </div>
                 </div>
-            </div>
-        </div>
-    </AuthenticatedLayout>
+            </Modal>
+<ConfirmDialog :show="isDeleteModalOpen" title="Hapus akun pengguna?" :message="`Akun ${selectedUser?.name || ''} akan dihapus. Akun yang masih terkait program tidak dapat dihapus.`" action="Hapus Akun" :processing="form.processing" @close="isDeleteModalOpen = false" @confirm="confirmDelete"><InputError :message="form.errors.user" /></ConfirmDialog>
+</AuthenticatedLayout>
 </template>

@@ -1,4 +1,7 @@
 <script setup>
+import ConfirmDialog from '@/Components/ConfirmDialog.vue';
+import InputError from '@/Components/InputError.vue';
+import Modal from '@/Components/Modal.vue';
 import { ref, computed } from 'vue';
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
 import { Head, useForm, router } from "@inertiajs/vue3";
@@ -6,9 +9,10 @@ import { Head, useForm, router } from "@inertiajs/vue3";
 const props = defineProps({
     programs: Array,
     jadwalPendaftaran: Array,
+    stages: Array,
 })
 
-const stats = [
+const stats = computed(() => [
     {
         title: "Total program",
         value: props.programs.length.toString(),
@@ -28,7 +32,7 @@ const stats = [
     {
         title: "Tenant Aktif",
         value: props.programs
-              .filter(program => [1, 2, 4].includes(program.tahapan_inkubasi_id))
+              .filter(program => program.stage?.tahapan_inkubasi === 'Masa-Inkubasi')
               .reduce((total, program) => total + (program.tenants?.length ?? 0), 0)
               .toString(),
         unit: "Inkubasi",
@@ -37,9 +41,9 @@ const stats = [
         bg: "bg-emerald-50",
     },
     {
-        title: "Total Alumni",
+        title: "Tenant Pasca-Inkubasi",
         value: props.programs
-              .filter(program => [3].includes(program.tahapan_inkubasi_id))
+              .filter(program => program.stage?.tahapan_inkubasi === 'Pasca-Inkubasi')
               .reduce((total, program) => total + (program.tenants?.length ?? 0), 0)
               .toString(),
         unit: "Pasca Inkubasi",
@@ -47,7 +51,7 @@ const stats = [
         color: "text-purple-600",
         bg: "bg-purple-50",
     },
-];
+]);
 
 const tahapStyle = (tahap) => {
   const base = 'px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider ';
@@ -60,15 +64,11 @@ const tahapStyle = (tahap) => {
   }
 };
 
-const tahapan = [
-  { id: 1, nama: 'Pra-Kewirausahaan' },
-  { id: 2, nama: 'Pra-Inkubasi' },
-  { id: 3, nama: 'Masa-Inkubasi' },
-  { id: 4, nama: 'Pasca-Inkubasi' },
-];
+const tahapan = computed(() => props.stages.map(stage => ({ id: stage.id, nama: stage.tahapan_inkubasi })));
 
 const isModalOpen = ref(false);
 const openAddModal = () => {
+  newProgram.clearErrors();
   isModalOpen.value = true;
 };
 
@@ -82,7 +82,6 @@ const form = useForm({
   namaTahapan: ''
 });
 
-// --- LOGIKA MODAL PENDAFTARAN ---
 const isRegisModalOpen = ref(false);
 const isUpdate = ref(false);
 
@@ -90,9 +89,7 @@ const jadwalOpen = computed(() => {
     return props.jadwalPendaftaran.find(j => j.status === 'buka') || null;
 });
 
-const programCanRegis = props.programs.filter(program => {
-    return program.tahapan_inkubasi_id === 2;
-});
+const programCanRegis = computed(() => props.programs.filter(program => program.stage?.tahapan_inkubasi === 'Pra-Inkubasi'));
 
 const regisForm = useForm({
     id: null,
@@ -103,105 +100,104 @@ const regisForm = useForm({
 });
 
 const openRegisModal = () => {
+    regisForm.clearErrors();
     const data = jadwalOpen.value;
-    console.log(data)
 
     regisForm.id = data ? data.id : null;
-    regisForm.program_id = data ? data.inkubis_id : null;
+    regisForm.program_id = data ? data.inkubis_program_id : null;
     regisForm.nama_program = data ? data.inkubis?.nama_program : '';
-    regisForm.tanggal_buka = data ? data.tanggal_buka : '';
-    regisForm.tanggal_tutup = data ? data.tanggal_tutup : '';
+    regisForm.tanggal_buka = data ? data.tanggal_buka?.replace(' ', 'T').slice(0, 16) : '';
+    regisForm.tanggal_tutup = data ? data.tanggal_tutup?.replace(' ', 'T').slice(0, 16) : '';
 
     isUpdate.value = !!data;
     isRegisModalOpen.value = true;
 };
 
 const submitPendaftaran = () => {
+    if (regisForm.processing) return;
     regisForm.status = 'buka';
-    console.log(regisForm.data());
 
     if (regisForm.id) {
-        // UPDATE
+
         regisForm.put(route('admin.update-pendaftaran', regisForm.id), {
             onSuccess: () => {
                 isRegisModalOpen.value = false;
-                router.reload({ only: ['jadwalPendaftaran'] });
-                alert('Data berhasil diupdate!');
+
             }
         });
     } else {
-        // INSERT
+
         
         regisForm.post(route('admin.add-pendaftaran'), {
             onSuccess: () => {
                 isRegisModalOpen.value = false;
-                alert('Data berhasil ditambahkan!');
+
             }
         });
     }
 };
 
 const tutupPendaftaran = () => {
-    console.log('Tutup pendaftaran dengan data:', regisForm.data());
+    if (regisForm.processing) return;
     if (!regisForm.id) return;
 
     regisForm.status = 'tutup';
     regisForm.put(route('admin.update-pendaftaran', regisForm.id), {
         onSuccess: () => {
             isRegisModalOpen.value = false;
-            alert('Pendaftaran berhasil ditutup!');
+
         }
     });
 };
 
 const isViewModalOpen = ref(false);
 const openViewModal = (program) => {
+  form.clearErrors();
   form.id = program.id;
-  form.tenants = program.tenants; //isi data looping nama tenant yang ada di program
+  form.tenants = program.tenants;
   form.nama = program.nama_program;
   form.deskripsi = program.deskripsi;
   form.tanggal = program.tanggal_penyelenggaraan?.substring(0, 10)
-  form.isPraKewirausahaan = program.pra_kewirausahaan;
+  form.isPraKewirausahaan = Boolean(program.pra_kewirausahaan);
   form.idTahapan = program.tahapan_inkubasi_id;
   form.namaTahapan = program.stage?.tahapan_inkubasi || '';
 
   isViewModalOpen.value = true;
-  console.log('View form data:', form);
 };
 
 const isEditModalOpen = ref(false);
 const openEditModal = (program) => {
+  form.clearErrors();
   form.id = program.id;
   form.nama = program.nama_program;
   form.deskripsi = program.deskripsi;
   form.tanggal = program.tanggal_penyelenggaraan?.substring(0, 10)
-  form.isPraKewirausahaan = program.pra_kewirausahaan;
+  form.isPraKewirausahaan = Boolean(program.pra_kewirausahaan);
   form.idTahapan = program.tahapan_inkubasi_id;
   form.namaTahapan = program.stage?.tahapan_inkubasi || '';
 
   isEditModalOpen.value = true;
-  console.log('Edit form data:', form);
 
 };
 
 const updateProgram = () => {
-    // Validasi sederhana sebelum kirim
+    if (form.processing) return;
+
     if (!form.nama || !form.deskripsi || !form.tanggal) {
-        alert('Harap isi semua field yang diperlukan.');
+        for (const key of ['nama', 'deskripsi', 'tanggal']) {
+            if (!form[key]) form.setError(key, 'Bagian ini wajib diisi.');
+        }
         return;
     }
 
-    // Kirim data ke Laravel menggunakan PUT
     form.patch(route('admin.update-program', form.id), {
         onSuccess: () => {
             isEditModalOpen.value = false;
             form.reset();
         },
         onError: (errors) => {
-            console.log('Error:', errors);
         },
         onFinish: () => {
-            console.log('Edit program selesai');  
         },
     });
 };
@@ -214,16 +210,15 @@ const openDeleteModal = (program) => {
 };
 
 const confirmDelete = () => {
+    if (form.processing) return;
     if (!selectedProgram.value) return;
 
-    // Kirim permintaan delete ke Laravel
     form.delete(route('admin.delete-program', selectedProgram.value.id), {
         onSuccess: () => {
             isDeleteModalOpen.value = false;
             selectedProgram.value = null;
         },
         onFinish: () => {
-            console.log('Hapus program selesai');  
         },
     });
 };
@@ -238,24 +233,24 @@ const newProgram = useForm({
 });
 
 const addProgram = () => {
-    // Validasi sederhana sebelum kirim
+    if (newProgram.processing) return;
+
     if (!newProgram.nama || !newProgram.deskripsi || !newProgram.tanggal) {
-        alert('Harap isi semua field yang diperlukan.');
+        for (const key of ['nama', 'deskripsi', 'tanggal']) {
+            if (!newProgram[key]) newProgram.setError(key, 'Bagian ini wajib diisi.');
+        }
         return;
     }
 
-    // Kirim data ke Laravel menggunakan POST
     newProgram.post(route('admin.add-program'), {
         onSuccess: () => {
             isModalOpen.value = false;
             newProgram.reset();
         },
         onError: (errors) => {
-            console.log('Error:', errors);
         },
         onFinish: () => {
-            console.log('Add program selesai');  
-          // Logika setelah selesai (opsional)
+
         },
     });
 };
@@ -267,6 +262,7 @@ const addProgram = () => {
   <AuthenticatedLayout>
     <div class="p-8 bg-slate-50 min-h-screen">
       <div class="max-w-7xl mx-auto">
+        
         
         <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
           <div>
@@ -294,153 +290,11 @@ const addProgram = () => {
           </div>
       </div>
 
-        <!-- Modal Add Program -->
-         <div v-if="isModalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-                <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" @click="isModalOpen = false"></div>
-                
-                <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md z-10 overflow-hidden">
-                    <div class="px-6 py-4 border-b flex justify-between items-center">
-                        <h2 class="text-xl font-bold text-slate-800">Tambah Program Baru</h2>
-                    </div>
+        
+         
 
-                    <div class="px-6 py-6 space-y-4">
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Program</label>
-                            <input v-model="newProgram.nama" type="text" placeholder="Masukkan nama program"
-                                class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1">Deskripsi</label>
-                            <textarea v-model="newProgram.deskripsi" rows="3" placeholder="Jelaskan detail program..."
-                                class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"></textarea>
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1">Tanggal Pelaksanaan</label>
-                            <input v-model="newProgram.tanggal" type="date"
-                                class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all">
-                        </div>
-
-                        <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-dashed border-slate-300">
-                            <input v-model="newProgram.isPraKewirausahaan" type="checkbox" id="praKewirausahaan"
-                                class="w-5 h-5 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500">
-                            <label for="praKewirausahaan" class="text-sm font-medium text-slate-700 cursor-pointer">
-                                Apakah ada Pra-kewirausahaan?
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="px-6 py-4 bg-slate-50 flex gap-3">
-                        <button @click="isModalOpen = false" class="flex-1 py-2.5 font-bold text-slate-600 hover:text-slate-800 transition-colors">
-                            Batal
-                        </button>
-                        <button @click="addProgram" 
-                            class="flex-1 py-2.5 bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-indigo-200">
-                            {{ newProgram.processing ? 'Menyimpan...' : 'Simpan Program Baru' }}
-                        </button>
-                    </div>
-                </div>
-          </div>
-
-          <!-- Model Atur Jadwal Pendaftaran -->
-          <div v-if="isRegisModalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" @click="isRegisModalOpen = false"></div>
-            
-            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md z-10 overflow-hidden border border-slate-100">
-                <div class="px-6 py-4 border-b bg-blue-50/50 flex justify-between items-center">
-                    <h2 class="text-lg font-bold text-slate-800">Buka Pendaftaran Pelatihan</h2>
-                    <button @click="isRegisModalOpen = false" class="text-slate-400 hover:text-slate-600">✕</button>
-                </div>
-
-                <div class="px-6 py-6 space-y-5">
-                    <div>
-                    <label class="block text-[12px] font-semibold text-slate-700 uppercase tracking-widest mb-1">
-                        Pendaftaran Pelatihan Ditampilkan
-                    </label>
-                    <div class="relative">
-                      <!--  Kondisi: ADA jadwal buka -->
-                      <template v-if="jadwalOpen">
-                          <input 
-                              type="text"
-                              :value="jadwalOpen.inkubis.nama_program"
-                              disabled
-                              class="w-full px-4 py-3 border border-slate-200 rounded-xl font-semibold text-slate-500 bg-slate-100 cursor-not-allowed text-sm"
-                          />
-                      </template>
-
-                      <!--  Kondisi: TIDAK ADA jadwal buka -->
-                      <template v-else>
-                          <select 
-                              v-model="regisForm.program_id" 
-                              class="w-full px-4 py-3 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none appearance-none transition-all cursor-pointer text-sm"
-                          >
-                              <option :value="null" disabled>-- Pilih program yang akan dibuka --</option>
-                              <option 
-                                  v-for="program in programCanRegis" 
-                                  :key="program.id" 
-                                  :value="program.id"
-                              >
-                                  {{ program.nama_program }}
-                              </option>
-                          </select>
-
-                          <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none">
-                              <svg class="h-4 w-4 text-slate-400"></svg>
-                          </div>
-                      </template>
-
-                  </div>
-                </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1">Mulai Pendaftaran</label>
-                            <input v-model="regisForm.tanggal_buka" type="datetime-local"
-                                class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm transition-all">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1">Tutup Pendaftaran</label>
-                            <input v-model="regisForm.tanggal_tutup" type="datetime-local"
-                                class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm transition-all">
-                        </div>
-                    </div>
-                    
-                    <p class="text-[11px] text-slate-500 bg-blue-50 p-3 rounded-lg border border-blue-100">
-                        <strong>Catatan:</strong> Waktu pendaftaran ini akan tampil secara otomatis di halaman landing page utama sebagai hitung mundur.
-                    </p>
-                </div>
-
-                <div class="px-6 py-4 bg-slate-50 flex gap-3">
-                  <template v-if="jadwalOpen">
-                    
-                      <button @click="tutupPendaftaran"
-                          :disabled="regisForm.processing"
-                          class="flex-1 py-2.5 bg-gradient-to-br from-red-600 to-orange-600 text-white font-bold rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-indigo-200 disabled:opacity-50">
-                          {{ regisForm.processing ? 'Memproses...' : 'Tutup Pendaftaran' }}
-                      </button>
-                      <button @click="submitPendaftaran" 
-                          :disabled="regisForm.processing"
-                          class="flex-1 py-2.5 bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-indigo-200 disabled:opacity-50">
-                          {{ regisForm.processing ? 'Memproses...' : 'Update Pendaftaran' }}
-                      </button>
-                  </template>
-
-                  <template v-else>
-                    
-                      <button @click="isRegisModalOpen = false" class="flex-1 py-2.5 font-bold text-slate-600 hover:text-slate-800 transition-colors">
-                          Batal
-                      </button>
-                      <button @click="submitPendaftaran" 
-                          :disabled="regisForm.processing"
-                          class="flex-1 py-2.5 bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-indigo-200 disabled:opacity-50">
-                          {{ regisForm.processing ? 'Memproses...' : 'Buka Pendaftaran' }}
-                      </button>
-                  </template>
-                </div>
-            </div>
-          </div> 
+          
+           
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
           <div
@@ -522,10 +376,10 @@ const addProgram = () => {
                     <span class="text-indigo-600 text-xs font-bold tracking-wider">{{ program.tanggal_penyelenggaraan.split('-')[0] }}</span>
                   </td>
 
-                  <!-- Action Button -->
+                  
                   <td class="px-8 py-5 text-right">
 
-                    <!-- Button View -->
+                    
                     <button @click="openViewModal(program)" 
                             class="group p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all" 
                             title="View Detail">
@@ -539,14 +393,14 @@ const addProgram = () => {
                       </svg>
                     </button>
 
-                    <!-- Button Edit -->
+                    
                     <button @click="openEditModal(program)" class="p-2 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-all">
                       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                       </svg>
                     </button>
 
-                    <!-- Button Delete -->
+                    
                       <button 
                           @click="openDeleteModal(program)" 
                           class="text-red-600 font-bold hover:text-red-800 transition-colors"
@@ -566,8 +420,166 @@ const addProgram = () => {
 
 
 
-                    <!-- View Modal Program -->
-                     <div v-if="isViewModalOpen" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+                    
+                     
+
+                      
+                      
+
+                    
+                      
+
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+
+<Modal :show="isModalOpen" :closeable="!newProgram.processing" @close="isModalOpen = false">
+                
+                
+                <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md z-10 overflow-hidden">
+                    <div class="px-6 py-4 border-b flex justify-between items-center">
+                        <h2 class="text-xl font-bold text-slate-800">Tambah Program Baru</h2>
+                    </div>
+
+                    <div class="px-6 py-6 space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Program</label>
+                            <input v-model="newProgram.nama" type="text" placeholder="Masukkan nama program"
+                                class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"><InputError :message="newProgram.errors.nama" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Deskripsi</label>
+                            <textarea v-model="newProgram.deskripsi" rows="3" placeholder="Jelaskan detail program..."
+                                class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"></textarea><InputError :message="newProgram.errors.deskripsi" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Tanggal Pelaksanaan</label>
+                            <input v-model="newProgram.tanggal" type="date"
+                                class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"><InputError :message="newProgram.errors.tanggal" />
+                        </div>
+
+                        <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                            <input v-model="newProgram.isPraKewirausahaan" type="checkbox" id="praKewirausahaan"
+                                class="w-5 h-5 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"><InputError :message="newProgram.errors.isPraKewirausahaan" />
+                            <label for="praKewirausahaan" class="text-sm font-medium text-slate-700 cursor-pointer">
+                                Apakah ada Pra-kewirausahaan?
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="px-6 py-4 bg-slate-50 flex gap-3">
+                        <button @click="isModalOpen = false" class="flex-1 py-2.5 font-bold text-slate-600 hover:text-slate-800 transition-colors">
+                            Batal
+                        </button>
+                        <button @click="addProgram" :disabled="newProgram.processing" 
+                            class="flex-1 py-2.5 bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-indigo-200">
+                            {{ newProgram.processing ? 'Menyimpan...' : 'Simpan Program Baru' }}
+                        </button>
+                    </div>
+                </div>
+          </Modal>
+<Modal :show="isRegisModalOpen" :closeable="!regisForm.processing" @close="isRegisModalOpen = false">
+            
+            
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md z-10 overflow-hidden border border-slate-100">
+                <div class="px-6 py-4 border-b bg-blue-50/50 flex justify-between items-center">
+                    <h2 class="text-lg font-bold text-slate-800">Buka Pendaftaran Pelatihan</h2>
+                    <button @click="isRegisModalOpen = false" class="text-slate-400 hover:text-slate-600">✕</button>
+                </div>
+
+                <div class="px-6 py-6 space-y-5">
+                    <div>
+                    <label class="block text-[12px] font-semibold text-slate-700 uppercase tracking-widest mb-1">
+                        Pendaftaran Pelatihan Ditampilkan
+                    </label>
+                    <div class="relative">
+                      
+                      <template v-if="jadwalOpen">
+                          <input 
+                              type="text"
+                              :value="jadwalOpen.inkubis.nama_program"
+                              disabled
+                              class="w-full px-4 py-3 border border-slate-200 rounded-xl font-semibold text-slate-500 bg-slate-100 cursor-not-allowed text-sm"
+                          />
+                      </template>
+
+                      
+                      <template v-else>
+                          <select 
+                              v-model="regisForm.program_id" 
+                              class="w-full px-4 py-3 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none appearance-none transition-all cursor-pointer text-sm"
+                          >
+                              <option :value="null" disabled>-- Pilih program yang akan dibuka --</option>
+                              <option 
+                                  v-for="program in programCanRegis" 
+                                  :key="program.id" 
+                                  :value="program.id"
+                              >
+                                  {{ program.nama_program }}
+                              </option>
+                          </select><InputError :message="regisForm.errors.program_id" />
+
+                          <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none">
+                              <svg class="h-4 w-4 text-slate-400"></svg>
+                          </div>
+                      </template>
+
+                  </div>
+                </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Mulai Pendaftaran</label>
+                            <input v-model="regisForm.tanggal_buka" type="datetime-local"
+                                class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm transition-all"><InputError :message="regisForm.errors.tanggal_buka" />
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Tutup Pendaftaran</label>
+                            <input v-model="regisForm.tanggal_tutup" type="datetime-local"
+                                class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-orange-500 focus:outline-none text-sm transition-all"><InputError :message="regisForm.errors.tanggal_tutup" />
+                        </div>
+                    </div>
+                    
+                    <p class="text-[11px] text-slate-500 bg-blue-50 p-3 rounded-lg border border-blue-100">
+                        <strong>Catatan:</strong> Waktu pendaftaran ini akan tampil secara otomatis di halaman landing page utama sebagai hitung mundur.
+                    </p>
+                </div>
+
+                <div class="px-6 py-4 bg-slate-50 flex gap-3">
+                  <template v-if="jadwalOpen">
+                    
+                      <button @click="tutupPendaftaran" :disabled="regisForm.processing"
+                          class="flex-1 py-2.5 bg-gradient-to-br from-red-600 to-orange-600 text-white font-bold rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-indigo-200 disabled:opacity-50">
+                          {{ regisForm.processing ? 'Memproses...' : 'Tutup Pendaftaran' }}
+                      </button>
+                      <button @click="submitPendaftaran" :disabled="regisForm.processing"
+                          class="flex-1 py-2.5 bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-indigo-200 disabled:opacity-50">
+                          {{ regisForm.processing ? 'Memproses...' : 'Update Pendaftaran' }}
+                      </button>
+                  </template>
+
+                  <template v-else>
+                    
+                      <button @click="isRegisModalOpen = false" class="flex-1 py-2.5 font-bold text-slate-600 hover:text-slate-800 transition-colors">
+                          Batal
+                      </button>
+                      <button @click="submitPendaftaran" :disabled="regisForm.processing"
+                          class="flex-1 py-2.5 bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-indigo-200 disabled:opacity-50">
+                          {{ regisForm.processing ? 'Memproses...' : 'Buka Pendaftaran' }}
+                      </button>
+                  </template>
+                </div>
+            </div>
+          </Modal>
+<Modal :show="isViewModalOpen" :closeable="!form.processing" @close="isViewModalOpen = false">
                         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
                           
                           <div @click="isViewModalOpen = false" class="fixed inset-0 bg-slate-500 bg-opacity-75 transition-opacity"></div>
@@ -641,11 +653,9 @@ const addProgram = () => {
                             </div>
                           </div>
                         </div>
-                      </div>
-
-                      <!-- Modal Edit Program -->
-                      <div v-if="isEditModalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-                          <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" @click="isEditModalOpen = false"></div>
+                      </Modal>
+<Modal :show="isEditModalOpen" :closeable="!form.processing" @close="isEditModalOpen = false">
+                          
                           
                           <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md z-10 overflow-hidden">
                               <div class="px-6 py-4 border-b flex justify-between items-center">
@@ -656,24 +666,24 @@ const addProgram = () => {
                                   <div>
                                       <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Program</label>
                                       <input v-model="form.nama" type="text"
-                                          class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all">
+                                          class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"><InputError :message="form.errors.nama" />
                                   </div>
 
                                   <div>
                                       <label class="block text-sm font-semibold text-slate-700 mb-1">Deskripsi</label>
                                       <textarea v-model="form.deskripsi" rows="3" placeholder="Jelaskan detail program..."
-                                          class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"></textarea>
+                                          class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"></textarea><InputError :message="form.errors.deskripsi" />
                                   </div>
 
                                   <div>
                                       <label class="block text-sm font-semibold text-slate-700 mb-1">Tanggal Pelaksanaan</label>
                                       <input v-model="form.tanggal" type="date"
-                                          class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all">
+                                          class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"><InputError :message="form.errors.tanggal" />
                                   </div>
 
                                   <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-dashed border-slate-300">
                                       <input v-model="form.isPraKewirausahaan" type="checkbox" id="praKewirausahaan"
-                                          class="w-5 h-5 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500">
+                                          class="w-5 h-5 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"><InputError :message="form.errors.isPraKewirausahaan" />
                                       <label for="praKewirausahaan" class="text-sm font-medium text-slate-700 cursor-pointer">
                                           Apakah ada Pra-kewirausahaan?
                                       </label>
@@ -684,7 +694,7 @@ const addProgram = () => {
                                     <select v-model="form.idTahapan" class="w-full p-3 bg-slate-50 border-2 border-slate-100 rounded-xl">
                                         <option value="" disabled>-- Pilih Tahapan Program --</option>
                                         <option v-for="tahap in tahapan" :key="tahap.id" :value="tahap.id">{{ tahap.nama }}</option>
-                                    </select>
+                                    </select><InputError :message="form.errors.idTahapan" />
                                   </div>
                               </div>
 
@@ -692,56 +702,14 @@ const addProgram = () => {
                                   <button @click="isEditModalOpen = false" class="flex-1 py-2.5 font-bold text-slate-600 hover:text-slate-800 transition-colors">
                                       Batal
                                   </button>
-                                  <button @click="updateProgram" 
+                                  <button @click="updateProgram" :disabled="form.processing" 
                                       class="flex-1 py-2.5 bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-indigo-200">
                                       {{ form.processing ? 'Menyimpan...' : 'Simpan Perubahan' }}
                                   </button>
                               </div>
                           </div>
-                      </div>
-
-                    <!-- Delete Confirmation Modal -->
-                      <div v-if="isDeleteModalOpen" 
-                          class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-
-                          <div class="bg-white rounded-2xl shadow-xl w-96 p-6 animate-fadeIn">
-                              
-                              <h2 class="text-lg font-bold text-gray-800 mb-3">
-                                  Konfirmasi Hapus
-                              </h2>
-
-                              <p class="text-gray-600 mb-6">
-                                  Apakah Anda yakin ingin menghapus program 
-                                  <span class="font-semibold text-red-600">
-                                      {{ selectedProgram?.nama_program }}
-                                  </span> ?
-                              </p>
-
-                              <div class="flex justify-end gap-3">
-                                  
-                                  <button 
-                                      @click="isDeleteModalOpen = false"
-                                      class="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 transition">
-                                      Batal
-                                  </button>
-
-                                  <button 
-                                      @click="confirmDelete"
-                                      class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition">
-                                      Hapus
-                                  </button>
-
-                              </div>
-                          </div>
-                      </div>
-
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-  </AuthenticatedLayout>
+                      </Modal>
+<ConfirmDialog :show="isDeleteModalOpen" title="Hapus program?" :message="`Program ${selectedProgram?.nama_program || ''} akan dihapus. Program yang memiliki data peserta tidak dapat dihapus.`" action="Hapus Program" :processing="form.processing" @close="isDeleteModalOpen = false" @confirm="confirmDelete"><InputError :message="form.errors.program" /></ConfirmDialog>
+</AuthenticatedLayout>
 </template>
 

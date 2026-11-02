@@ -1,4 +1,5 @@
 <script setup>
+import InputError from '@/Components/InputError.vue'
 import { ref} from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 
@@ -33,18 +34,18 @@ const handleFileUpload = (event) => {
 }
 
 const goBack = () => {
-  // Gunakan router jika menggunakan vue-router
-  // router.back() atau router.push('/dashboard')
-  console.log('Navigasi kembali ke Dashboard')
-  window.history.back()
+
+
+
+  window.location.href = route('welcome')
 }
 
 const handleSubmit = () => {
-  console.log('Data Pendaftaran:', formData)
+  if (formData.processing) return;
   formData.post(route('form-pendaftaran.submit', props.program.id),{
     forceFormData: true,
   })
-  alert('Berhasil! Data Anda sedang diproses oleh Tim Inkubator BDI Medan.')
+
 }
 </script>
 
@@ -58,7 +59,7 @@ const handleSubmit = () => {
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
         </div>
-        <span class="font-medium text-sm uppercase tracking-wider">Kembali ke Dashboard</span>
+        <span class="font-medium text-sm uppercase tracking-wider">Kembali ke Halaman Depan</span>
       </button>
 
       <div class="bg-white rounded-xl shadow-md overflow-hidden">
@@ -67,7 +68,7 @@ const handleSubmit = () => {
           <p class="mt-2 text-teal-100 opacity-90">Silakan lengkapi data di bawah ini</p>
         </div>
 
-        <form @submit.prevent="handleSubmit" class="p-8 space-y-6">
+        <form @submit.prevent="handleSubmit" class="p-8 space-y-6"><InputError :message="formData.errors.pendaftaran" />
           
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-gray-100 p-3 rounded-lg border border-gray-200">
@@ -84,48 +85,48 @@ const handleSubmit = () => {
 
           <div class="space-y-4">
             <div>
-              <label class="block text-sm font-semibold text-gray-700 mb-1 italic">Nama Tenant / Usaha</label>
-              <input v-model="formData.namaTenant" type="text" required 
+              <label for="registration-namaTenant" class="block text-sm font-semibold text-gray-700 mb-1 italic">Nama Tenant / Usaha</label>
+              <input id="registration-namaTenant" v-model="formData.namaTenant" type="text" required 
                 class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14a38f] focus:border-transparent outline-none transition"
-                placeholder="Contoh: CV. Berdikari Digital">
+                placeholder="Contoh: CV. Berdikari Digital"><InputError :message="formData.errors.namaTenant" />
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-gray-700 mb-1 italic">Jenis Produk</label>
-              <select v-model="formData.jenisProduk" required
+              <label for="registration-jenisProduk" class="block text-sm font-semibold text-gray-700 mb-1 italic">Jenis Produk</label>
+              <select id="registration-jenisProduk" v-model="formData.jenisProduk" required
                 class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14a38f] outline-none transition">
                 <option value="" disabled>Pilih Kategori Produk</option>
                 <option value="Makanan & Minuman">Makanan & Minuman</option>
                 <option value="Teknologi/IT">Teknologi/IT</option>
                 <option value="Kriya/Fashion">Kriya/Fashion</option>
                 <option value="Jasa Kreatif">Jasa Kreatif</option>
-              </select>
+              </select><InputError :message="formData.errors.jenisProduk" />
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-gray-700 mb-1 italic">Deskripsi Singkat Produk</label>
-              <textarea v-model="formData.deskripsi" rows="3" required
+              <label for="registration-deskripsi" class="block text-sm font-semibold text-gray-700 mb-1 italic">Deskripsi Singkat Produk</label>
+              <textarea id="registration-deskripsi" v-model="formData.deskripsi" rows="3" required
                 class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14a38f] outline-none transition"
-                placeholder="Jelaskan inovasi atau manfaat produk Anda..."></textarea>
+                placeholder="Jelaskan inovasi atau manfaat produk Anda..."></textarea><InputError :message="formData.errors.deskripsi" />
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1 italic">Email Bisnis</label>
-                <input v-model="formData.email" type="email" required
+                <label for="registration-email" class="block text-sm font-semibold text-gray-700 mb-1 italic">Email Bisnis</label>
+                <input id="registration-email" v-model="formData.email" type="email" required
                   class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14a38f] outline-none transition"
-                  placeholder="kontak@bisnis.com">
+                  placeholder="kontak@bisnis.com"><InputError :message="formData.errors.email" />
               </div>
               <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1 italic">No. WhatsApp</label>
-                <input v-model="formData.noHp" type="tel" required
+                <label for="registration-noHp" class="block text-sm font-semibold text-gray-700 mb-1 italic">No. WhatsApp</label>
+                <input id="registration-noHp" v-model="formData.noHp" type="tel" required
                   class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14a38f] outline-none transition"
-                  placeholder="08xxxxxxxxxx">
+                  placeholder="08xxxxxxxxxx"><InputError :message="formData.errors.noHp" />
               </div>
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-gray-700 mb-1 italic">Upload Dokumen Pendukung</label>
+              <label for="registration-dokumen" class="block text-sm font-semibold text-gray-700 mb-1 italic">Upload Dokumen Pendukung</label>
               <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg hover:border-teal-500 transition cursor-pointer relative bg-gray-50/50">
                 <div class="space-y-1 text-center">
                   <svg class="mx-auto h-10 w-10 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
@@ -133,16 +134,16 @@ const handleSubmit = () => {
                   </svg>
                   <p class="text-xs text-gray-500"><span class="text-teal-600 font-bold uppercase tracking-widest">Pilih File</span> atau drag-and-drop</p>
                 </div>
-                <input type="file" @change="handleFileUpload" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                <input id="registration-dokumen" type="file" required accept=".pdf,.doc,.docx,.xls,.xlsx" @change="handleFileUpload" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
               </div>
-              <p v-if="fileName" class="mt-2 text-xs text-teal-700 font-bold bg-teal-50 p-2 rounded inline-block">✓ {{ fileName }}</p>
+              <InputError :message="formData.errors.dokumen" /><p v-if="fileName" class="mt-2 text-xs text-teal-700 font-bold bg-teal-50 p-2 rounded inline-block">✓ {{ fileName }}</p>
             </div>
           </div>
 
           <div class="pt-4">
-            <button type="submit" 
+            <button type="submit" :disabled="formData.processing" 
               class="w-full bg-[#14a38f] hover:bg-[#0b796a] text-white font-black py-4 px-4 rounded-xl shadow-lg transform transition active:scale-95 uppercase tracking-widest">
-              Daftar Sekarang
+              {{ formData.processing ? 'Menyimpan...' : 'Daftar Sekarang' }}
             </button>
           </div>
 

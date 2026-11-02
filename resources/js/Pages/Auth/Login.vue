@@ -138,7 +138,7 @@ const loginWithGoogle = () => {
                     </PrimaryButton>
                 </form>
 
-                <div class="relative my-6">
+                <div v-if="$page.props.canGoogleLogin" class="relative my-6">
                     <div class="absolute inset-0 flex items-center">
                         <span class="w-full border-t border-gray-100"></span>
                     </div>
@@ -153,7 +153,7 @@ const loginWithGoogle = () => {
 
                 <div class="flex justify-center">
                     <button
-                        @click="loginWithGoogle"
+                        v-if="$page.props.canGoogleLogin" @click="loginWithGoogle"
                         type="button"
                         class="group flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-gray-200 rounded-full hover:border-teal-400 hover:shadow-sm transition-all duration-300"
                     >

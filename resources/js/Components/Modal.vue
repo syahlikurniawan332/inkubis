@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const props = defineProps({
     show: {
@@ -22,12 +22,13 @@ const showSlot = ref(props.show);
 
 watch(
     () => props.show,
-    () => {
+    async () => {
         if (props.show) {
             document.body.style.overflow = 'hidden';
             showSlot.value = true;
 
-            dialog.value?.showModal();
+            await nextTick();
+            if (props.show) dialog.value?.showModal();
         } else {
             document.body.style.overflow = '';
 
@@ -45,23 +46,10 @@ const close = () => {
     }
 };
 
-const closeOnEscape = (e) => {
-    if (e.key === 'Escape') {
-        e.preventDefault();
-
-        if (props.show) {
-            close();
-        }
-    }
-};
-
-onMounted(() => document.addEventListener('keydown', closeOnEscape));
-
-onUnmounted(() => {
-    document.removeEventListener('keydown', closeOnEscape);
-
-    document.body.style.overflow = '';
+onMounted(() => {
+    if (props.show) dialog.value?.showModal();
 });
+onUnmounted(() => { document.body.style.overflow = ''; });
 
 const maxWidthClass = computed(() => {
     return {
@@ -78,6 +66,7 @@ const maxWidthClass = computed(() => {
     <dialog
         class="z-50 m-0 min-h-full min-w-full overflow-y-auto bg-transparent backdrop:bg-transparent"
         ref="dialog"
+        @cancel.prevent="close"
     >
         <div
             class="fixed inset-0 z-50 overflow-y-auto px-4 py-6 sm:px-0"

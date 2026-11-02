@@ -1,6 +1,6 @@
 <script setup>
-import { Head, Link, router } from "@inertiajs/vue3";
-import { ref, onMounted, onUnmounted } from "vue";
+import { Head, Link, router, usePage } from "@inertiajs/vue3";
+import { ref, onMounted, onUnmounted, computed } from "vue";
 
 const isDropdownOpen = ref(false);
 const logout = () => {
@@ -11,32 +11,21 @@ const props = defineProps({
     canLogin: Boolean,
     canRegister: Boolean,
     programOpen: Object,
+    myRegistrations: { type: Array, default: () => [] },
+    learningStages: { type: Array, default: () => [] },
 });
 
-// --- DATA STATIS ---
-const stages = ref([
-    {
-        id: 1,
-        title: "Pra Inkubasi",
-        description:
-            "Tahap sosialisasi, seleksi proposal bisnis, serta kunjungan verifikasi kelayakan calon tenant hingga penandatanganan kontrak.",
-        icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2",
-    },
-    {
-        id: 2,
-        title: "Inkubasi",
-        description:
-            "Tahap pengembangan intensif (maksimal 1 tahun) yang berfokus pada mentoring bisnis, layanan konseling, dan evaluasi usaha secara berkala.",
-        icon: "M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z",
-    },
-    {
-        id: 3,
-        title: "Pasca Inkubasi",
-        description:
-            "Tahap pemantauan selama 2 tahun yang mencakup fasilitasi komunitas (networking), akses ke sumber pembiayaan (investor), dan konsultasi legal.",
-        icon: "M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z",
-    },
-]);
+const page = usePage();
+const alreadyApplied = computed(() => props.myRegistrations.some(item => item.jadwal_pendaftaran_id === props.programOpen?.id));
+const registrationLabel = computed(() => page.props.auth.user && page.props.auth.user.role !== 'user' ? 'Buka Dashboard' : alreadyApplied.value ? 'Lihat Status Pendaftaran' : 'Daftar Sekarang');
+const registrationTarget = computed(() => page.props.auth.user && page.props.auth.user.role !== 'user' ? route('dashboard') : alreadyApplied.value ? '#pendaftaran-saya' : props.programOpen ? route('form-pendaftaran', props.programOpen.id) : '#company-profile');
+
+const stageIcons = {
+    'pra-inkubasi': 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2',
+    inkubasi: 'M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z',
+    'pasca-inkubasi': 'M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z',
+};
+const stages = computed(() => props.learningStages.map(stage => ({ ...stage, title: stage.name, icon: stageIcons[stage.slug] })));
 
 const benefits = ref([
     {
@@ -145,6 +134,10 @@ const scrollToProfile = () => {
     element.scrollIntoView({ behavior: "smooth" });
 };
 
+const scrollToStages = () => {
+    document.getElementById("tahapan-inkubator")?.scrollIntoView({ behavior: "smooth" });
+};
+
 // --- BACK TO TOP ---
 const showBackToTop = ref(false);
 
@@ -209,7 +202,8 @@ const tutup = props.programOpen?.tanggal_tutup
 
 const now = new Date().getTime();
 
-const isBuka = buka && now < buka ? false : true;
+const clockTime = ref(Date.now());
+const isBuka = computed(() => !!props.programOpen && clockTime.value >= buka && clockTime.value <= tutup);
 
 const targetDate = buka && now < buka ? buka : tutup;
 
@@ -221,9 +215,11 @@ let timer = null;
 
 const updateCountdown = () => {
     const now = new Date().getTime();
+    clockTime.value = now;
     const distance = targetDate - now;
 
-    if (distance < 0) {
+    if (!targetDate || distance < 0) {
+        days.value = hours.value = minutes.value = seconds.value = 0;
         clearInterval(timer);
         return;
     }
@@ -239,6 +235,17 @@ const updateCountdown = () => {
 
 <template>
     <Head title="Pendaftaran Pelatihan" />
+    <section id="pendaftaran-saya" v-if="$page.props.auth.user && myRegistrations.length" class="relative z-10 bg-white dark:bg-zinc-900 border-b border-emerald-100 px-5 py-6">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-lg font-bold text-emerald-800 dark:text-emerald-300 mb-3">Pendaftaran Saya</h2>
+            <div v-for="registration in myRegistrations" :key="registration.id" class="py-3 border-t border-slate-100 dark:border-zinc-700 text-sm text-slate-700 dark:text-zinc-200">
+                <p class="font-semibold">{{ registration.inkubis?.nama_program }}</p>
+                <p>{{ { pending: 'Menunggu pemeriksaan', accepted: 'Diterima', rejected: 'Ditolak' }[registration.status] }}</p>
+                <p v-if="registration.rejection_reason" class="mt-1">Alasan: {{ registration.rejection_reason }}</p>
+                <Link v-if="registration.status === 'accepted' && $page.props.auth.user.role === 'tenant'" :href="route('tenant.dashboard')" class="inline-block mt-2 font-bold text-emerald-700 dark:text-emerald-300">Buka Dashboard Tenant →</Link>
+            </div>
+        </div>
+    </section>
 
     <div
         class="relative min-h-screen bg-emerald-50 dark:bg-zinc-950 flex flex-col items-center justify-center overflow-hidden transition-colors duration-300"
@@ -272,11 +279,11 @@ const updateCountdown = () => {
                     Segera daftarkan diri Anda sebelum pendaftaran ditutup!
                 </p>
                 <p v-else class="text-lg text-slate-600 dark:text-slate-400">
-                    Akan segera dibuka dalam waktu:
+                    Belum ada pendaftaran yang dibuka.
                 </p>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 mb-12">
+            <div v-if="isBuka" class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 mb-12">
                 <div
                     class="flex flex-col items-center p-6 bg-white dark:bg-zinc-900 rounded-2xl shadow-xl border border-slate-100 dark:border-zinc-800"
                 >
@@ -331,37 +338,16 @@ const updateCountdown = () => {
                 class="flex flex-col sm:flex-row items-center justify-center gap-4"
             >
                 <template v-if="canLogin">
-                    <!-- tombol daftar -->
-                    <template v-if="programOpen">
-                    <Link 
-                        :href="route('form-pendaftaran', programOpen.id)" 
-                        class="w-full sm:w-auto px-10 py-4 bg-blue-600 hover:bg-emerald-700 text-white font-bold rounded-xl"
-                    >
-                        Daftar Sekarang
-                    </Link>
-                    </template>
-
-                    <!-- kalau login & bukan user -->
-                    <Link
-                        v-if="
-                            $page.props.auth.user &&
-                            $page.props.auth.user.role !== 'user'
-                        "
-                        :href="route('dashboard')"
-                        class="w-full sm:w-auto px-10 py-4 bg-white text-slate-800 font-bold rounded-xl border hover:bg-slate-200 hover:border-slate-300 transition-all duration-300"
-                    >
-                        Masuk ke Dashboard
-                    </Link>
-
-                    <!-- kalau belum login -->
-                    <Link
-                        v-else-if="!$page.props.auth.user"
-                        :href="route('login')"
-                        class="w-full sm:w-auto px-10 py-4 bg-white text-slate-800 font-bold rounded-xl border hover:bg-slate-200 hover:border-slate-300 transition-all duration-300"
-                    >
-                        Log in
-                    </Link>
+                    <Link v-if="$page.props.auth.user && $page.props.auth.user.role !== 'user'" :href="route('dashboard')" class="w-full sm:w-auto px-10 py-4 bg-emerald-700 text-white font-bold rounded-xl">Buka Dashboard</Link>
+                    <Link v-else-if="isBuka" :href="registrationTarget" class="w-full sm:w-auto px-10 py-4 bg-blue-600 hover:bg-emerald-700 text-white font-bold rounded-xl">{{ registrationLabel }}</Link>
+                    <Link v-if="!$page.props.auth.user" :href="route('login')" class="w-full sm:w-auto px-10 py-4 bg-white text-slate-800 font-bold rounded-xl border hover:bg-slate-100">Masuk</Link>
                 </template>
+            </div>
+            <div class="mt-4 flex justify-center">
+                <button type="button" @click="scrollToStages" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-white/80 px-8 py-3 font-bold text-emerald-700 shadow-sm transition hover:bg-emerald-600 hover:text-white sm:w-auto">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                    Lihat Materi
+                </button>
             </div>
         </div>
 
@@ -710,7 +696,7 @@ const updateCountdown = () => {
     </div>
 
     <!-- Tahapan Inkubasi Section -->
-    <div class="bg-emerald-50 dark:bg-zinc-950 py-16 px-6 relative">
+    <div id="tahapan-inkubator" class="bg-emerald-50 dark:bg-zinc-950 py-16 px-6 relative scroll-mt-4">
         <div class="max-w-6xl mx-auto">
             <div class="text-center mb-12">
                 <span
@@ -730,10 +716,11 @@ const updateCountdown = () => {
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div
+                <Link
                     v-for="(stage, index) in stages"
                     :key="stage.id"
-                    class="relative group"
+                    :href="route('learning.show', stage.slug)"
+                    class="relative group focus:outline-none"
                 >
                     <!-- Connector Line -->
                     <div
@@ -742,7 +729,7 @@ const updateCountdown = () => {
                     ></div>
 
                     <div
-                        class="relative z-10 bg-white dark:bg-zinc-900 rounded-2xl p-6 shadow-lg border border-emerald-100 dark:border-zinc-800 hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                        class="relative z-10 h-full bg-white dark:bg-zinc-900 rounded-2xl p-6 shadow-lg border border-emerald-100 dark:border-zinc-800 group-hover:shadow-xl group-focus-visible:ring-4 group-focus-visible:ring-emerald-200 transition-all duration-300 group-hover:-translate-y-1"
                     >
                         <div
                             class="absolute -top-5 left-6 w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg"
@@ -777,9 +764,10 @@ const updateCountdown = () => {
                             >
                                 {{ stage.description }}
                             </p>
+                            <span class="mt-4 inline-flex items-center gap-1 text-xs font-bold text-emerald-700">Buka materi <span aria-hidden="true">→</span></span>
                         </div>
                     </div>
-                </div>
+                </Link>
             </div>
         </div>
     </div>
@@ -921,35 +909,14 @@ const updateCountdown = () => {
                     Tertarik untuk bergabung dengan program inkubasi kami?
                 </p>
                 
-                <template v-if="programOpen">
-                    <Link 
-                        v-if="canLogin"
-                        :href="route('form-pendaftaran', programOpen.id)" 
-                        class="block w-full px-5 py-3 text-center bg-blue-600..."
-                    >
-                        Daftar Sekarang
-                        <svg
-                            class="w-5 h-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M17 8l4 4m0 0l-4 4m4-4H3"
-                            />
-                        </svg>
-                    </Link>
-                </template>
-                <template v-if="programOpen">
+                
+                <template v-if="isBuka">
                     <Link
                         v-if="canLogin"
-                        :href="route('form-pendaftaran', programOpen.id)"
+                        :href="registrationTarget"
                         class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold rounded-2xl shadow-xl hover:shadow-2xl transition-all"
                     >
-                        <span>Daftar Sekarang</span>
+                        <span>{{ registrationLabel }}</span>
                         
                     </Link>
                 </template>
@@ -1149,11 +1116,11 @@ const updateCountdown = () => {
                                 Tutup
                             </button>
                             <Link
-                                v-if="canLogin"
-                                :href="route('form-pendaftaran')"
+                                v-if="canLogin && isBuka"
+                                :href="registrationTarget"
                                 class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors text-center text-sm"
                             >
-                                Daftar Juga
+                                {{ registrationLabel }}
                             </Link>
                         </div>
                     </div>

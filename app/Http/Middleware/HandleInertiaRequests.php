@@ -31,6 +31,8 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            'flash' => ['success' => fn () => $request->session()->get('success'), 'error' => fn () => $request->session()->get('error')],
+            'canGoogleLogin' => filled(config('services.google.client_id')) && filled(config('services.google.client_secret')),
             'auth' => [
                 'user' => $request->user()
                 ? [

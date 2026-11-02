@@ -2,53 +2,91 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\FormPendaftaran;
 use App\Models\JadwalPendaftaran;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Yaza\LaravelGoogleDriveStorage\Gdrive;
-
+use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class FormPendaftaranController extends Controller
 {
     public function index(JadwalPendaftaran $program)
     {
-        $program->load('inkubis');
+        abort_unless($program->isOpen(), 403, 'Pendaftaran belum dibuka atau sudah ditutup.');
 
-        return inertia('FormPendaftaran', [
-            'program' => $program
-        ]);
+        return inertia('FormPendaftaran', ['program' => $program->load('inkubis')]);
     }
 
     public function submit(Request $request, JadwalPendaftaran $program)
     {
-        // Validasi data yang dikirimkan
-        // $validatedData = request()->validate([
-        //     'nama' => 'required|string|max:255',
-        //     'email' => 'required|email|max:255',
-        //     'telepon' => 'required|string|max:20',
-        //     'alamat' => 'required|string|max:500',
-        //     'dokumen_pendukung' => 'nullable|file|mimes:pdf,doc,docx|max:2048',
-        // ]);
-        $program->load('inkubis');
-        $namaProgram = $program->inkubis->nama_program;
+        abort_unless($program->isOpen(), 403, 'Pendaftaran belum dibuka atau sudah ditutup.');
 
-        $file = $request->file('dokumen');
-        $fileName = $file->getClientOriginalName();
-        
-        $subFolder = $namaProgram;
-        $fullPath = $subFolder. '/DokumenPendaftaran' . '/' . $fileName;
+        $data = $request->validate([
+            'namaTenant' => 'required|string|max:255',
+            'jenisProduk' => 'required|in:Makanan & Minuman,Teknologi/IT,Kriya/Fashion,Jasa Kreatif',
+            'deskripsi' => 'required|string|max:5000',
+            'email' => 'required|email|max:255',
+            'noHp' => 'required|string|max:30|regex:/^[+0-9() .-]+$/',
+            'dokumen' => 'required|file|mimes:pdf,doc,docx,xls,xlsx|max:10240',
+        ]);
 
-        // 1. Cek apakah folder sudah ada, karena 'put' biasanya otomatis buat)
-        if (!Storage::disk('google')->exists($subFolder)) {
-            // 2. Buat folder jika belum ada
-            Storage::disk('google')->makeDirectory($subFolder);
+        $path = null;
+        try {
+            DB::transaction(function () use ($request, $program, $data, &$path) {
+                $jadwal = JadwalPendaftaran::lockForUpdate()->findOrFail($program->id);
+                abort_unless($jadwal->isOpen(), 403, 'Pendaftaran sudah ditutup.');
+                if (FormPendaftaran::where('user_id', $request->user()->id)->where('jadwal_pendaftaran_id', $jadwal->id)->exists()) {
+                    throw ValidationException::withMessages(['pendaftaran' => 'Anda sudah mendaftar pada jadwal ini. Lihat status di halaman depan.']);
+                }
+                $account = $request->user()->newQuery()->lockForUpdate()->findOrFail($request->user()->id);
+                if ($account->tenant()->exists()) {
+                    throw ValidationException::withMessages(['pendaftaran' => 'Akun Anda sudah terhubung ke program. Buka dashboard tenant.']);
+                }
+                if ($account->role !== 'user') {
+                    throw ValidationException::withMessages(['pendaftaran' => 'Pendaftaran program hanya untuk akun peserta.']);
+                }
+                $inkubis = $jadwal->inkubis()->lockForUpdate()->firstOrFail();
+                $file = $request->file('dokumen');
+                $path = $inkubis->nama_program.'/DokumenPendaftaran/'.$file->hashName();
+                $disk = Storage::disk('google');
+                if (! $disk->put($path, file_get_contents($file->getRealPath()))) {
+                    throw new \RuntimeException('Unggah dokumen gagal.');
+                }
+
+                $form = new FormPendaftaran;
+                $form->jadwal_pendaftaran_id = $jadwal->id;
+                $form->user_id = $request->user()->id;
+                $form->inkubis_program_id = $inkubis->id;
+                $form->nama_tenant = $data['namaTenant'];
+                $form->jenis_produk = $data['jenisProduk'];
+                $form->deskripsi = $data['deskripsi'];
+                $form->email = $data['email'];
+                $form->no_hp = $data['noHp'];
+                $form->dokumen_pendukungan = $path;
+                $form->save();
+            });
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            report($e);
+            if ($path) {
+                try {
+                    if (! Storage::disk('google')->delete($path)) {
+                        report(new \RuntimeException('Gagal membersihkan unggahan pendaftaran: '.$path));
+                    }
+                } catch (Throwable $cleanupError) {
+                    report($cleanupError);
+                }
+            }
+            throw ValidationException::withMessages([
+                'dokumen' => 'Pendaftaran belum tersimpan. Periksa koneksi penyimpanan lalu coba lagi.',
+            ]);
         }
 
-        // 3. Simpan file
-        // Storage::disk('google')->put($fullPath, file_get_contents($file));
-        Gdrive::put($fullPath, $file);
-       
-        return redirect()->route('welcome')->with('success', 'Pendaftaran berhasil! Data Anda sedang diproses oleh Tim Inkubator BDI Medan.');
-    }   
+        return redirect()->route('welcome')->with('success', 'Pendaftaran berhasil disimpan.');
+    }
 }

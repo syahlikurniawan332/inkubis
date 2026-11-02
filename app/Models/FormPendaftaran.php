@@ -10,6 +10,16 @@ class FormPendaftaran extends Model
     /** @use HasFactory<\Database\Factories\FormPendaftaranFactory> */
     use HasFactory;
 
+    protected function casts(): array
+    {
+        return ['reviewed_at' => 'datetime'];
+    }
+
+    public function schedule()
+    {
+        return $this->belongsTo(JadwalPendaftaran::class, 'jadwal_pendaftaran_id');
+    }
+
     // relasi ke user yang mengisi form pendaftaran
     public function user()
     {
@@ -21,5 +31,4 @@ class FormPendaftaran extends Model
     {
         return $this->belongsTo(InkubisProgram::class, 'inkubis_program_id');
     }
-
 }

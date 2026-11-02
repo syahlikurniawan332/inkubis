@@ -23,7 +23,7 @@ const filteredPrograms = computed(() => {
                 .toLowerCase()
                 .includes(searchQuery.value.toLowerCase()) 
         const matchStatus = filterStatus.value
-            ? program.stage.tahapan_inkubasi === filterStatus.value
+            ? program.stage?.tahapan_inkubasi?.toUpperCase() === filterStatus.value
             : true;
         const matchYear = filterYear.value
             ? new Date(program.tanggal_penyelenggaraan).getFullYear() === parseInt(filterYear.value)
@@ -41,6 +41,7 @@ const years = computed(() =>
 );
 
 const getStatusClass = (status) => {
+    status = status?.toUpperCase();
     if (status === "PRA-KEWIRAUSAHAAN")
         return "bg-amber-50 text-amber-700 border-amber-200";
     if (status === "PRA-INKUBASI")

@@ -37,7 +37,7 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit');
+        return Redirect::route('profile.edit')->with('success', 'Profil akun berhasil diperbarui.');
     }
 
     /**
@@ -50,6 +50,10 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+        if ($user->tenant()->exists() || \App\Models\FormPendaftaran::where('user_id', $user->id)->exists()
+            || \App\Models\InkubisDocument::where('user_id', $user->id)->exists()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['password' => 'Akun masih terkait data program. Hubungi admin sebelum menghapus akun.']);
+        }
 
         Auth::logout();
 
