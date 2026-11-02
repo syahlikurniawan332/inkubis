@@ -1,0 +1,27 @@
+# Keep database work out of the image build. Database credentials are only
+# available to deployment jobs on Wasmer Edge.
+load("//anybuild/tools:laravel.bzl", "laravel_build", "laravel_config", "laravel_serve")
+load("//anybuild:services.bzl", "postgres")
+
+config = laravel_config(
+    schema = 1,
+    php_framework = "laravel",
+    php_version = "8.3.29",
+    phpix = True,
+    composer_enable = True,
+    composer_build_script = "post-update-cmd",
+    php_public_dir = "public",
+    node_version = "24",
+    node_package_manager = "npm",
+    npm_version = "11",
+    node_build_command = "npm run build",
+    services = [postgres()],
+)
+
+build = laravel_build(config)
+
+laravel_serve(
+    config,
+    build,
+    name = "inkubis",
+)
