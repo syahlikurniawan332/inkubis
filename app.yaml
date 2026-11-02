@@ -15,7 +15,7 @@ scaling:
   mode: single_concurrency
 
 jobs:
-  - name: migrate-and-seed
+  - name: migrate-database
     trigger: pre-deployment
     action:
       execute:
@@ -24,5 +24,4 @@ jobs:
           - /app/artisan
           - migrate
           - --force
-          - --seed
         timeout: 5m
