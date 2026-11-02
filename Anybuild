@@ -24,4 +24,10 @@ laravel_serve(
     config,
     build,
     name = "inkubis",
+    extra_env = {
+        "APP_DEBUG": "false",
+    },
+    extra_commands = {
+        "after_deploy": "php artisan migrate --force --no-interaction",
+    },
 )

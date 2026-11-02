@@ -7,6 +7,9 @@ capabilities:
   database:
     engine: postgres
 
+env:
+  APP_DEBUG: "false"
+
 locality:
   regions:
     - fr-roub1
@@ -24,4 +27,5 @@ jobs:
           - /app/artisan
           - migrate
           - --force
+          - --no-interaction
         timeout: 5m
