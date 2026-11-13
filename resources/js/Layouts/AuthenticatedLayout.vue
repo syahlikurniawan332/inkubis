@@ -43,7 +43,7 @@ const showingNavigationDropdown = ref(false);
                                     Dashboard
                                 </NavLink>
                                 <NavLink
-                                    v-if="page.props.auth.user?.role === 'admin' || page.props.auth.user?.role === 'super_admin'"
+                                    v-if="page.props.auth.user?.role === 'super_admin'"
                                     :href="route('admin.kelola-user')"
                                     :active="route().current('admin.kelola-user')"
                                 >
@@ -64,6 +64,13 @@ const showingNavigationDropdown = ref(false);
                                     Kelola Materi
                                 </NavLink>
                                 <NavLink
+                                    v-if="page.props.auth.user?.role === 'admin' || page.props.auth.user?.role === 'super_admin'"
+                                    :href="route('admin.monitoring.index')"
+                                    :active="route().current('admin.monitoring.*')"
+                                >
+                                    Monitoring Tenant
+                                </NavLink>
+                                <NavLink
                                     v-if="['user', 'tenant', 'staff'].includes(page.props.auth.user?.role)"
                                     :href="route('learning.show', 'pra-inkubasi')"
                                     :active="route().current('learning.show')"
@@ -76,6 +83,13 @@ const showingNavigationDropdown = ref(false);
                                     :active="route().current('tenant.profile*')"
                                 >
                                     Profil Usaha
+                                </NavLink>
+                                <NavLink
+                                    v-if="page.props.auth.user?.role === 'tenant'"
+                                    :href="route('tenant.progress.index')"
+                                    :active="route().current('tenant.progress.*')"
+                                >
+                                    Perkembangan
                                 </NavLink>
                             </div>
                         </div>
@@ -185,15 +199,19 @@ const showingNavigationDropdown = ref(false);
                         </ResponsiveNavLink>
                     </div>
 
-                    <div v-if="['admin', 'super_admin'].includes(page.props.auth.user?.role)" class="space-y-1 pb-3">
+                    <div v-if="page.props.auth.user?.role === 'super_admin'" class="space-y-1 pb-3">
                         <ResponsiveNavLink :href="route('admin.kelola-user')" :active="route().current('admin.kelola-user')">Manajemen User</ResponsiveNavLink>
+                    </div>
+                    <div v-if="['admin', 'super_admin'].includes(page.props.auth.user?.role)" class="space-y-1 pb-3">
                         <ResponsiveNavLink :href="route('admin.kelola-program')" :active="route().current('admin.kelola-program')">Manajemen Program</ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('admin.learning.index')" :active="route().current('admin.learning.*')">Kelola Materi</ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('admin.monitoring.index')" :active="route().current('admin.monitoring.*')">Monitoring Tenant</ResponsiveNavLink>
                     </div>
 
                     <div v-if="['user', 'tenant', 'staff'].includes(page.props.auth.user?.role)" class="space-y-1 pb-3">
                         <ResponsiveNavLink :href="route('learning.show', 'pra-inkubasi')" :active="route().current('learning.show')">Materi Inkubasi</ResponsiveNavLink>
                         <ResponsiveNavLink v-if="page.props.auth.user?.role === 'tenant'" :href="route('tenant.profile')" :active="route().current('tenant.profile*')">Profil Usaha</ResponsiveNavLink>
+                        <ResponsiveNavLink v-if="page.props.auth.user?.role === 'tenant'" :href="route('tenant.progress.index')" :active="route().current('tenant.progress.*')">Perkembangan</ResponsiveNavLink>
                     </div>
 
                     <!-- Responsive Settings Options -->

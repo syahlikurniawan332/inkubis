@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\FormPendaftaran;
 use App\Models\InkubisDocument;
+use App\Models\InkubisMentoringNote;
 use App\Models\InkubisProgram;
 use App\Models\InkubisStage;
 use App\Models\InkubisTenant;
@@ -11,6 +12,8 @@ use App\Models\JadwalPendaftaran;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Mockery;
@@ -43,6 +46,7 @@ class OperationalFlowTest extends TestCase
         $this->stage->save();
         $this->program = new InkubisProgram;
         $this->program->forceFill(['tahapan_inkubasi_id' => $this->stage->id, 'nama_program' => 'Program Uji', 'deskripsi' => 'Program', 'tanggal_penyelenggaraan' => now(), 'pra_kewirausahaan' => false])->save();
+        $this->program->staffMembers()->attach($this->staff->id);
         $this->schedule = new JadwalPendaftaran;
         $this->schedule->forceFill(['inkubis_program_id' => $this->program->id, 'tanggal_buka' => now()->subDay(), 'tanggal_tutup' => now()->addDay(), 'status' => 'buka'])->save();
     }
@@ -97,6 +101,7 @@ class OperationalFlowTest extends TestCase
         $this->assertSame('tenant', $user->fresh()->role);
         $this->assertSame($this->program->id, $user->fresh()->tenant->inkubis_program_id);
         $this->assertSame('Usaha Peserta', $user->fresh()->tenant->nama_tenant);
+        $this->assertSame('Usaha Peserta', $user->fresh()->tenant->brand_name);
         $this->assertSame('08123456789', $user->fresh()->tenant->phone);
         $this->actingAs($user->fresh())->get('/tenant-dashboard')->assertOk();
     }
@@ -249,6 +254,8 @@ class OperationalFlowTest extends TestCase
         $disk = Mockery::mock();
         $disk->shouldReceive('get')->andReturn('isi');
         $disk->shouldReceive('delete')->andReturn(false);
+        $disk->shouldReceive('directoryExists')->once()->andReturn(false);
+        $disk->shouldReceive('makeDirectory')->once()->andReturn(true);
         $disk->shouldReceive('put')->andReturn(false);
         Storage::shouldReceive('disk')->with('google')->andReturn($disk);
         $this->actingAs($tenant->user)->delete('/documents/'.$doc->id)->assertSessionHasErrors('storage');
@@ -264,9 +271,115 @@ class OperationalFlowTest extends TestCase
         $otherProgram = $this->program->replicate();
         $otherProgram->nama_program = 'Lain';
         $otherProgram->save();
-        $this->actingAs($this->staff)->get('/staff/program/'.$otherProgram->id.'/stage/'.$this->stage->id)->assertInertia(fn (Assert $p) => $p->has('documents', 0));
+        $otherTenant = $this->tenant($otherProgram);
+        $this->actingAs($this->staff)->get('/staff/program/'.$otherProgram->id.'/stage/'.$this->stage->id)->assertForbidden();
         $this->get('/staff/program/'.$otherProgram->id.'/tenant/'.$tenant->id)->assertNotFound();
+        $this->get('/staff/program/'.$otherProgram->id.'/tenant/'.$otherTenant->id)->assertForbidden();
+        $this->patch('/staff/program/'.$otherProgram->id.'/tenant/'.$otherTenant->id, [
+            'nama_tenant' => 'Tidak Boleh Diubah',
+            'jenis_produk' => 'Makanan & Minuman',
+        ])->assertForbidden();
+        $this->assertNotSame('Tidak Boleh Diubah', $otherTenant->fresh()->nama_tenant);
         $this->get('/staff/program/'.$this->program->id.'/stage/'.$this->stage->id)->assertInertia(fn (Assert $p) => $p->has('documents', 1));
+    }
+
+    public function test_admin_assigns_staff_and_staff_only_sees_assigned_programs(): void
+    {
+        $otherStaff = User::factory()->create(['role' => 'staff']);
+        $otherProgram = $this->program->replicate();
+        $otherProgram->nama_program = 'Program Lain';
+        $otherProgram->save();
+
+        $this->actingAs($this->admin)->patch('/kelola-program/'.$otherProgram->id.'/staff', [
+            'staff_ids' => [$otherStaff->id],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('inkubis_program_staff', [
+            'inkubis_program_id' => $otherProgram->id,
+            'user_id' => $otherStaff->id,
+        ]);
+        $this->actingAs($otherStaff)->get('/staff-dashboard')->assertInertia(fn (Assert $page) => $page
+            ->component('Staff/Dashboard')
+            ->has('programs', 1)
+            ->where('programs.0.id', $otherProgram->id));
+        $this->get('/staff/program/'.$this->program->id)->assertForbidden();
+
+        $nonStaff = User::factory()->create(['role' => 'user']);
+        $this->actingAs($this->admin)->patch('/kelola-program/'.$otherProgram->id.'/staff', [
+            'staff_ids' => [$nonStaff->id],
+        ])->assertSessionHasErrors('staff_ids.0');
+        $this->actingAs($nonStaff)->patch('/kelola-program/'.$otherProgram->id.'/staff', [
+            'staff_ids' => [],
+        ])->assertForbidden();
+    }
+
+    public function test_staff_can_manage_own_mentoring_notes_for_assigned_tenant(): void
+    {
+        $tenant = $this->tenant();
+        $payload = [
+            'activity_date' => now()->toDateString(),
+            'topic' => 'Evaluasi kemasan',
+            'notes' => 'Tenant perlu memperjelas informasi komposisi dan masa simpan.',
+            'follow_up_date' => now()->addWeek()->toDateString(),
+            'status' => 'planned',
+        ];
+
+        $this->actingAs($this->staff)->post('/staff/program/'.$this->program->id.'/tenant/'.$tenant->id.'/mentoring-notes', $payload)
+            ->assertSessionHasNoErrors();
+        $note = InkubisMentoringNote::firstOrFail();
+        $this->assertSame($this->staff->id, $note->staff_id);
+        $this->get('/staff/program/'.$this->program->id.'/tenant/'.$tenant->id)
+            ->assertInertia(fn (Assert $page) => $page->has('mentoringNotes', 1)->where('mentoringNotes.0.topic', 'Evaluasi kemasan'));
+
+        $this->patch('/staff/program/'.$this->program->id.'/tenant/'.$tenant->id.'/mentoring-notes/'.$note->id, [
+            ...$payload,
+            'topic' => 'Evaluasi kemasan lanjutan',
+            'status' => 'completed',
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('Evaluasi kemasan lanjutan', $note->fresh()->topic);
+
+        $otherStaff = User::factory()->create(['role' => 'staff']);
+        $this->program->staffMembers()->attach($otherStaff->id);
+        $this->actingAs($otherStaff)->patch('/staff/program/'.$this->program->id.'/tenant/'.$tenant->id.'/mentoring-notes/'.$note->id, $payload)
+            ->assertForbidden();
+        $this->delete('/staff/program/'.$this->program->id.'/tenant/'.$tenant->id.'/mentoring-notes/'.$note->id)
+            ->assertForbidden();
+
+        $this->actingAs($this->staff)->delete('/staff/program/'.$this->program->id.'/tenant/'.$tenant->id.'/mentoring-notes/'.$note->id)
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseMissing('inkubis_mentoring_notes', ['id' => $note->id]);
+    }
+
+    public function test_unassigned_staff_cannot_create_mentoring_note_and_dashboard_has_operational_totals(): void
+    {
+        $tenant = $this->tenant();
+        $this->document($tenant);
+        InkubisMentoringNote::create([
+            'inkubis_program_id' => $this->program->id,
+            'inkubis_tenant_id' => $tenant->id,
+            'staff_id' => $this->staff->id,
+            'activity_date' => now()->toDateString(),
+            'topic' => 'Pembahasan awal',
+            'notes' => 'Pemetaan kebutuhan tenant.',
+            'status' => 'completed',
+        ]);
+
+        $this->actingAs($this->staff)->get('/staff-dashboard')->assertInertia(fn (Assert $page) => $page
+            ->where('totals.programs', 1)
+            ->where('totals.tenants', 1)
+            ->where('totals.pendingDocuments', 1)
+            ->where('totals.mentoringThisMonth', 1)
+            ->has('pendingDocuments', 1)
+            ->has('tenantProgress', 1));
+
+        $unassigned = User::factory()->create(['role' => 'staff']);
+        $this->actingAs($unassigned)->post('/staff/program/'.$this->program->id.'/tenant/'.$tenant->id.'/mentoring-notes', [
+            'activity_date' => now()->toDateString(),
+            'topic' => 'Tidak diizinkan',
+            'notes' => 'Tidak boleh tersimpan.',
+            'status' => 'completed',
+        ])->assertForbidden();
+        $this->assertDatabaseCount('inkubis_mentoring_notes', 1);
     }
 
     public function test_profile_media_and_contact_persist_and_are_private(): void
@@ -277,6 +390,121 @@ class OperationalFlowTest extends TestCase
         $this->get('/tenant-media/'.$tenant->id.'/logo')->assertOk();
         $other = $this->tenant();
         $this->actingAs($other->user)->get('/tenant-media/'.$tenant->id.'/logo')->assertForbidden();
+    }
+
+    public function test_extended_business_profile_persists_and_updates_completeness(): void
+    {
+        $tenant = $this->tenant();
+        $payload = [
+            'description' => 'Produk pangan praktis berbahan lokal.',
+            'brandName' => 'Dapur Uji',
+            'businessStartedYear' => 2022,
+            'phone' => '081234567890',
+            'email' => 'halo@dapuruji.id',
+            'address' => 'Jalan Industri Nomor 1',
+            'city' => 'Medan',
+            'cityCode' => '1271',
+            'province' => 'Sumatera Utara',
+            'provinceCode' => '12',
+            'district' => 'Medan Amplas',
+            'districtCode' => '127109',
+            'postalCode' => '20221',
+            'legalForm' => 'Perorangan',
+            'legalStatus' => 'terbit',
+            'nib' => '1234567890123',
+            'taxId' => '12.345.678.9-012.000',
+            'certifications' => ['halal', 'spp_irt'],
+            'productName' => 'Keripik Uji',
+            'productMarketStatus' => 'dipasarkan',
+            'productionCapacityValue' => 500,
+            'productionCapacityUnit' => 'bungkus/bulan',
+            'technologyUsed' => 'Mesin peniris minyak.',
+            'competitiveAdvantage' => 'Bahan lokal dan tanpa pengawet.',
+            'targetMarket' => 'Keluarga muda di Sumatera Utara.',
+            'marketingChannels' => ['marketplace', 'reseller'],
+            'monthlyRevenueRange' => '5_25',
+            'employeeCount' => 4,
+            'businessGoals' => 'Menambah dua puluh reseller aktif.',
+            'incubationNeeds' => ['pemasaran', 'keuangan'],
+            'socialMedia' => [['type' => 'instagram', 'value' => '@dapuruji']],
+            'logo' => $this->image(),
+        ];
+
+        $this->actingAs($tenant->user)->patch('/tenant-profile', $payload)->assertSessionHasNoErrors();
+
+        $tenant->refresh();
+        $this->assertSame('Dapur Uji', $tenant->brand_name);
+        $this->assertSame('1234567890123', $tenant->nib);
+        $this->assertSame(['marketplace', 'reseller'], $tenant->marketing_channels);
+        $this->assertSame(['pemasaran', 'keuangan'], $tenant->incubation_needs);
+        $this->get('/tenant-dashboard')->assertInertia(fn (Assert $page) => $page
+            ->where('tenantProfile.brandName', 'Dapur Uji')
+            ->where('profileCompleteness.score', 96)
+            ->where('profileCompleteness.complete', false)
+            ->where('profileCompleteness.sections.5.missing.0', 'Foto produk')
+            ->has('profileOptions.businessClusters', 4));
+    }
+
+    public function test_nib_is_required_only_when_legal_status_is_issued(): void
+    {
+        $tenant = $this->tenant();
+
+        $this->actingAs($tenant->user)->patch('/tenant-profile', [
+            'description' => 'Usaha',
+            'legalStatus' => 'terbit',
+        ])->assertSessionHasErrors('nib');
+
+        $this->patch('/tenant-profile', [
+            'description' => 'Usaha',
+            'legalStatus' => 'proses',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('proses', $tenant->fresh()->legal_status);
+    }
+
+    public function test_tenant_can_load_cascading_region_options(): void
+    {
+        $tenant = $this->tenant();
+        foreach (['regions:provinces:all', 'regions:regencies:12', 'regions:districts:1271', 'regions:postal-codes:127109'] as $key) {
+            Cache::forget($key);
+        }
+        Http::fake([
+            '*/regions/provinces*' => Http::response([
+                'data' => [['kode_prov' => '12', 'nama_provinsi' => 'Sumatera Utara']],
+                'meta' => ['source' => 'Data uji'],
+            ]),
+            '*/regions/regencies*' => Http::response([
+                'data' => [['kode_kab' => '1271', 'nama_kabupaten' => 'Kota Medan']],
+                'meta' => ['source' => 'Data uji'],
+            ]),
+            '*/regions/districts*' => Http::response([
+                'data' => [['kode_kec' => '127109', 'nama_kecamatan' => 'Medan Amplas']],
+                'meta' => ['source' => 'Data uji'],
+            ]),
+            '*/postal-codes*' => Http::response([
+                'data' => [[
+                    'kode_pos' => '20149',
+                ]],
+                'meta' => ['source' => 'Data uji'],
+            ]),
+        ]);
+
+        $this->actingAs($tenant->user)->getJson('/tenant-profile/regions/provinces')->assertOk()->assertJsonPath('data.0.name', 'Sumatera Utara');
+        $this->getJson('/tenant-profile/regions/regencies?parent=12')->assertOk()->assertJsonPath('data.0.name', 'Kota Medan');
+        $this->getJson('/tenant-profile/regions/districts?parent=1271')->assertOk()->assertJsonPath('data.0.name', 'Medan Amplas');
+        $this->getJson('/tenant-profile/regions/postal-codes?parent=127109')->assertOk()->assertJsonPath('data.0.code', '20149');
+        $this->getJson('/tenant-profile/regions/districts?parent=12')->assertUnprocessable();
+        Http::assertSentCount(4);
+    }
+
+    public function test_registration_rejects_business_cluster_outside_official_options(): void
+    {
+        $payload = $this->payload();
+        $payload['jenisProduk'] = 'Kategori Buatan Sendiri';
+
+        $this->actingAs(User::factory()->create())
+            ->post('/form-pendaftaran/'.$this->schedule->id, $payload)
+            ->assertSessionHasErrors('jenisProduk');
     }
 
     public function test_product_upload_edit_delete_and_other_tenant_access(): void

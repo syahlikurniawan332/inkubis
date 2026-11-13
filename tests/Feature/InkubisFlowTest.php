@@ -11,6 +11,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 use Mockery;
 use Tests\TestCase;
@@ -158,6 +159,8 @@ class InkubisFlowTest extends TestCase
     {
         $schedule = $this->schedule($this->program());
         $disk = Mockery::mock();
+        $disk->shouldReceive('directoryExists')->once()->andReturn(false);
+        $disk->shouldReceive('makeDirectory')->once()->andReturn(true);
         $disk->shouldReceive('put')->once()->andReturn(false);
         $disk->shouldReceive('delete')->once()->andReturn(true);
         Storage::shouldReceive('disk')->with('google')->andReturn($disk);
@@ -193,31 +196,113 @@ class InkubisFlowTest extends TestCase
         $this->get('/')->assertInertia(fn (Assert $page) => $page->where('programOpen.id', $schedule->id));
     }
 
-    public function test_admin_and_super_admin_can_access_management_but_user_cannot(): void
+    public function test_super_admin_alone_manages_users_while_admin_keeps_program_access(): void
     {
-        foreach (['admin', 'super_admin'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->actingAs($user)->get('/admin-dashboard')->assertOk();
-            $this->get('/kelola-user')->assertOk();
-            $this->get('/kelola-program')->assertOk();
-        }
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get('/admin-dashboard')->assertOk();
+        $this->get('/kelola-user')->assertForbidden();
+        $this->get('/kelola-program')->assertOk();
+
+        $superAdmin = User::factory()->create(['role' => 'super_admin']);
+        $this->actingAs($superAdmin)->get('/admin-dashboard')->assertOk();
+        $this->get('/kelola-user')->assertOk();
+        $this->get('/kelola-program')->assertOk();
+
         $this->actingAs(User::factory()->create())->get('/kelola-user')->assertForbidden();
         $this->patch('/tenant-profile', ['description' => 'Coba'])->assertForbidden();
     }
 
-    public function test_tenant_role_requires_valid_program_without_partial_role_change(): void
+    public function test_super_admin_can_assign_admin_and_staff_but_not_tenant_or_super_admin(): void
     {
         $user = User::factory()->create();
-        $this->actingAs($this->admin())->patch('/kelola-user/'.$user->id.'/update-role', [
-            'role' => 'tenant', 'inkubator_id' => 999,
-        ])->assertSessionHasErrors('inkubator_id');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $superAdmin = User::factory()->create(['role' => 'super_admin']);
+
+        $this->actingAs($admin)->patch('/kelola-user/'.$user->id.'/update-role', [
+            'role' => 'staff',
+        ])->assertForbidden();
         $this->assertSame('user', $user->fresh()->role);
+
+        $this->actingAs($superAdmin)->patch('/kelola-user/'.$user->id.'/update-role', [
+            'role' => 'staff',
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('staff', $user->fresh()->role);
+
+        $this->patch('/kelola-user/'.$user->id.'/update-role', ['role' => 'admin'])->assertSessionHasNoErrors();
+        $this->assertSame('admin', $user->fresh()->role);
+
+        $this->patch('/kelola-user/'.$user->id.'/update-role', ['role' => 'tenant'])->assertSessionHasErrors('role');
+        $this->assertSame('admin', $user->fresh()->role);
+
+        $this->patch('/kelola-user/'.$user->id.'/update-role', ['role' => 'super_admin'])->assertSessionHasErrors('role');
+        $this->assertSame('admin', $user->fresh()->role);
+    }
+
+    public function test_super_admin_and_tenant_accounts_are_protected_from_manual_role_changes(): void
+    {
+        $actor = User::factory()->create(['role' => 'super_admin']);
+        $protected = User::factory()->create(['role' => 'super_admin']);
+        $this->actingAs($actor)->patch('/kelola-user/'.$protected->id.'/update-role', ['role' => 'user'])
+            ->assertSessionHasErrors('role');
+        $this->delete('/kelola-user/'.$protected->id.'/delete')->assertSessionHasErrors('user');
+        $this->assertDatabaseHas('users', ['id' => $protected->id, 'role' => 'super_admin']);
+
         $program = $this->program();
-        $this->patch('/kelola-user/'.$user->id.'/update-role', [
-            'role' => 'tenant', 'inkubator_id' => $program->id,
-        ])->assertSessionHasErrors('role');
-        $this->assertSame('user', $user->fresh()->role);
-        $this->assertNull($user->fresh()->tenant);
+        $tenantUser = User::factory()->create(['role' => 'tenant']);
+        $this->tenant($tenantUser, $program, 'Tenant Dilindungi');
+        $this->patch('/kelola-user/'.$tenantUser->id.'/update-role', ['role' => 'user'])
+            ->assertSessionHasErrors('role');
+        $this->assertSame('tenant', $tenantUser->fresh()->role);
+    }
+
+    public function test_super_admin_can_create_update_and_delete_internal_accounts(): void
+    {
+        $superAdmin = User::factory()->create(['role' => 'super_admin']);
+        $this->actingAs($superAdmin)->post('/kelola-user', [
+            'name' => 'Admin Program',
+            'email' => 'Admin.Program@Example.com',
+            'role' => 'admin',
+            'password' => 'Password-Aman-123',
+            'password_confirmation' => 'Password-Aman-123',
+        ])->assertSessionHasNoErrors();
+
+        $account = User::where('email', 'admin.program@example.com')->firstOrFail();
+        $this->assertSame('admin', $account->role);
+        $this->assertTrue(Hash::check('Password-Aman-123', $account->password));
+
+        $this->patch('/kelola-user/'.$account->id.'/update-role', [
+            'name' => 'Staf Pendamping',
+            'email' => 'staf@example.com',
+            'role' => 'staff',
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('users', [
+            'id' => $account->id,
+            'name' => 'Staf Pendamping',
+            'email' => 'staf@example.com',
+            'role' => 'staff',
+        ]);
+
+        $this->delete('/kelola-user/'.$account->id.'/delete')->assertSessionHasNoErrors();
+        $this->assertDatabaseMissing('users', ['id' => $account->id]);
+    }
+
+    public function test_only_super_admin_can_create_internal_accounts_and_protected_roles_are_rejected(): void
+    {
+        $payload = [
+            'name' => 'Pegawai Baru',
+            'email' => 'pegawai@example.com',
+            'role' => 'staff',
+            'password' => 'Password-Aman-123',
+            'password_confirmation' => 'Password-Aman-123',
+        ];
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->post('/kelola-user', $payload)->assertForbidden();
+        $this->assertDatabaseMissing('users', ['email' => 'pegawai@example.com']);
+
+        $this->actingAs(User::factory()->create(['role' => 'super_admin']))
+            ->post('/kelola-user', [...$payload, 'role' => 'tenant'])->assertSessionHasErrors('role');
+        $this->post('/kelola-user', [...$payload, 'role' => 'super_admin'])->assertSessionHasErrors('role');
     }
 
     public function test_program_creation_resolves_stage_by_name(): void

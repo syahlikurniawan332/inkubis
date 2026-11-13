@@ -33,24 +33,24 @@ const loginWithGoogle = () => {
 </script>
 
 <template>
-    <Head title="Login Inkubator Bisnis" />
+    <Head title="Masuk Inkubator Bisnis" />
 
     <div
-        class="min-h-screen flex flex-col items-center justify-center p-4 bg-teal-50/50"
+        class="min-h-[100dvh] bg-teal-50/50 sm:flex sm:items-center sm:justify-center sm:p-4"
     >
         <div
-            class="w-full max-w-4xl bg-white shadow-[0_15px_40px_rgba(0,0,0,0.08)] rounded-2xl overflow-hidden flex flex-col md:flex-row min-h-[500px]"
+            class="flex min-h-[100dvh] w-full flex-col overflow-hidden bg-white shadow-[0_15px_40px_rgba(0,0,0,0.08)] sm:min-h-0 sm:max-w-4xl sm:rounded-2xl md:min-h-[500px] md:flex-row"
         >
             <div
-                class="w-full md:w-1/2 p-8 sm:p-10 flex flex-col justify-center bg-white order-2 md:order-1 relative"
+                class="relative order-1 flex w-full flex-col justify-center bg-white px-5 py-8 sm:p-10 md:w-1/2"
             >
                 <div class="mb-6">
                     <h1
-                        class="text-2xl font-bold text-gray-800 mb-1 tracking-tight"
+                        class="mb-2 text-2xl font-bold leading-tight tracking-tight text-gray-800 [text-wrap:balance]"
                     >
                         Selamat Datang
                     </h1>
-                    <p class="text-gray-500 text-xs sm:text-sm leading-relaxed">
+                    <p class="text-sm leading-relaxed text-gray-500">
                         Silakan masuk untuk mengakses dashboard Inkubator
                         Bisnis.
                     </p>
@@ -68,7 +68,7 @@ const loginWithGoogle = () => {
                         <InputLabel
                             for="email"
                             value="Email"
-                            class="text-[10px] font-bold text-gray-600 uppercase tracking-wider"
+                            class="text-xs font-bold text-gray-600 uppercase tracking-wider"
                         />
                         <TextInput
                             id="email"
@@ -88,7 +88,7 @@ const loginWithGoogle = () => {
                             <InputLabel
                                 for="password"
                                 value="Password"
-                                class="text-[10px] font-bold text-gray-600 uppercase tracking-wider"
+                                class="text-xs font-bold text-gray-600 uppercase tracking-wider"
                             />
                         </div>
                         <TextInput
@@ -134,7 +134,7 @@ const loginWithGoogle = () => {
                         }"
                         :disabled="form.processing"
                     >
-                        Sign In
+                        Masuk
                     </PrimaryButton>
                 </form>
 
@@ -164,7 +164,7 @@ const loginWithGoogle = () => {
                         />
                         <span
                             class="text-xs font-bold text-gray-600 group-hover:text-teal-700"
-                            >Google Account</span
+                            >Masuk dengan Google</span
                         >
                     </button>
                 </div>
@@ -181,7 +181,7 @@ const loginWithGoogle = () => {
             </div>
 
             <div
-                class="hidden md:flex md:w-1/2 relative bg-teal-800 text-white flex-col justify-center items-center p-8 order-1 md:order-2 overflow-hidden"
+                class="relative order-2 flex min-h-[280px] w-full flex-col items-center justify-center overflow-hidden bg-teal-800 p-6 text-white sm:min-h-[320px] sm:p-8 md:min-h-0 md:w-1/2"
             >
                 <div class="absolute inset-0 z-0">
                     <img
@@ -196,36 +196,36 @@ const loginWithGoogle = () => {
                 ></div>
 
                 <div
-                    class="relative z-20 flex flex-col items-center text-center max-w-xs"
+                    class="relative z-20 flex max-w-xs flex-col items-center text-center"
                 >
                     <div
-                        class="w-24 h-24 bg-white rounded-full flex items-center justify-center mb-6 shadow-xl shadow-teal-900/50 transform hover:scale-105 transition-transform duration-500"
+                        class="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-white shadow-xl shadow-teal-900/50 transition-transform duration-500 hover:scale-105 sm:mb-6 sm:h-24 sm:w-24"
                     >
                         <img
                             src="/images/LOGO INBIS.png"
                             alt="Logo Inbis"
-                            class="w-20 h-20 object-cover rounded-full"
+                            class="h-16 w-16 rounded-full object-cover sm:h-20 sm:w-20"
                         />
                     </div>
 
-                    <h2 class="text-2xl font-bold mb-3">
+                    <h2 class="mb-3 text-xl font-bold leading-tight [text-wrap:balance] sm:text-2xl">
                         Inkubator Bisnis BDI Medan
                     </h2>
                     <div class="h-1 w-12 bg-orange-400 rounded-full mb-4"></div>
 
                     <p
-                        class="text-teal-50 text-sm leading-relaxed font-light opacity-90"
+                        class="text-sm font-light leading-relaxed text-teal-50 opacity-90 sm:text-base"
                     >
                         Wadah pembinaan wirausaha pemula untuk mengembangkan
                         bisnis yang tangguh dan mandiri.
                     </p>
 
                     <div
-                        class="mt-8 w-full border-t border-teal-500/30 pt-6 flex justify-center"
+                        class="mt-5 flex w-full justify-center border-t border-teal-500/30 pt-4 sm:mt-8 sm:pt-6"
                     >
                         <div class="text-center">
                             <span class="block text-xl font-bold text-white"
-                                >3 Year+</span
+                                >3+ Tahun</span
                             >
                             <span
                                 class="text-[10px] text-teal-200 uppercase tracking-wider"

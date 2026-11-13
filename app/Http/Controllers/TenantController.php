@@ -4,10 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\InkubisStage;
 use App\Models\InkubisTenant;
+use App\Support\TenantProfileCompleteness;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -30,11 +34,39 @@ class TenantController extends Controller
                 'status' => $tenant?->inkubis?->stage?->tahapan_inkubasi ?? '-',
                 'phone' => $tenant?->phone ?? '', 'email' => $tenant?->email ?? '',
                 'address' => $tenant?->address ?? '', 'socialMedia' => $tenant?->social_media ?? [],
+                'brandName' => $tenant?->brand_name ?? $tenant?->nama_tenant ?? '',
+                'businessStartedYear' => $tenant?->business_started_year,
+                'legalForm' => $tenant?->legal_form ?? '',
+                'legalStatus' => $tenant?->legal_status ?? '',
+                'nib' => $tenant?->nib ?? '',
+                'taxId' => $tenant?->tax_id ?? '',
+                'certifications' => $tenant?->certifications ?? [],
+                'productName' => $tenant?->product_name ?? '',
+                'productMarketStatus' => $tenant?->product_market_status ?? '',
+                'productionCapacityValue' => $tenant?->production_capacity_value,
+                'productionCapacityUnit' => $tenant?->production_capacity_unit ?? '',
+                'technologyUsed' => $tenant?->technology_used ?? '',
+                'competitiveAdvantage' => $tenant?->competitive_advantage ?? '',
+                'targetMarket' => $tenant?->target_market ?? '',
+                'marketingChannels' => $tenant?->marketing_channels ?? [],
+                'monthlyRevenueRange' => $tenant?->monthly_revenue_range ?? '',
+                'employeeCount' => $tenant?->employee_count,
+                'city' => $tenant?->city ?? '',
+                'cityCode' => $tenant?->city_code ?? '',
+                'province' => $tenant?->province ?? '',
+                'provinceCode' => $tenant?->province_code ?? '',
+                'district' => $tenant?->district ?? '',
+                'districtCode' => $tenant?->district_code ?? '',
+                'postalCode' => $tenant?->postal_code ?? '',
+                'businessGoals' => $tenant?->business_goals ?? '',
+                'incubationNeeds' => $tenant?->incubation_needs ?? [],
                 'logo' => $tenant?->logo_path ? route('tenant.media', [$tenant->id, 'logo']) : null,
                 'productPhotos' => collect($tenant?->product_photos ?? [])->map(fn ($p) => [
                     'id' => $p['id'], 'description' => $p['description'], 'url' => route('tenant.media', [$tenant->id, $p['id']]),
                 ])->values(),
             ],
+            'profileCompleteness' => TenantProfileCompleteness::calculate($tenant),
+            'profileOptions' => TenantProfileCompleteness::options(),
         ];
     }
 
@@ -43,14 +75,101 @@ class TenantController extends Controller
         return inertia('Tenant/Profile', $this->profileData($request));
     }
 
+    public function regionOptions(Request $request, string $level)
+    {
+        $settings = [
+            'provinces' => ['path' => 'regions/provinces', 'parent' => null, 'code' => 'kode_prov', 'name' => 'nama_provinsi'],
+            'regencies' => ['path' => 'regions/regencies', 'parent' => 'province_code', 'pattern' => '/^[0-9]{2}$/', 'code' => 'kode_kab', 'name' => 'nama_kabupaten'],
+            'districts' => ['path' => 'regions/districts', 'parent' => 'regency_code', 'pattern' => '/^[0-9]{4}$/', 'code' => 'kode_kec', 'name' => 'nama_kecamatan'],
+            'postal-codes' => ['path' => 'postal-codes', 'parent' => 'district_code', 'pattern' => '/^[0-9]{6}$/', 'code' => 'kode_pos', 'name' => 'kode_pos'],
+        ];
+        abort_unless(isset($settings[$level]), 404);
+        $setting = $settings[$level];
+        $parent = $request->query('parent');
+
+        if ($setting['parent'] && (! is_string($parent) || ! preg_match($setting['pattern'], $parent))) {
+            throw ValidationException::withMessages(['parent' => 'Kode wilayah induk tidak valid.']);
+        }
+
+        try {
+            $cacheKey = 'regions:'.$level.':'.($parent ?: 'all');
+            $result = Cache::remember($cacheKey, now()->addDays(30), function () use ($setting, $parent) {
+                $query = ['limit' => 1000];
+                if ($setting['parent']) {
+                    $query[$setting['parent']] = $parent;
+                }
+                $response = Http::acceptJson()
+                    ->timeout(6)
+                    ->retry(2, 200)
+                    ->get(rtrim(config('services.wilayah.url'), '/').'/'.$setting['path'], $query);
+
+                if (! $response->successful()) {
+                    throw new \RuntimeException('Layanan wilayah mengembalikan status '.$response->status().'.');
+                }
+
+                return $response->json();
+            });
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'message' => 'Daftar wilayah sedang tidak tersedia. Alamat tetap dapat diisi manual.',
+            ], 503);
+        }
+
+        $options = collect($result['data'] ?? [])
+            ->map(fn (array $item) => [
+                'code' => isset($item[$setting['code']]) ? (string) $item[$setting['code']] : null,
+                'name' => $item[$setting['name']] ?? null,
+            ])
+            ->filter(fn (array $item) => filled($item['code']) && filled($item['name']))
+            ->unique('code')
+            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
+
+        return response()->json([
+            'data' => $options,
+            'source' => $result['meta']['source'] ?? 'Wilayah ID',
+        ]);
+    }
+
     public function update(Request $request)
     {
         $id = $request->user()->tenant()->firstOrFail()->id;
         $data = $request->validate([
             'description' => 'required|string|max:5000',
+            'brandName' => 'nullable|string|max:255',
+            'businessStartedYear' => ['nullable', 'integer', 'min:1900', 'max:'.now()->year],
             'phone' => 'sometimes|nullable|string|max:30|regex:/^[+0-9() .-]+$/',
             'email' => 'sometimes|nullable|email|max:255',
             'address' => 'sometimes|nullable|string|max:1000',
+            'city' => 'sometimes|nullable|string|max:255',
+            'cityCode' => 'sometimes|nullable|string|regex:/^[0-9]{4}$/',
+            'province' => 'sometimes|nullable|string|max:255',
+            'provinceCode' => 'sometimes|nullable|string|regex:/^[0-9]{2}$/',
+            'district' => 'sometimes|nullable|string|max:255',
+            'districtCode' => 'sometimes|nullable|string|regex:/^[0-9]{6}$/',
+            'postalCode' => 'sometimes|nullable|string|max:10|regex:/^[0-9]{5}$/',
+            'legalForm' => ['nullable', Rule::in(TenantProfileCompleteness::options()['legalForms'])],
+            'legalStatus' => 'nullable|in:belum,proses,terbit',
+            'nib' => ['nullable', 'regex:/^[0-9]{13}$/', Rule::requiredIf(fn () => $request->input('legalStatus') === 'terbit')],
+            'taxId' => 'nullable|string|max:32|regex:/^[0-9.\-]+$/',
+            'certifications' => 'sometimes|array|max:10',
+            'certifications.*' => ['string', 'distinct', Rule::in(collect(TenantProfileCompleteness::options()['certifications'])->pluck('value')->all())],
+            'productName' => 'nullable|string|max:255',
+            'productMarketStatus' => 'nullable|in:ide,prototipe,uji_pasar,dipasarkan',
+            'productionCapacityValue' => 'nullable|numeric|min:0|max:9999999999999.99|required_with:productionCapacityUnit',
+            'productionCapacityUnit' => 'nullable|string|max:60|required_with:productionCapacityValue',
+            'technologyUsed' => 'nullable|string|max:3000',
+            'competitiveAdvantage' => 'nullable|string|max:3000',
+            'targetMarket' => 'nullable|string|max:3000',
+            'marketingChannels' => 'sometimes|array|max:10',
+            'marketingChannels.*' => ['string', 'distinct', Rule::in(collect(TenantProfileCompleteness::options()['marketingChannels'])->pluck('value')->all())],
+            'monthlyRevenueRange' => 'nullable|in:belum_ada,di_bawah_5,5_25,25_100,100_500,di_atas_500',
+            'employeeCount' => 'nullable|integer|min:0|max:100000',
+            'businessGoals' => 'nullable|string|max:5000',
+            'incubationNeeds' => 'sometimes|array|max:10',
+            'incubationNeeds.*' => ['string', 'distinct', Rule::in(collect(TenantProfileCompleteness::options()['incubationNeeds'])->pluck('value')->all())],
             'socialMedia' => 'sometimes|array|max:10',
             'socialMedia.*.type' => 'required|in:instagram,facebook,tiktok,website,x,linkedin',
             'socialMedia.*.value' => 'required|string|max:255',
@@ -62,9 +181,40 @@ class TenantController extends Controller
             DB::transaction(function () use ($id, $data, $request, &$newPath, &$oldPath) {
                 $tenant = InkubisTenant::lockForUpdate()->findOrFail($id);
                 $tenant->deskripsi = $data['description'];
-                foreach (['phone', 'email', 'address'] as $field) {
-                    if (array_key_exists($field, $data)) {
-                        $tenant->$field = $data[$field];
+                $fields = [
+                    'brandName' => 'brand_name',
+                    'businessStartedYear' => 'business_started_year',
+                    'phone' => 'phone',
+                    'email' => 'email',
+                    'address' => 'address',
+                    'city' => 'city',
+                    'cityCode' => 'city_code',
+                    'province' => 'province',
+                    'provinceCode' => 'province_code',
+                    'district' => 'district',
+                    'districtCode' => 'district_code',
+                    'postalCode' => 'postal_code',
+                    'legalForm' => 'legal_form',
+                    'legalStatus' => 'legal_status',
+                    'nib' => 'nib',
+                    'taxId' => 'tax_id',
+                    'certifications' => 'certifications',
+                    'productName' => 'product_name',
+                    'productMarketStatus' => 'product_market_status',
+                    'productionCapacityValue' => 'production_capacity_value',
+                    'productionCapacityUnit' => 'production_capacity_unit',
+                    'technologyUsed' => 'technology_used',
+                    'competitiveAdvantage' => 'competitive_advantage',
+                    'targetMarket' => 'target_market',
+                    'marketingChannels' => 'marketing_channels',
+                    'monthlyRevenueRange' => 'monthly_revenue_range',
+                    'employeeCount' => 'employee_count',
+                    'businessGoals' => 'business_goals',
+                    'incubationNeeds' => 'incubation_needs',
+                ];
+                foreach ($fields as $input => $column) {
+                    if (array_key_exists($input, $data)) {
+                        $tenant->$column = $data[$input];
                     }
                 }
                 if (array_key_exists('socialMedia', $data)) {

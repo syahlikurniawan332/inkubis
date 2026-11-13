@@ -4,7 +4,8 @@ import { ref} from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 
 const props = defineProps({
-      program: Object
+      program: Object,
+      businessClusters: { type: Array, default: () => [] }
 })
 
 const page = usePage()
@@ -96,10 +97,7 @@ const handleSubmit = () => {
               <select id="registration-jenisProduk" v-model="formData.jenisProduk" required
                 class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#14a38f] outline-none transition">
                 <option value="" disabled>Pilih Kategori Produk</option>
-                <option value="Makanan & Minuman">Makanan & Minuman</option>
-                <option value="Teknologi/IT">Teknologi/IT</option>
-                <option value="Kriya/Fashion">Kriya/Fashion</option>
-                <option value="Jasa Kreatif">Jasa Kreatif</option>
+                <option v-for="cluster in businessClusters" :key="cluster" :value="cluster">{{ cluster }}</option>
               </select><InputError :message="formData.errors.jenisProduk" />
             </div>
 

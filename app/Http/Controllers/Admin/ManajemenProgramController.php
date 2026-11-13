@@ -8,6 +8,9 @@ use App\Models\InkubisDocument;
 use App\Models\InkubisProgram;
 use App\Models\InkubisStage;
 use App\Models\JadwalPendaftaran;
+use App\Models\User;
+use App\Support\DefaultProgressIndicators;
+use App\Support\DriveDirectory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -20,10 +23,27 @@ class ManajemenProgramController extends Controller
     public function index()
     {
         return inertia('Admin/KelolaProgram', [
-            'programs' => InkubisProgram::with(['stage', 'tenants'])->get(),
+            'programs' => InkubisProgram::with(['stage', 'tenants', 'staffMembers:id,name,email'])->get(),
             'jadwalPendaftaran' => JadwalPendaftaran::with('inkubis')->get(),
             'stages' => InkubisStage::all(),
+            'staffUsers' => User::query()->where('role', 'staff')->orderBy('name')->get(['id', 'name', 'email']),
         ]);
+    }
+
+    public function updateStaff(Request $request, InkubisProgram $program)
+    {
+        $data = $request->validate([
+            'staff_ids' => ['present', 'array', 'max:50'],
+            'staff_ids.*' => [
+                'integer',
+                'distinct',
+                Rule::exists('users', 'id')->where(fn ($query) => $query->where('role', 'staff')),
+            ],
+        ]);
+
+        DB::transaction(fn () => $program->staffMembers()->sync($data['staff_ids']));
+
+        return redirect()->route('admin.kelola-program')->with('success', 'Penugasan staf berhasil diperbarui.');
     }
 
     private function programRules(?int $id = null): array
@@ -60,6 +80,12 @@ class ManajemenProgramController extends Controller
                 if (! $disk->makeDirectory($data['nama'])) {
                     throw new \RuntimeException('Folder program gagal dibuat.');
                 }
+                foreach (DriveDirectory::structure($program) as $directory) {
+                    if (! $disk->directoryExists($directory) && ! $disk->makeDirectory($directory)) {
+                        throw new \RuntimeException('Struktur folder program gagal dibuat.');
+                    }
+                }
+                DefaultProgressIndicators::seedFor($program);
             });
         } catch (ValidationException $e) {
             throw $e;
@@ -99,6 +125,12 @@ class ManajemenProgramController extends Controller
                                 $record->$column = $data['nama'].substr($record->$column, strlen($oldName));
                                 $record->save();
                             }
+                        }
+                    }
+                    foreach (\App\Models\InkubisProgressEvidence::whereHas('report', fn ($query) => $query->where('inkubis_program_id', $program->id))->get() as $evidence) {
+                        if (str_starts_with($evidence->path, $oldName.'/')) {
+                            $evidence->path = $data['nama'].substr($evidence->path, strlen($oldName));
+                            $evidence->save();
                         }
                     }
                 }

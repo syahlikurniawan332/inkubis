@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\InkubisDocument;
 use App\Models\InkubisProgram;
 use App\Models\InkubisTenant;
+use App\Support\DriveDirectory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -56,7 +57,9 @@ class DocumentController extends Controller
             'file' => 'required|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png,webp|max:10240',
         ]);
         $tenant = $request->user()->tenant;
-        if (! $manager) {
+        if ($request->user()->role === 'staff') {
+            abort_unless($request->user()->staffPrograms()->whereKey($data['program_id'])->exists(), 403);
+        } elseif (! $manager) {
             abort_unless($tenant && $tenant->inkubis_program_id === (int) $data['program_id'], 403);
             $data['tenant_ids'] = [$tenant->id];
         } elseif ($data['visibility'] === 'Tenant' && empty($data['tenant_ids'])) {
@@ -64,11 +67,18 @@ class DocumentController extends Controller
         }
         $path = null;
         try {
-            DB::transaction(function () use ($request, $data, &$path) {
+            DB::transaction(function () use ($request, $data, $tenant, &$path) {
                 $program = InkubisProgram::lockForUpdate()->findOrFail($data['program_id']);
                 $file = $request->file('file');
-                $path = $program->nama_program.'/Dokumen/'.$file->hashName();
-                if (! Storage::disk('google')->put($path, file_get_contents($file->getRealPath()))) {
+                $directory = $request->user()->role === 'tenant'
+                    ? DriveDirectory::tenantData($program, $tenant)
+                    : ($data['visibility'] === 'Inkubis_Tim' ? DriveDirectory::internal($program) : DriveDirectory::material($program));
+                $path = $directory.'/'.$file->hashName();
+                $disk = Storage::disk('google');
+                if (! $disk->directoryExists($directory)) {
+                    $disk->makeDirectory($directory);
+                }
+                if (! $disk->put($path, file_get_contents($file->getRealPath()))) {
                     throw new \RuntimeException('Unggah dokumen gagal.');
                 }
                 $doc = new InkubisDocument;

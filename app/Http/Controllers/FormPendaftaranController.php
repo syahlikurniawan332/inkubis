@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\FormPendaftaran;
+use App\Models\InkubisTenant;
 use App\Models\JadwalPendaftaran;
+use App\Support\DriveDirectory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -16,7 +19,10 @@ class FormPendaftaranController extends Controller
     {
         abort_unless($program->isOpen(), 403, 'Pendaftaran belum dibuka atau sudah ditutup.');
 
-        return inertia('FormPendaftaran', ['program' => $program->load('inkubis')]);
+        return inertia('FormPendaftaran', [
+            'program' => $program->load('inkubis'),
+            'businessClusters' => InkubisTenant::BUSINESS_CLUSTERS,
+        ]);
     }
 
     public function submit(Request $request, JadwalPendaftaran $program)
@@ -25,7 +31,7 @@ class FormPendaftaranController extends Controller
 
         $data = $request->validate([
             'namaTenant' => 'required|string|max:255',
-            'jenisProduk' => 'required|in:Makanan & Minuman,Teknologi/IT,Kriya/Fashion,Jasa Kreatif',
+            'jenisProduk' => ['required', Rule::in(InkubisTenant::BUSINESS_CLUSTERS)],
             'deskripsi' => 'required|string|max:5000',
             'email' => 'required|email|max:255',
             'noHp' => 'required|string|max:30|regex:/^[+0-9() .-]+$/',
@@ -49,8 +55,12 @@ class FormPendaftaranController extends Controller
                 }
                 $inkubis = $jadwal->inkubis()->lockForUpdate()->firstOrFail();
                 $file = $request->file('dokumen');
-                $path = $inkubis->nama_program.'/DokumenPendaftaran/'.$file->hashName();
+                $directory = DriveDirectory::registration($inkubis, $account);
+                $path = $directory.'/'.$file->hashName();
                 $disk = Storage::disk('google');
+                if (! $disk->directoryExists($directory)) {
+                    $disk->makeDirectory($directory);
+                }
                 if (! $disk->put($path, file_get_contents($file->getRealPath()))) {
                     throw new \RuntimeException('Unggah dokumen gagal.');
                 }

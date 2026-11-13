@@ -31,4 +31,15 @@ class FormPendaftaran extends Model
     {
         return $this->belongsTo(InkubisProgram::class, 'inkubis_program_id');
     }
+
+    public function assessors()
+    {
+        return $this->belongsToMany(User::class, 'inkubis_registration_assessors', 'form_pendaftaran_id', 'user_id')
+            ->withPivot('assigned_by')->withTimestamps();
+    }
+
+    public function assessments()
+    {
+        return $this->hasMany(InkubisRegistrationAssessment::class, 'form_pendaftaran_id');
+    }
 }

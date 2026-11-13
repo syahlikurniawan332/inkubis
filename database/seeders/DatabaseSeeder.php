@@ -17,6 +17,16 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
+            ['email' => 'superadmin@inkubis.test'],
+            [
+                'name' => 'Super Admin Inkubis',
+                'password' => bcrypt('SuperAdmin2026!'),
+                'role' => 'super_admin',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        User::updateOrCreate(
             ['email' => 'admin01@example.com'],
             [
                 'name' => 'Admin 01',
@@ -59,5 +69,7 @@ class DatabaseSeeder extends Seeder
                 ['deskripsi' => $stage['deskripsi']]
             );
         }
+
+        $this->call(InkubisDemoSeeder::class);
     }
 }

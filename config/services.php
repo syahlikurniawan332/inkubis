@@ -41,4 +41,8 @@ return [
         'redirect' => config('app.url').'/auth-google-callback',
     ],
 
+    'wilayah' => [
+        'url' => env('WILAYAH_API_URL', 'https://wilayah-id-api.dhanypedia.com/api/v1'),
+    ],
+
 ];

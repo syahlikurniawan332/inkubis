@@ -10,9 +10,25 @@ class InkubisTenant extends Model
     /** @use HasFactory<\Database\Factories\InkubisTenantFactory> */
     use HasFactory;
 
+    public const BUSINESS_CLUSTERS = [
+        'Makanan & Minuman',
+        'Kimia',
+        'Olahan Sawit',
+        'Olahan Karet',
+    ];
+
     protected function casts(): array
     {
-        return ['social_media' => 'array', 'product_photos' => 'array'];
+        return [
+            'social_media' => 'array',
+            'product_photos' => 'array',
+            'certifications' => 'array',
+            'marketing_channels' => 'array',
+            'incubation_needs' => 'array',
+            'production_capacity_value' => 'decimal:2',
+            'business_started_year' => 'integer',
+            'employee_count' => 'integer',
+        ];
     }
 
     // Kebalikan dari hasMany di Program
@@ -36,5 +52,15 @@ class InkubisTenant extends Model
             'tenant_id',                 // FK di tabel pivot yang merujuk ke Tenant
             'inkubis_document_id'        // FK di tabel pivot yang merujuk ke Dokumen
         )->withTimestamps();
+    }
+
+    public function mentoringNotes()
+    {
+        return $this->hasMany(InkubisMentoringNote::class, 'inkubis_tenant_id');
+    }
+
+    public function progressReports()
+    {
+        return $this->hasMany(InkubisProgressReport::class, 'inkubis_tenant_id');
     }
 }

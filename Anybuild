@@ -1,7 +1,7 @@
 # Keep database work out of the image build. Database credentials are only
 # available to deployment jobs on Wasmer Edge.
 load("//anybuild/tools:laravel.bzl", "laravel_build", "laravel_config", "laravel_serve")
-load("//anybuild:services.bzl", "postgres")
+load("//anybuild:services.bzl", "mysql")
 
 config = laravel_config(
     schema = 1,
@@ -15,7 +15,7 @@ config = laravel_config(
     node_package_manager = "npm",
     npm_version = "11",
     node_build_command = "npm run build",
-    services = [postgres()],
+    services = [mysql()],
 )
 
 build = laravel_build(config)

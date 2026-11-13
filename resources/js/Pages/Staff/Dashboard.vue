@@ -1,302 +1,119 @@
 <script setup>
-import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
-import { Head, Link } from "@inertiajs/vue3";
-import { ref, computed } from "vue";
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
+import { Head, Link } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 
-// 1. DATA form Backend
 const props = defineProps({
     user: Object,
-    programs: Array
-})
-
-const programs = ref(props.programs);
-
-// 3. LOGIC FILTER
-const searchQuery = ref("");
-const filterStatus = ref("");
-const filterYear = ref("");
-
-const filteredPrograms = computed(() => {
-    return programs.value.filter((program) => {
-        const matchSearch =
-            program.nama_program
-                .toLowerCase()
-                .includes(searchQuery.value.toLowerCase()) 
-        const matchStatus = filterStatus.value
-            ? program.stage?.tahapan_inkubasi?.toUpperCase() === filterStatus.value
-            : true;
-        const matchYear = filterYear.value
-            ? new Date(program.tanggal_penyelenggaraan).getFullYear() === parseInt(filterYear.value)
-            : true;
-        return matchSearch && matchStatus && matchYear;
-    });
+    programs: Array,
+    totals: Object,
+    pendingDocuments: Array,
+    tenantProgress: Array,
 });
 
-const years = computed(() =>
-    [...new Set(
-        programs.value.map(p =>
-            new Date(p.tanggal_penyelenggaraan).getFullYear()
-        )
-    )].sort((a, b) => b - a)
-);
-
-const getStatusClass = (status) => {
-    status = status?.toUpperCase();
-    if (status === "PRA-KEWIRAUSAHAAN")
-        return "bg-amber-50 text-amber-700 border-amber-200";
-    if (status === "PRA-INKUBASI")
-        return "bg-blue-50 text-blue-700 border-blue-200";
-    if (status === "MASA-INKUBASI")
-        return "bg-emerald-50 text-emerald-700 border-emerald-200";
-    if (status === "PASCA-INKUBASI")
-        return "bg-indigo-50 text-indigo-700 border-indigo-200";
-    return "bg-slate-50 text-slate-600 border-slate-200";
-};
+const search = ref('');
+const stageFilter = ref('');
+const filteredPrograms = computed(() => props.programs.filter(program => {
+    const text = `${program.nama_program} ${program.stage?.tahapan_inkubasi || ''}`.toLowerCase();
+    return text.includes(search.value.toLowerCase()) && (!stageFilter.value || program.stage?.tahapan_inkubasi === stageFilter.value);
+}));
+const stages = computed(() => [...new Set(props.programs.map(program => program.stage?.tahapan_inkubasi).filter(Boolean))]);
+const stats = computed(() => [
+    { label: 'Program ditugaskan', value: props.totals.programs, hint: 'Ruang kerja aktif', color: 'bg-indigo-50 text-indigo-700' },
+    { label: 'Tenant didampingi', value: props.totals.tenants, hint: 'Seluruh program', color: 'bg-sky-50 text-sky-700' },
+    { label: 'Menunggu validasi', value: props.totals.pendingDocuments, hint: 'Dokumen perlu diperiksa', color: 'bg-amber-50 text-amber-700' },
+    { label: 'Laporan KPI', value: props.totals.pendingReports, hint: 'Menunggu validasi', color: 'bg-violet-50 text-violet-700' },
+    { label: 'Pendampingan bulan ini', value: props.totals.mentoringThisMonth, hint: 'Catatan tersimpan', color: 'bg-emerald-50 text-emerald-700' },
+]);
+const stageClass = stage => ({
+    'Pra-Kewirausahaan': 'bg-amber-50 text-amber-700',
+    'Pra-Inkubasi': 'bg-blue-50 text-blue-700',
+    'Masa-Inkubasi': 'bg-emerald-50 text-emerald-700',
+    'Pasca-Inkubasi': 'bg-violet-50 text-violet-700',
+}[stage] || 'bg-slate-100 text-slate-600');
 </script>
 
 <template>
-    <Head title="Dashboard Program" />
-
+    <Head title="Dashboard Staf" />
     <AuthenticatedLayout>
-        <div class="min-h-screen bg-slate-50 font-sans p-6 md:p-10">
-            <div class="max-w-7xl mx-auto mb-6">
-                <div
-                    class="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl shadow-lg overflow-hidden"
-                >
-                    <div
-                        class="px-6 py-6 md:px-8 md:py-8 flex flex-col md:flex-row items-center justify-between gap-4"
-                    >
-                        <div class="md:text-left">
-                            <h1
-                                class="text-2xl md:text-3xl font-bold text-white mb-1"
-                            >
-                                Hai, {{ user.name }}! 👋
-                            </h1>
-                            <p
-                                class="text-emerald-50 text-sm font-medium opacity-90"
-                            >
-                                Selamat datang di dashboard monitoring program.
-                            </p>
+        <main class="min-h-screen bg-slate-50 px-4 py-6 sm:px-8 sm:py-8">
+            <div class="mx-auto max-w-7xl space-y-6">
+                <section class="overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-800 to-teal-600 text-white shadow-xl">
+                    <div class="grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-end">
+                        <div class="max-w-2xl">
+                            <p class="text-xs font-black uppercase tracking-[0.2em] text-emerald-200">Ruang kerja pendampingan</p>
+                            <h1 class="mt-2 text-2xl font-black sm:text-3xl">Selamat datang, {{ user.name }}</h1>
+                            <p class="mt-3 text-sm leading-6 text-emerald-100">Pantau profil tenant, dokumentasikan pendampingan, dan selesaikan validasi dokumen dari program yang ditugaskan kepada Anda.</p>
                         </div>
-
-                        <div
-                            class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-5 py-2.5 text-center min-w-[140px] flex flex-col justify-center"
-                        >
-                            <span
-                                class="text-emerald-50 text-[10px] font-bold uppercase tracking-wider"
-                                >Total Program</span
-                            >
-                            <span class="text-xl font-extrabold text-white">{{
-                                programs.length
-                            }}</span>
+                        <div class="rounded-2xl border border-white/15 bg-white/10 px-5 py-4 backdrop-blur-sm">
+                            <p class="text-xs font-bold uppercase tracking-wide text-emerald-100">Prioritas hari ini</p>
+                            <p class="mt-1 text-2xl font-black">{{ totals.pendingDocuments + totals.pendingReports }} item</p>
+                            <p class="text-xs text-emerald-100">dokumen dan laporan menunggu pemeriksaan</p>
                         </div>
                     </div>
-                </div>
-            </div>
+                </section>
 
-            <div
-                class="max-w-7xl mx-auto bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden"
-            >
-                <div
-                    class="px-6 py-5 md:px-8 md:py-6 border-b border-slate-100 bg-white"
-                >
-                    <div
-                        class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6"
-                    >
-                        <div>
-                            <h3 class="font-bold text-slate-800 text-xl">
-                                Daftar Program
-                            </h3>
-                            <p class="text-sm text-slate-500 mt-1">
-                                Kelola data program inkubasi Anda di sini.
-                            </p>
-                        </div>
+                <section class="grid grid-cols-2 gap-3 lg:grid-cols-5" aria-label="Ringkasan pekerjaan">
+                    <article v-for="stat in stats" :key="stat.label" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                        <div class="inline-flex h-9 min-w-9 items-center justify-center rounded-xl px-2 text-lg font-black" :class="stat.color">{{ stat.value }}</div>
+                        <h2 class="mt-3 text-sm font-black text-slate-800">{{ stat.label }}</h2>
+                        <p class="mt-1 text-xs text-slate-500">{{ stat.hint }}</p>
+                    </article>
+                </section>
 
-                        <div
-                            class="flex flex-col sm:flex-row w-full xl:w-auto gap-3"
-                        >
-                            <select
-                                v-model="filterYear"
-                                class="w-full sm:w-32 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-slate-50 hover:bg-white transition cursor-pointer"
-                            >
-                                <option value="">Semua Tahun</option>
-                                <option v-for="y in years" :key="y" :value="y">
-                                    {{ y }}
-                                </option>
-                            </select>
+                <section v-if="!programs.length" class="rounded-3xl border border-dashed border-amber-300 bg-amber-50 p-8 text-center">
+                    <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-2xl text-amber-700">!</div>
+                    <h2 class="mt-4 text-lg font-black text-amber-950">Belum ada program yang ditugaskan</h2>
+                    <p class="mx-auto mt-2 max-w-xl text-sm leading-6 text-amber-800">Hubungi Admin untuk menambahkan Anda sebagai staf pendamping pada program. Setelah ditugaskan, program dan tenant akan tampil otomatis di sini.</p>
+                </section>
 
-                            <select
-                                v-model="filterStatus"
-                                class="w-full sm:w-48 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-slate-50 hover:bg-white transition cursor-pointer"
-                            >
-                                <option value="">Semua Status</option>
-                                <option value="PRA-KEWIRAUSAHAAN">
-                                    🟢 Pra-Kewirausahaan
-                                </option>
-                                <option value="PRA-INKUBASI">
-                                    🔵 Pra-Inkubasi
-                                </option>
-                                <option value="MASA-INKUBASI">🟡 Masa Inkubasi</option>
-                                <option value="PASCA-INKUBASI">
-                                    ⚪ Pasca Inkubasi
-                                </option>
-                            </select>
-
-                            <div class="relative w-full sm:w-64">
-                                <div
-                                    class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
-                                >
-                                    <svg
-                                        class="h-4 w-4 text-slate-400"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                    >
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                                        />
-                                    </svg>
+                <div v-else class="grid gap-6 xl:grid-cols-[1.35fr_0.85fr]">
+                    <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+                        <div class="border-b border-slate-100 p-5 sm:p-6">
+                            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                                <div><p class="text-xs font-black uppercase tracking-[0.16em] text-emerald-700">Penugasan aktif</p><h2 class="mt-1 text-xl font-black text-slate-900">Program Anda</h2></div>
+                                <div class="flex w-full gap-2 sm:w-auto">
+                                    <select v-model="stageFilter" aria-label="Filter tahapan" class="min-w-0 rounded-xl border-slate-200 text-sm"><option value="">Semua tahap</option><option v-for="stage in stages" :key="stage">{{ stage }}</option></select>
+                                    <input v-model="search" type="search" placeholder="Cari program" class="min-w-0 flex-1 rounded-xl border-slate-200 text-sm sm:w-48" />
                                 </div>
-                                <input
-                                    type="text"
-                                    v-model="searchQuery"
-                                    class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-slate-50 hover:bg-white transition"
-                                    placeholder="Cari program atau mitra..."
-                                />
                             </div>
                         </div>
+                        <div class="divide-y divide-slate-100">
+                            <article v-for="program in filteredPrograms" :key="program.id" class="grid gap-4 p-5 transition hover:bg-slate-50/70 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2"><h3 class="font-black text-slate-900">{{ program.nama_program }}</h3><span class="rounded-full px-2.5 py-1 text-xs font-bold" :class="stageClass(program.stage?.tahapan_inkubasi)">{{ program.stage?.tahapan_inkubasi || 'Tahap belum ditentukan' }}</span></div>
+                                    <div class="mt-3 flex flex-wrap gap-4 text-xs text-slate-500"><span><strong class="text-slate-700">{{ program.tenants_count }}</strong> tenant</span><span><strong class="text-slate-700">{{ program.documents_count }}</strong> dokumen</span><span :class="program.pending_documents_count ? 'text-amber-700' : 'text-emerald-700'"><strong>{{ program.pending_documents_count }}</strong> dokumen menunggu</span><span :class="program.pending_progress_reports_count ? 'text-violet-700' : 'text-emerald-700'"><strong>{{ program.pending_progress_reports_count }}</strong> laporan KPI</span></div>
+                                </div>
+                                <Link :href="route('staff.program', program.id)" class="inline-flex items-center justify-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-black text-white transition hover:bg-emerald-800">Buka ruang kerja →</Link>
+                            </article>
+                            <p v-if="!filteredPrograms.length" class="p-8 text-center text-sm text-slate-500">Tidak ada program yang cocok dengan pencarian.</p>
+                        </div>
+                    </section>
+
+                    <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+                        <div class="border-b border-slate-100 p-5 sm:p-6"><p class="text-xs font-black uppercase tracking-[0.16em] text-amber-700">Antrean pemeriksaan</p><h2 class="mt-1 text-xl font-black text-slate-900">Dokumen terbaru</h2></div>
+                        <div v-if="pendingDocuments.length" class="divide-y divide-slate-100">
+                            <Link v-for="doc in pendingDocuments" :key="doc.id" :href="route('staff.detail-phase', { program: doc.program_id, stage: doc.stage_id })" class="block p-5 transition hover:bg-amber-50/50">
+                                <div class="flex items-start justify-between gap-3"><div class="min-w-0"><p class="truncate text-sm font-black text-slate-800">{{ doc.title }}</p><p class="mt-1 truncate text-xs text-slate-500">{{ doc.uploader }} · {{ doc.program }}</p></div><span class="shrink-0 rounded-full bg-amber-50 px-2 py-1 text-[10px] font-black text-amber-700">PERIKSA</span></div>
+                                <p class="mt-2 text-xs text-slate-400">{{ doc.stage }} · {{ doc.date }}</p>
+                            </Link>
+                        </div>
+                        <div v-else class="p-8 text-center"><div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-xl text-emerald-700">✓</div><p class="mt-3 text-sm font-black text-slate-800">Tidak ada antrean</p><p class="mt-1 text-xs text-slate-500">Semua dokumen sudah diperiksa.</p></div>
+                    </section>
+                </div>
+
+                <section v-if="tenantProgress.length" class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+                    <div class="border-b border-slate-100 p-5 sm:p-6"><p class="text-xs font-black uppercase tracking-[0.16em] text-sky-700">Perlu ditindaklanjuti</p><h2 class="mt-1 text-xl font-black text-slate-900">Kelengkapan profil tenant</h2><p class="mt-1 text-sm text-slate-500">Tenant dengan persentase terendah ditampilkan lebih dahulu.</p></div>
+                    <div class="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4 sm:p-6">
+                        <Link v-for="tenant in tenantProgress" :key="tenant.id" :href="route('staff.detail-tenant', { program: tenant.program_id, tenant: tenant.id })" class="rounded-2xl border border-slate-200 p-4 transition hover:border-sky-300 hover:shadow-sm">
+                            <div class="flex items-center justify-between gap-3"><p class="truncate font-black text-slate-800">{{ tenant.name }}</p><span class="text-sm font-black" :class="tenant.score === 100 ? 'text-emerald-700' : 'text-amber-700'">{{ tenant.score }}%</span></div>
+                            <p class="mt-1 truncate text-xs text-slate-500">{{ tenant.program }}</p>
+                            <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full" :class="tenant.score === 100 ? 'bg-emerald-500' : 'bg-amber-400'" :style="{ width: `${tenant.score}%` }"></div></div>
+                            <p class="mt-2 text-xs text-slate-500">{{ tenant.missing_count }} data belum lengkap</p>
+                        </Link>
                     </div>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr
-                                class="bg-slate-50 border-b border-slate-100 text-xs uppercase tracking-wider text-slate-500 font-bold"
-                            >
-                                <th class="px-6 py-4 md:px-8">Nama Program</th>
-                                <th class="px-6 py-4">Tahun</th>
-                                <th class="px-6 py-4 text-center">Status</th>
-                                <th class="px-6 py-4 text-center">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-50 bg-white">
-                            <tr
-                                v-for="program in filteredPrograms"
-                                :key="program.id"
-                                class="group hover:bg-slate-50/80 transition-colors duration-200"
-                            >
-                                <td class="px-6 py-5 md:px-8 align-middle">
-                                    <div class="flex flex-col">
-                                        <span
-                                            class="font-bold text-slate-800 text-sm md:text-base mb-1"
-                                            >{{ program.nama_program }}</span
-                                        >
-                                    </div>
-                                </td>
-
-                                <td class="px-6 py-5 align-middle">
-                                    <span
-                                        class="font-mono text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200"
-                                    >
-                                        {{ program.tanggal_penyelenggaraan.split('-')[0] }}
-                                    </span>
-                                </td>
-
-                                <td class="px-6 py-5 align-middle text-center">
-                                    <span
-                                        class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border shadow-sm"
-                                        :class="getStatusClass(program.status)"
-                                    >
-                                        {{ program.stage.tahapan_inkubasi }}
-                                    </span>
-                                </td>
-
-                                <td
-                                    class="px-6 py-5 md:px-8 align-middle text-center"
-                                >
-                                    <Link
-                                        :href="
-                                            route('staff.program', {
-                                                id: program.id,
-                                            })
-                                        "
-                                        class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-white border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95"
-                                    >
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            class="h-4 w-4"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            stroke="currentColor"
-                                        >
-                                            <path
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                stroke-width="2"
-                                                d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
-                                            />
-                                        </svg>
-                                        Kelola File
-                                    </Link>
-                                </td>
-                            </tr>
-
-                            <tr v-if="filteredPrograms.length === 0">
-                                <td colspan="4" class="px-6 py-16 text-center">
-                                    <div
-                                        class="flex flex-col items-center justify-center"
-                                    >
-                                        <div
-                                            class="bg-slate-50 p-4 rounded-full mb-3"
-                                        >
-                                            <svg
-                                                class="h-8 w-8 text-slate-400"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                fill="none"
-                                                viewBox="0 0 24 24"
-                                                stroke="currentColor"
-                                            >
-                                                <path
-                                                    stroke-linecap="round"
-                                                    stroke-linejoin="round"
-                                                    stroke-width="2"
-                                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                                                />
-                                            </svg>
-                                        </div>
-                                        <h3
-                                            class="text-slate-900 font-bold text-sm"
-                                        >
-                                            Data tidak ditemukan
-                                        </h3>
-                                        <p
-                                            class="text-slate-500 text-xs mt-1 mb-4"
-                                        >
-                                            Coba ubah kata kunci atau filter
-                                            pencarian Anda.
-                                        </p>
-                                        <button
-                                            @click="
-                                                searchQuery = '';
-                                                filterStatus = '';
-                                                filterYear = '';
-                                            "
-                                            class="text-emerald-600 text-xs font-bold hover:text-emerald-700 hover:underline transition"
-                                        >
-                                            Reset Filter
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                </section>
             </div>
-        </div>
+        </main>
     </AuthenticatedLayout>
 </template>

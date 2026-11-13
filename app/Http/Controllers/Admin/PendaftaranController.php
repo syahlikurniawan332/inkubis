@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\FormPendaftaran;
 use App\Models\InkubisTenant;
 use App\Models\User;
+use App\Support\RegistrationSelectionSummary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -26,6 +27,10 @@ class PendaftaranController extends Controller
                 if ($form->status !== 'pending') {
                     throw ValidationException::withMessages(['decision' => 'Pendaftaran ini sudah diputuskan. Muat ulang daftar.']);
                 }
+                $selection = RegistrationSelectionSummary::calculate($form);
+                if ($selection['criteria_count'] > 0 && ! $selection['complete']) {
+                    throw ValidationException::withMessages(['decision' => 'Keputusan belum dapat dibuat. Lengkapi rubrik, penugasan penilai, dan seluruh penilaian terlebih dahulu.']);
+                }
                 if ($data['status'] === 'accepted') {
                     $user = User::lockForUpdate()->findOrFail($form->user_id);
                     if ($user->role !== 'user') {
@@ -38,6 +43,7 @@ class PendaftaranController extends Controller
                     $tenant->user_id = $user->id;
                     $tenant->inkubis_program_id = $form->inkubis_program_id;
                     $tenant->nama_tenant = $form->nama_tenant;
+                    $tenant->brand_name = $form->nama_tenant;
                     $tenant->jenis_produk = $form->jenis_produk;
                     $tenant->deskripsi = $form->deskripsi;
                     $tenant->email = $form->email;
