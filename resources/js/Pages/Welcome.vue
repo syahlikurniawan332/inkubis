@@ -17,6 +17,7 @@ const props = defineProps({
 
 const page = usePage();
 const alreadyApplied = computed(() => props.myRegistrations.some(item => item.jadwal_pendaftaran_id === props.programOpen?.id));
+const currentRegistration = computed(() => props.myRegistrations.find(item => item.jadwal_pendaftaran_id === props.programOpen?.id));
 const registrationLabel = computed(() => {
     if (!page.props.auth.user) {
         return props.canRegister ? 'Buat Akun & Daftar' : 'Masuk untuk Mendaftar';
@@ -31,7 +32,7 @@ const registrationTarget = computed(() => {
     }
 
     if (page.props.auth.user.role !== 'user') return route('dashboard');
-    if (alreadyApplied.value) return '#pendaftaran-saya';
+    if (alreadyApplied.value) return route('applications.show', currentRegistration.value.id);
     return props.programOpen ? route('form-pendaftaran', props.programOpen.id) : '#company-profile';
 });
 
@@ -255,9 +256,11 @@ const updateCountdown = () => {
             <h2 class="text-lg font-bold text-emerald-800 dark:text-emerald-300 mb-3">Pendaftaran Saya</h2>
             <div v-for="registration in myRegistrations" :key="registration.id" class="py-3 border-t border-slate-100 dark:border-zinc-700 text-sm text-slate-700 dark:text-zinc-200">
                 <p class="font-semibold">{{ registration.inkubis?.nama_program }}</p>
-                <p>{{ { pending: 'Menunggu pemeriksaan', accepted: 'Diterima', rejected: 'Ditolak' }[registration.status] }}</p>
+                <p>{{ { in_review: 'Dalam proses seleksi', awaiting_final: 'Menunggu penetapan tenant', accepted: 'Diterima', rejected: 'Ditolak' }[registration.status] }}</p>
+                <p v-if="!['accepted', 'rejected'].includes(registration.status)" class="mt-1 text-xs text-slate-500 dark:text-zinc-400">Tahap: {{ { documents: 'Kelengkapan berkas', interview: 'Wawancara', field_validation: 'Validasi usaha', final_decision: 'Penetapan tenant' }[registration.current_stage] }}</p>
                 <p v-if="registration.rejection_reason" class="mt-1">Alasan: {{ registration.rejection_reason }}</p>
-                <Link v-if="registration.status === 'accepted' && $page.props.auth.user.role === 'tenant'" :href="route('tenant.dashboard')" class="inline-block mt-2 font-bold text-emerald-700 dark:text-emerald-300">Buka Dashboard Tenant →</Link>
+                <Link v-if="$page.props.auth.user.role === 'user'" :href="route('applications.show', registration.id)" class="inline-block mt-2 font-bold text-emerald-700 dark:text-emerald-300">Lihat Progres Seleksi →</Link>
+                <Link v-if="registration.status === 'accepted' && $page.props.auth.user.role === 'tenant'" :href="route('applications.show', registration.id)" class="inline-block mt-2 font-bold text-emerald-700 dark:text-emerald-300">Lihat Hasil Seleksi →</Link>
             </div>
         </div>
     </section>

@@ -23,7 +23,7 @@ class LearningContentTest extends TestCase
         parent::setUp();
         $this->withoutVite();
         $this->seed(LearningContentSeeder::class);
-        $this->admin = User::factory()->create(['role' => 'admin']);
+        $this->admin = User::factory()->create(['role' => 'super_admin']);
     }
 
     public function test_curriculum_seeder_is_idempotent_and_creates_submaterials_for_every_stage(): void
@@ -61,10 +61,10 @@ class LearningContentTest extends TestCase
         $this->assertCount(3, $material->submaterials()->where('title', 'Pembuatan Nomor Induk Berusaha (NIB)')->firstOrFail()->lessons);
     }
 
-    public function test_only_admin_and_super_admin_can_manage_learning_content(): void
+    public function test_only_super_admin_can_manage_learning_content(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'user']))->get('/kelola-materi')->assertForbidden();
-        $this->actingAs(User::factory()->create(['role' => 'staff']))->get('/kelola-materi')->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'tenant']))->get('/kelola-materi')->assertForbidden();
         $this->actingAs($this->admin)->get('/kelola-materi')->assertInertia(fn (Assert $page) => $page
             ->component('Admin/KelolaMateri')
             ->has('stages', 3));
@@ -170,7 +170,7 @@ class LearningContentTest extends TestCase
 
     public function test_every_authenticated_role_reads_all_published_stages(): void
     {
-        foreach (['user', 'tenant', 'staff', 'admin', 'super_admin'] as $role) {
+        foreach (['user', 'tenant', 'super_admin'] as $role) {
             $reader = User::factory()->create(['role' => $role]);
             foreach (['pra-inkubasi', 'inkubasi', 'pasca-inkubasi'] as $stage) {
                 $this->actingAs($reader)->get('/materi-inkubasi/'.$stage)->assertOk();

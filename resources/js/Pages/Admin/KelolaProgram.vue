@@ -10,7 +10,7 @@ const props = defineProps({
     programs: Array,
     jadwalPendaftaran: Array,
     stages: Array,
-    staffUsers: Array,
+    registrationStages: Array,
 })
 
 const stats = computed(() => [
@@ -81,7 +81,6 @@ const form = useForm({
   isPraKewirausahaan: false,
   idTahapan: null,
   namaTahapan: '',
-  staffMembers: [],
 });
 
 const isRegisModalOpen = ref(false);
@@ -91,7 +90,9 @@ const jadwalOpen = computed(() => {
     return props.jadwalPendaftaran.find(j => j.status === 'buka') || null;
 });
 
-const programCanRegis = computed(() => props.programs.filter(program => program.stage?.tahapan_inkubasi === 'Pra-Inkubasi'));
+const programCanRegis = computed(() => props.programs.filter(program =>
+    props.registrationStages.includes(program.stage?.tahapan_inkubasi)
+));
 
 const regisForm = useForm({
     id: null,
@@ -163,8 +164,6 @@ const openViewModal = (program) => {
   form.isPraKewirausahaan = Boolean(program.pra_kewirausahaan);
   form.idTahapan = program.tahapan_inkubasi_id;
   form.namaTahapan = program.stage?.tahapan_inkubasi || '';
-  form.staffMembers = program.staff_members || [];
-
   isViewModalOpen.value = true;
 };
 
@@ -256,35 +255,6 @@ const addProgram = () => {
 
         },
     });
-};
-
-const isStaffModalOpen = ref(false);
-const assignmentProgram = ref(null);
-const staffSearch = ref('');
-const staffForm = useForm({ staff_ids: [] });
-const filteredStaffUsers = computed(() => {
-  const query = staffSearch.value.trim().toLowerCase();
-  if (!query) return props.staffUsers;
-  return props.staffUsers.filter(staff => `${staff.name} ${staff.email}`.toLowerCase().includes(query));
-});
-
-const openStaffModal = (program) => {
-  assignmentProgram.value = program;
-  staffForm.clearErrors();
-  staffForm.staff_ids = (program.staff_members || []).map(staff => staff.id);
-  staffSearch.value = '';
-  isStaffModalOpen.value = true;
-};
-
-const updateStaffAssignment = () => {
-  if (!assignmentProgram.value || staffForm.processing) return;
-  staffForm.patch(route('admin.program.staff.update', assignmentProgram.value.id), {
-    preserveScroll: true,
-    onSuccess: () => {
-      isStaffModalOpen.value = false;
-      assignmentProgram.value = null;
-    },
-  });
 };
 
 </script>
@@ -386,7 +356,6 @@ const updateStaffAssignment = () => {
                 <tr class="bg-slate-50/50 text-slate-500 text-[11px] uppercase tracking-[0.15em] font-bold">
                   <th class="px-8 py-4">Nama Program</th>
                   <th class="px-8 py-4 text-center">Total Tenant</th>
-                  <th class="px-8 py-4">Staf Pendamping</th>
                   <th class="px-8 py-4 text-center">Tahapan</th>
                   <th class="px-8 py-4 text-center">Tahun</th>
                   <th class="px-8 py-4 text-right">Aksi</th>
@@ -400,15 +369,6 @@ const updateStaffAssignment = () => {
                   <td class="px-8 py-5 text-center">
                     <span class="text-sm font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">{{ program.tenants.length }}</span>
                   </td>
-                  <td class="px-8 py-5">
-                    <div v-if="program.staff_members?.length" class="flex flex-wrap items-center gap-1.5">
-                      <span v-for="staff in program.staff_members.slice(0, 2)" :key="staff.id" class="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
-                        {{ staff.name }}
-                      </span>
-                      <span v-if="program.staff_members.length > 2" class="text-xs font-bold text-slate-500">+{{ program.staff_members.length - 2 }}</span>
-                    </div>
-                    <span v-else class="text-xs font-medium text-amber-700">Belum ditugaskan</span>
-                  </td>
                   <td class="px-8 py-5 text-center">
                     <span :class="tahapStyle(program.stage?.tahapan_inkubasi)">
                       {{ program.stage?.tahapan_inkubasi }}
@@ -420,13 +380,6 @@ const updateStaffAssignment = () => {
 
                   
                   <td class="px-8 py-5 text-right">
-                    <Link :href="route('admin.selection.index', program.id)" class="mr-1 inline-flex items-center rounded-lg bg-violet-50 px-3 py-2 text-xs font-bold text-violet-700 transition hover:bg-violet-100" title="Kelola seleksi dan hasil penilaian">
-                      Seleksi
-                    </Link>
-                    <button @click="openStaffModal(program)" class="mr-1 inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100" title="Atur staf pendamping">
-                      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.205-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" /></svg>
-                      Atur Staf
-                    </button>
                     <button @click="openViewModal(program)" 
                             class="group p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all" 
                             title="View Detail">
@@ -569,9 +522,13 @@ const updateStaffAssignment = () => {
                                   :key="program.id" 
                                   :value="program.id"
                               >
-                                  {{ program.nama_program }}
+                                  {{ program.nama_program }} — {{ program.stage?.tahapan_inkubasi }}
                               </option>
                           </select><InputError :message="regisForm.errors.program_id" />
+
+                          <p v-if="!programCanRegis.length" class="mt-2 text-xs text-amber-700">
+                              Belum ada program pada tahap Pra-Kewirausahaan atau Pra-Inkubasi.
+                          </p>
 
                           <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none">
                               <svg class="h-4 w-4 text-slate-400"></svg>
@@ -626,49 +583,6 @@ const updateStaffAssignment = () => {
                 </div>
             </div>
           </Modal>
-<Modal :show="isStaffModalOpen" max-width="lg" :closeable="!staffForm.processing" @close="isStaffModalOpen = false">
-  <form @submit.prevent="updateStaffAssignment" class="overflow-hidden rounded-2xl bg-white">
-    <div class="border-b border-slate-100 px-6 py-5">
-      <p class="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">Penanggung jawab program</p>
-      <h2 class="mt-1 text-xl font-black text-slate-900">Atur Staf Pendamping</h2>
-      <p class="mt-1 text-sm text-slate-500">{{ assignmentProgram?.nama_program }}</p>
-    </div>
-
-    <div class="space-y-4 p-6">
-      <div class="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm leading-6 text-blue-900">
-        Staf yang dipilih hanya dapat membuka tenant, tahapan, dan dokumen dari program ini.
-      </div>
-
-      <template v-if="staffUsers.length">
-        <div class="relative">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
-          <input v-model="staffSearch" type="search" placeholder="Cari nama atau email staf" class="w-full rounded-xl border-slate-200 py-3 pl-10 pr-4 text-sm" />
-        </div>
-
-        <div class="max-h-72 space-y-2 overflow-y-auto pr-1">
-          <label v-for="staff in filteredStaffUsers" :key="staff.id" class="flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition" :class="staffForm.staff_ids.includes(staff.id) ? 'border-indigo-300 bg-indigo-50' : 'border-slate-200 hover:border-slate-300'">
-            <input v-model="staffForm.staff_ids" type="checkbox" :value="staff.id" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 font-black text-indigo-700">{{ staff.name.charAt(0).toUpperCase() }}</span>
-            <span class="min-w-0"><span class="block truncate text-sm font-bold text-slate-800">{{ staff.name }}</span><span class="block truncate text-xs text-slate-500">{{ staff.email }}</span></span>
-          </label>
-          <p v-if="!filteredStaffUsers.length" class="rounded-xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">Staf tidak ditemukan.</p>
-        </div>
-        <p class="text-xs font-semibold text-slate-500">{{ staffForm.staff_ids.length }} staf dipilih</p>
-      </template>
-
-      <div v-else class="rounded-2xl border border-dashed border-amber-300 bg-amber-50 p-5 text-sm text-amber-900">
-        <p class="font-black">Belum ada akun Staf</p>
-        <p class="mt-1 leading-6">Minta Super Admin membuat akun dengan role Staf melalui Manajemen Pengguna.</p>
-      </div>
-      <InputError :message="staffForm.errors.staff_ids || staffForm.errors['staff_ids.0']" />
-    </div>
-
-    <div class="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4 sm:flex-row sm:justify-end">
-      <button type="button" :disabled="staffForm.processing" @click="isStaffModalOpen = false" class="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700">Batal</button>
-      <button type="submit" :disabled="staffForm.processing || !staffUsers.length" class="rounded-xl bg-indigo-700 px-5 py-2.5 text-sm font-black text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50">{{ staffForm.processing ? 'Menyimpan...' : 'Simpan Penugasan' }}</button>
-    </div>
-  </form>
-</Modal>
 <Modal :show="isViewModalOpen" :closeable="!form.processing" @close="isViewModalOpen = false">
                         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
                           
@@ -727,14 +641,6 @@ const updateStaffAssignment = () => {
                                       {{ tenant.nama_tenant }} </span>
                                   </template>
                                   <p v-else class="text-sm text-slate-400 italic">Belum ada tenant</p>
-                                </div>
-                              </div>
-
-                              <div>
-                                <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Staf Pendamping ({{ form.staffMembers?.length || 0 }})</label>
-                                <div class="mt-2 flex flex-wrap gap-2">
-                                  <span v-for="staff in form.staffMembers" :key="staff.id" class="inline-flex items-center rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">{{ staff.name }}</span>
-                                  <p v-if="!form.staffMembers?.length" class="text-sm italic text-amber-600">Belum ada staf yang ditugaskan</p>
                                 </div>
                               </div>
 

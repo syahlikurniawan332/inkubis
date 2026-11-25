@@ -126,7 +126,7 @@ class TenantProgressReportController extends Controller
 
         $report->forceFill(['status' => 'submitted', 'submitted_at' => now(), 'validated_by' => null, 'validated_at' => null])->save();
 
-        return back()->with('success', 'Laporan dikirim kepada staf untuk divalidasi.');
+        return back()->with('success', 'Laporan dikirim kepada Super Admin untuk divalidasi.');
     }
 
     public function uploadEvidence(Request $request, InkubisProgressReport $report)
@@ -171,9 +171,9 @@ class TenantProgressReportController extends Controller
     {
         $report = $evidence->report()->with('tenant')->firstOrFail();
         $user = $request->user();
-        $allowed = in_array($user->role, ['admin', 'super_admin'])
+        $allowed = $user->role === 'super_admin'
             || ($user->role === 'tenant' && $report->tenant->user_id === $user->id)
-            || ($user->role === 'staff' && $user->staffPrograms()->whereKey($report->inkubis_program_id)->exists());
+            ;
         abort_unless($allowed, 403);
 
         try {

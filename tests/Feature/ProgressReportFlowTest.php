@@ -20,7 +20,7 @@ class ProgressReportFlowTest extends TestCase
     private InkubisProgram $program;
     private InkubisTenant $tenant;
     private User $tenantUser;
-    private User $staff;
+    private User $superAdmin;
 
     protected function setUp(): void
     {
@@ -37,8 +37,7 @@ class ProgressReportFlowTest extends TestCase
         $this->tenantUser = User::factory()->create(['role' => 'tenant']);
         $this->tenant = new InkubisTenant;
         $this->tenant->forceFill(['user_id' => $this->tenantUser->id, 'inkubis_program_id' => $this->program->id, 'nama_tenant' => 'Usaha Tenant', 'jenis_produk' => 'Makanan & Minuman', 'deskripsi' => 'Usaha tenant untuk pengujian laporan perkembangan.'])->save();
-        $this->staff = User::factory()->create(['role' => 'staff']);
-        $this->program->staffMembers()->attach($this->staff->id);
+        $this->superAdmin = User::factory()->create(['role' => 'super_admin']);
     }
 
     private function payload(): array
@@ -58,7 +57,7 @@ class ProgressReportFlowTest extends TestCase
         ];
     }
 
-    public function test_tenant_report_evidence_and_staff_validation_flow(): void
+    public function test_tenant_report_evidence_and_super_admin_validation_flow(): void
     {
         $this->actingAs($this->tenantUser)->post(route('tenant.progress.store'), $this->payload())->assertSessionHasNoErrors();
         $report = InkubisProgressReport::firstOrFail();
@@ -75,29 +74,29 @@ class ProgressReportFlowTest extends TestCase
         $this->post(route('tenant.progress.submit', $report))->assertSessionHasNoErrors();
         $this->assertSame('submitted', $report->fresh()->status);
 
-        $this->actingAs($this->staff)->patch(route('staff.progress-reports.validate', [$this->program, $this->tenant, $report]), [
+        $this->actingAs($this->superAdmin)->patch(route('admin.progress-reports.validate', [$this->program, $this->tenant, $report]), [
             'status' => 'validated', 'notes' => 'Data sesuai bukti.',
         ])->assertSessionHasNoErrors();
         $validatedReport = $report->fresh();
         $this->assertSame('validated', $validatedReport->status);
-        $this->assertSame($this->staff->id, $validatedReport->validated_by);
+        $this->assertSame($this->superAdmin->id, $validatedReport->validated_by);
     }
 
-    public function test_unassigned_staff_cannot_validate_report(): void
+    public function test_user_cannot_validate_report(): void
     {
         $this->actingAs($this->tenantUser)->post(route('tenant.progress.store'), $this->payload());
         $report = InkubisProgressReport::firstOrFail();
         $this->post(route('tenant.progress.submit', $report));
-        $outsider = User::factory()->create(['role' => 'staff']);
+        $outsider = User::factory()->create(['role' => 'user']);
 
-        $this->actingAs($outsider)->patch(route('staff.progress-reports.validate', [$this->program, $this->tenant, $report]), [
+        $this->actingAs($outsider)->patch(route('admin.progress-reports.validate', [$this->program, $this->tenant, $report]), [
             'status' => 'validated', 'notes' => null,
         ])->assertForbidden();
     }
 
     public function test_admin_monitoring_returns_tenant_summary_and_indicators(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'super_admin']);
         $this->actingAs($this->tenantUser)->post(route('tenant.progress.store'), $this->payload());
 
         $this->actingAs($admin)->get(route('admin.monitoring.index', ['program' => $this->program->id]))

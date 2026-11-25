@@ -49,7 +49,7 @@ const currentStageIndex = computed(() => props.stages.findIndex(stage => stage.i
                     </div>
                 </section>
 
-                <p v-if="!tenant" class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900">Akun belum terhubung ke data usaha. Hubungi admin.</p>
+                <p v-if="!tenant" class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900">Akun belum terhubung ke data usaha. Hubungi Super Admin.</p>
 
                 <template v-else>
                     <section v-if="!profileCompleteness.complete" class="rounded-3xl border border-amber-200 bg-gradient-to-r from-amber-50 to-white p-5 sm:p-6">

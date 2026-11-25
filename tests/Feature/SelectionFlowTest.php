@@ -8,6 +8,8 @@ use App\Models\InkubisStage;
 use App\Models\JadwalPendaftaran;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -15,8 +17,7 @@ class SelectionFlowTest extends TestCase
 {
     use RefreshDatabase;
 
-    private User $admin;
-    private User $staff;
+    private User $superAdmin;
     private User $applicant;
     private InkubisProgram $program;
     private FormPendaftaran $registration;
@@ -25,8 +26,8 @@ class SelectionFlowTest extends TestCase
     {
         parent::setUp();
         $this->withoutVite();
-        $this->admin = User::factory()->create(['role' => 'admin']);
-        $this->staff = User::factory()->create(['role' => 'staff']);
+        Storage::fake('google');
+        $this->superAdmin = User::factory()->create(['role' => 'super_admin']);
         $this->applicant = User::factory()->create(['role' => 'user']);
 
         $stage = new InkubisStage;
@@ -40,8 +41,6 @@ class SelectionFlowTest extends TestCase
             'tanggal_penyelenggaraan' => now(),
             'pra_kewirausahaan' => false,
         ])->save();
-        $this->program->staffMembers()->attach($this->staff->id);
-
         $schedule = new JadwalPendaftaran;
         $schedule->forceFill([
             'inkubis_program_id' => $this->program->id,
@@ -61,81 +60,98 @@ class SelectionFlowTest extends TestCase
             'email' => 'kopi@example.com',
             'no_hp' => '08123456789',
             'dokumen_pendukungan' => 'proposal.pdf',
+            'dokumen_original_name' => 'proposal.pdf',
+            'status' => 'in_review',
+            'current_stage' => 'documents',
+            'submitted_at' => now(),
         ])->save();
+        foreach (['documents', 'interview', 'field_validation'] as $stageName) {
+            $this->registration->stages()->create([
+                'stage' => $stageName,
+                'status' => $stageName === 'documents' ? 'in_progress' : 'pending',
+            ]);
+        }
     }
 
-    public function test_complete_assessment_is_calculated_and_allows_final_decision(): void
+    public function test_three_completed_stages_allow_final_tenant_appointment(): void
     {
-        $this->actingAs($this->admin)
-            ->post(route('admin.selection.criteria.store', $this->program), [
-                'name' => 'Kelayakan usaha', 'description' => 'Nilai model bisnis.', 'weight' => 60, 'sort_order' => 1, 'active' => true,
-            ])->assertSessionHasNoErrors();
-        $this->post(route('admin.selection.criteria.store', $this->program), [
-            'name' => 'Kesiapan produk', 'description' => 'Nilai kesiapan produk.', 'weight' => 40, 'sort_order' => 2, 'active' => true,
+        $this->actingAs($this->superAdmin)->patch(route('admin.registrations.documents.review', $this->registration), [
+            'status' => 'passed', 'public_notes' => null,
         ])->assertSessionHasNoErrors();
-        $criteria = $this->program->selectionCriteria()->get();
+        $this->assertSame('interview', $this->registration->fresh()->current_stage);
+        $this->assertSame('user', $this->applicant->fresh()->role);
 
-        $this->patch(route('admin.selection.assessors.update', [$this->program, $this->registration]), [
-            'assessor_ids' => [$this->staff->id],
+        $this->patch(route('admin.registrations.interview.schedule', $this->registration), [
+            'scheduled_at' => now()->addDay()->format('Y-m-d H:i:s'), 'location' => 'BDI Medan',
         ])->assertSessionHasNoErrors();
-
-        $this->actingAs($this->staff)->put(route('staff.selection.submit', [$this->program, $this->registration]), [
-            'notes' => 'Layak melanjutkan seleksi.',
-            'scores' => [
-                ['criterion_id' => $criteria[0]->id, 'score' => 80, 'notes' => 'Model cukup kuat.'],
-                ['criterion_id' => $criteria[1]->id, 'score' => 90, 'notes' => 'Produk siap.'],
-            ],
+        $this->patch(route('admin.registrations.interview.decision', $this->registration), [
+            'status' => 'passed', 'public_notes' => 'Wawancara memenuhi kriteria.',
         ])->assertSessionHasNoErrors();
 
-        $this->actingAs($this->admin)->get(route('admin.selection.index', $this->program))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('registrations.0.selection.final_score', 84)
-                ->where('registrations.0.selection.complete', true)
-                ->where('registrations.0.selection.submitted_count', 1));
+        $this->patch(route('admin.registrations.field.schedule', $this->registration), [
+            'scheduled_at' => now()->addDays(2)->format('Y-m-d H:i:s'), 'location' => 'Lokasi Usaha',
+        ])->assertSessionHasNoErrors();
+        $this->patch(route('admin.registrations.field.decision', $this->registration), [
+            'status' => 'passed', 'public_notes' => 'Usaha tervalidasi.',
+        ])->assertSessionHasNoErrors();
 
-        $this->patch(route('admin.registration.decide', $this->registration), ['status' => 'accepted'])
+        $this->assertSame('awaiting_final', $this->registration->fresh()->status);
+        $this->assertSame('user', $this->applicant->fresh()->role);
+        $this->patch(route('admin.registrations.finalize', $this->registration), ['status' => 'accepted'])
             ->assertSessionHasNoErrors();
         $this->assertSame('accepted', $this->registration->fresh()->status);
         $this->assertSame('tenant', $this->applicant->fresh()->role);
+        $this->assertDatabaseHas('inkubis_tenants', ['user_id' => $this->applicant->id, 'inkubis_program_id' => $this->program->id]);
+        $this->actingAs($this->applicant->fresh())->get(route('applications.show', $this->registration))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Applications/Show')
+                ->where('registration.status', 'accepted')
+                ->where('registration.user_id', $this->applicant->id));
     }
 
-    public function test_decision_is_blocked_until_every_assigned_assessor_submits(): void
+    public function test_final_decision_is_blocked_until_every_stage_passes(): void
     {
-        $criterion = $this->program->selectionCriteria()->create([
-            'name' => 'Proposal', 'weight' => 100, 'sort_order' => 1, 'active' => true,
-        ]);
-        $secondStaff = User::factory()->create(['role' => 'staff']);
-        $this->program->staffMembers()->attach($secondStaff->id);
-
-        $this->actingAs($this->admin)->patch(route('admin.selection.assessors.update', [$this->program, $this->registration]), [
-            'assessor_ids' => [$this->staff->id, $secondStaff->id],
-        ])->assertSessionHasNoErrors();
-
-        $this->actingAs($this->staff)->put(route('staff.selection.submit', [$this->program, $this->registration]), [
-            'scores' => [['criterion_id' => $criterion->id, 'score' => 75, 'notes' => null]],
-            'notes' => null,
-        ])->assertSessionHasNoErrors();
-
-        $this->actingAs($this->admin)->patch(route('admin.registration.decide', $this->registration), ['status' => 'accepted'])
+        $this->actingAs($this->superAdmin)->patch(route('admin.registrations.finalize', $this->registration), ['status' => 'accepted'])
             ->assertSessionHasErrors('decision');
-        $this->assertSame('pending', $this->registration->fresh()->status);
+        $this->assertSame('in_review', $this->registration->fresh()->status);
         $this->assertSame('user', $this->applicant->fresh()->role);
     }
 
-    public function test_unassigned_staff_cannot_open_or_submit_an_assessment(): void
+    public function test_only_owner_sees_tracking_and_only_super_admin_manages_stages(): void
     {
-        $criterion = $this->program->selectionCriteria()->create([
-            'name' => 'Proposal', 'weight' => 100, 'sort_order' => 1, 'active' => true,
-        ]);
-        $otherStaff = User::factory()->create(['role' => 'staff']);
-        $this->program->staffMembers()->attach($otherStaff->id);
-
-        $this->actingAs($otherStaff)
-            ->get(route('staff.selection.edit', [$this->program, $this->registration]))
-            ->assertForbidden();
-        $this->put(route('staff.selection.submit', [$this->program, $this->registration]), [
-            'scores' => [['criterion_id' => $criterion->id, 'score' => 100]],
+        $this->actingAs($this->applicant)->get(route('applications.show', $this->registration))
+            ->assertInertia(fn (Assert $page) => $page->component('Applications/Show')->where('registration.id', $this->registration->id));
+        $this->patch(route('admin.registrations.documents.review', $this->registration), [
+            'status' => 'passed',
         ])->assertForbidden();
-        $this->assertDatabaseCount('inkubis_registration_assessments', 0);
+
+        $otherUser = User::factory()->create(['role' => 'user']);
+        $this->actingAs($otherUser)->get(route('applications.show', $this->registration))->assertForbidden();
+    }
+
+    public function test_user_can_resubmit_documents_only_after_revision_request(): void
+    {
+        $this->actingAs($this->applicant)->post(route('applications.documents.resubmit', $this->registration), [
+            'dokumen' => UploadedFile::fake()->create('terlalu-cepat.pdf', 10, 'application/pdf'),
+        ])->assertSessionHasErrors('dokumen');
+
+        $this->actingAs($this->superAdmin)->patch(route('admin.registrations.documents.review', $this->registration), [
+            'status' => 'revision_required',
+            'public_notes' => 'Lengkapi proposal dan legalitas usaha.',
+        ])->assertSessionHasNoErrors();
+
+        $this->actingAs($this->applicant)->post(route('applications.documents.resubmit', $this->registration), [
+            'dokumen' => UploadedFile::fake()->create('proposal-revisi.pdf', 10, 'application/pdf'),
+        ])->assertSessionHasNoErrors();
+
+        $stage = $this->registration->stages()->where('stage', 'documents')->firstOrFail();
+        $this->assertSame('in_progress', $stage->status);
+        $this->assertNotSame('proposal.pdf', $this->registration->fresh()->dokumen_pendukungan);
+        $this->assertSame('proposal-revisi.pdf', $this->registration->fresh()->dokumen_original_name);
+        $this->assertDatabaseHas('inkubis_registration_histories', [
+            'form_pendaftaran_id' => $this->registration->id,
+            'event' => 'documents_resubmitted',
+        ]);
     }
 }

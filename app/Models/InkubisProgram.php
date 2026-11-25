@@ -15,6 +15,13 @@ class InkubisProgram extends Model
     /** @use HasFactory<\Database\Factories\InkubisProgramFactory> */
     use HasFactory;
 
+    public const REGISTRATION_STAGES = ['Pra-Kewirausahaan', 'Pra-Inkubasi'];
+
+    public function acceptsRegistration(): bool
+    {
+        return in_array($this->stage?->tahapan_inkubasi, self::REGISTRATION_STAGES, true);
+    }
+
     // Satu program memiliki banyak tenant
     public function tenants()
     {
@@ -37,18 +44,6 @@ class InkubisProgram extends Model
     public function stage()
     {
         return $this->belongsTo(InkubisStage::class, 'tahapan_inkubasi_id');
-    }
-
-    public function staffMembers()
-    {
-        return $this->belongsToMany(User::class, 'inkubis_program_staff', 'inkubis_program_id', 'user_id')
-            ->withTimestamps();
-    }
-
-    public function selectionCriteria()
-    {
-        return $this->hasMany(InkubisSelectionCriterion::class, 'inkubis_program_id')
-            ->orderBy('sort_order')->orderBy('id');
     }
 
     public function progressIndicators()

@@ -271,7 +271,7 @@ function removePhoto() {
                     <div class="mt-6 h-2 overflow-hidden rounded-full bg-white/10"><div class="h-full rounded-full bg-gradient-to-r from-amber-300 to-emerald-300 transition-all duration-300" :style="{ width: `${liveScore}%` }" /></div>
                 </section>
 
-                <p v-if="!tenant" class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900">Akun belum terhubung ke data usaha. Hubungi admin.</p>
+                <p v-if="!tenant" class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900">Akun belum terhubung ke data usaha. Hubungi Super Admin.</p>
 
                 <template v-else>
                     <div class="grid gap-6 md:grid-cols-[minmax(240px,300px)_minmax(0,1fr)]">

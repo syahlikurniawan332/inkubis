@@ -14,12 +14,12 @@ class InkubisDocumentPolicy
 
     public function delete(User $user, InkubisDocument $document): bool
     {
-        return $this->view($user, $document) && (in_array($user->role, ['admin', 'super_admin', 'staff'])
+        return $this->view($user, $document) && ($user->role === 'super_admin'
             || ($user->role === 'tenant' && $document->user_id === $user->id && $document->validated_at === null));
     }
 
     public function validate(User $user, InkubisDocument $document): bool
     {
-        return $user->role === 'staff' && $this->view($user, $document);
+        return $user->role === 'super_admin' && $this->view($user, $document);
     }
 }

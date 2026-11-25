@@ -8,7 +8,6 @@ use App\Models\InkubisDocument;
 use App\Models\InkubisProgram;
 use App\Models\InkubisStage;
 use App\Models\JadwalPendaftaran;
-use App\Models\User;
 use App\Support\DefaultProgressIndicators;
 use App\Support\DriveDirectory;
 use Illuminate\Http\Request;
@@ -23,27 +22,11 @@ class ManajemenProgramController extends Controller
     public function index()
     {
         return inertia('Admin/KelolaProgram', [
-            'programs' => InkubisProgram::with(['stage', 'tenants', 'staffMembers:id,name,email'])->get(),
+            'programs' => InkubisProgram::with(['stage', 'tenants'])->get(),
             'jadwalPendaftaran' => JadwalPendaftaran::with('inkubis')->get(),
             'stages' => InkubisStage::all(),
-            'staffUsers' => User::query()->where('role', 'staff')->orderBy('name')->get(['id', 'name', 'email']),
+            'registrationStages' => InkubisProgram::REGISTRATION_STAGES,
         ]);
-    }
-
-    public function updateStaff(Request $request, InkubisProgram $program)
-    {
-        $data = $request->validate([
-            'staff_ids' => ['present', 'array', 'max:50'],
-            'staff_ids.*' => [
-                'integer',
-                'distinct',
-                Rule::exists('users', 'id')->where(fn ($query) => $query->where('role', 'staff')),
-            ],
-        ]);
-
-        DB::transaction(fn () => $program->staffMembers()->sync($data['staff_ids']));
-
-        return redirect()->route('admin.kelola-program')->with('success', 'Penugasan staf berhasil diperbarui.');
     }
 
     private function programRules(?int $id = null): array
@@ -188,6 +171,12 @@ class ManajemenProgramController extends Controller
             ...$this->scheduleRules(),
             'program_id' => 'required|exists:inkubis_programs,id',
         ]);
+        $program = InkubisProgram::with('stage')->findOrFail($data['program_id']);
+        if (! $program->acceptsRegistration()) {
+            throw ValidationException::withMessages([
+                'program_id' => 'Pendaftaran hanya dapat dibuka saat program berada pada tahap Pra-Kewirausahaan atau Pra-Inkubasi.',
+            ]);
+        }
         $pendaftaran = new JadwalPendaftaran;
         $pendaftaran->inkubis_program_id = $data['program_id'];
         $pendaftaran->tanggal_buka = $data['tanggal_buka'];

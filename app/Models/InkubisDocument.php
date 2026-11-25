@@ -17,11 +17,8 @@ class InkubisDocument extends Model
 
     public function scopeVisibleTo($query, User $user)
     {
-        if (in_array($user->role, ['admin', 'super_admin'])) {
+        if ($user->role === 'super_admin') {
             return $query;
-        }
-        if ($user->role === 'staff') {
-            return $query->whereIn('inkubis_program_id', $user->staffPrograms()->select('inkubis_programs.id'));
         }
         $tenant = $user->role === 'tenant' ? $user->tenant : null;
         if (! $tenant) {

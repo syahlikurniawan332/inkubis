@@ -54,11 +54,6 @@ class InkubisTenant extends Model
         )->withTimestamps();
     }
 
-    public function mentoringNotes()
-    {
-        return $this->hasMany(InkubisMentoringNote::class, 'inkubis_tenant_id');
-    }
-
     public function progressReports()
     {
         return $this->hasMany(InkubisProgressReport::class, 'inkubis_tenant_id');

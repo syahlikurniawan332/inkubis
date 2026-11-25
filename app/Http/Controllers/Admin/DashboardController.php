@@ -7,7 +7,6 @@ use App\Models\FormPendaftaran;
 use App\Models\InkubisProgram;
 use App\Models\InkubisTenant;
 use App\Models\JadwalPendaftaran;
-use App\Support\RegistrationSelectionSummary;
 
 class DashboardController extends Controller
 {
@@ -16,21 +15,15 @@ class DashboardController extends Controller
         $registrations = FormPendaftaran::with([
             'user:id,name,email',
             'inkubis:id,nama_program',
-            'inkubis.selectionCriteria',
-            'assessors:id,name,email',
-            'assessments.assessor:id,name,email',
-            'assessments.scores.criterion:id,inkubis_program_id,name,weight,active',
-        ])->latest()->get()->map(function ($registration) {
-            $data = $registration->toArray();
-            $data['selection'] = RegistrationSelectionSummary::calculate($registration);
+            'stages:id,form_pendaftaran_id,stage,status,scheduled_at',
+        ])->latest()->get();
 
-            return $data;
-        });
-
-        return inertia('Admin/Dashboard', [
+        return inertia('Admin/SelectionDashboard', [
             'totals' => [
                 'tenants' => InkubisTenant::count(),
                 'registrations' => FormPendaftaran::count(),
+                'inReview' => FormPendaftaran::where('status', 'in_review')->count(),
+                'awaitingFinal' => FormPendaftaran::where('status', 'awaiting_final')->count(),
                 'programs' => InkubisProgram::count(),
                 'openRegistrations' => JadwalPendaftaran::open()->count(),
             ],

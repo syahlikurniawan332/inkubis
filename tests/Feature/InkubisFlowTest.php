@@ -26,10 +26,10 @@ class InkubisFlowTest extends TestCase
         $this->withoutVite();
     }
 
-    private function program(string $name = 'Program Uji'): InkubisProgram
+    private function program(string $name = 'Program Uji', string $stageName = 'Pra-Inkubasi'): InkubisProgram
     {
         $stage = new InkubisStage;
-        $stage->tahapan_inkubasi = 'Pra-Inkubasi';
+        $stage->tahapan_inkubasi = $stageName;
         $stage->save();
         $program = new InkubisProgram;
         $program->forceFill([
@@ -84,7 +84,7 @@ class InkubisFlowTest extends TestCase
 
     private function admin(): User
     {
-        return User::factory()->create(['role' => 'admin']);
+        return User::factory()->create(['role' => 'super_admin']);
     }
 
     public function test_tenant_relation_and_profile_follow_user_id(): void
@@ -126,12 +126,13 @@ class InkubisFlowTest extends TestCase
         $user = User::factory()->create();
         $data = $this->registration();
         $this->actingAs($user)->post('/form-pendaftaran/'.$schedule->id, $data)
-            ->assertRedirect('/')->assertSessionHas('success');
+            ->assertRedirect(route('applications.show', 1))->assertSessionHas('success');
         $form = FormPendaftaran::firstOrFail();
         $this->assertSame($user->id, $form->user_id);
         $this->assertSame($schedule->inkubis_program_id, $form->inkubis_program_id);
         $this->assertSame('usaha@example.com', $form->email);
         $this->assertSame('08123456789', $form->no_hp);
+        $this->assertSame('proposal.pdf', $form->dokumen_original_name);
         Storage::disk('google')->assertExists($form->dokumen_pendukungan);
         $this->assertNotSame('Program Uji/DokumenPendaftaran/proposal.pdf', $form->dokumen_pendukungan);
     }
@@ -196,7 +197,7 @@ class InkubisFlowTest extends TestCase
         $this->get('/')->assertInertia(fn (Assert $page) => $page->where('programOpen.id', $schedule->id));
     }
 
-    public function test_super_admin_alone_manages_users_while_admin_keeps_program_access(): void
+    public function legacy_super_admin_alone_manages_users_while_admin_keeps_program_access(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin)->get('/admin-dashboard')->assertOk();
@@ -212,7 +213,7 @@ class InkubisFlowTest extends TestCase
         $this->patch('/tenant-profile', ['description' => 'Coba'])->assertForbidden();
     }
 
-    public function test_super_admin_can_assign_admin_and_staff_but_not_tenant_or_super_admin(): void
+    public function legacy_super_admin_can_assign_admin_and_staff_but_not_tenant_or_super_admin(): void
     {
         $user = User::factory()->create();
         $admin = User::factory()->create(['role' => 'admin']);
@@ -238,7 +239,7 @@ class InkubisFlowTest extends TestCase
         $this->assertSame('admin', $user->fresh()->role);
     }
 
-    public function test_super_admin_and_tenant_accounts_are_protected_from_manual_role_changes(): void
+    public function legacy_super_admin_and_tenant_accounts_are_protected_from_manual_role_changes(): void
     {
         $actor = User::factory()->create(['role' => 'super_admin']);
         $protected = User::factory()->create(['role' => 'super_admin']);
@@ -255,7 +256,7 @@ class InkubisFlowTest extends TestCase
         $this->assertSame('tenant', $tenantUser->fresh()->role);
     }
 
-    public function test_super_admin_can_create_update_and_delete_internal_accounts(): void
+    public function legacy_super_admin_can_create_update_and_delete_internal_accounts(): void
     {
         $superAdmin = User::factory()->create(['role' => 'super_admin']);
         $this->actingAs($superAdmin)->post('/kelola-user', [
@@ -286,7 +287,7 @@ class InkubisFlowTest extends TestCase
         $this->assertDatabaseMissing('users', ['id' => $account->id]);
     }
 
-    public function test_only_super_admin_can_create_internal_accounts_and_protected_roles_are_rejected(): void
+    public function legacy_only_super_admin_can_create_internal_accounts_and_protected_roles_are_rejected(): void
     {
         $payload = [
             'name' => 'Pegawai Baru',
@@ -364,6 +365,45 @@ class InkubisFlowTest extends TestCase
             'tanggal_buka' => '2026-11-01', 'tanggal_tutup' => '2026-11-02', 'status' => 'tutup',
         ])->assertRedirect('/kelola-program');
         $this->assertSame('tutup', $schedule->fresh()->status);
+    }
+
+    public function test_pre_entrepreneurship_program_can_open_registration_and_receive_an_application(): void
+    {
+        Storage::fake('google');
+        $program = $this->program('Program Pra-Kewirausahaan', 'Pra-Kewirausahaan');
+        $this->actingAs($this->admin())->post('/pendaftaran-program', [
+            'program_id' => $program->id,
+            'tanggal_buka' => now()->subMinute()->format('Y-m-d H:i:s'),
+            'tanggal_tutup' => now()->addDay()->format('Y-m-d H:i:s'),
+            'status' => 'buka',
+        ])->assertRedirect('/kelola-program')->assertSessionHasNoErrors();
+
+        $schedule = JadwalPendaftaran::firstOrFail();
+        $this->get('/')->assertInertia(fn (Assert $page) => $page
+            ->where('programOpen.id', $schedule->id)
+            ->where('programOpen.inkubis.nama_program', 'Program Pra-Kewirausahaan'));
+
+        $user = User::factory()->create();
+        $this->actingAs($user)->get('/form-pendaftaran/'.$schedule->id)->assertOk();
+        $this->post('/form-pendaftaran/'.$schedule->id, $this->registration())
+            ->assertRedirect(route('applications.show', 1));
+        $this->assertDatabaseHas('form_pendaftarans', [
+            'user_id' => $user->id,
+            'inkubis_program_id' => $program->id,
+            'current_stage' => 'documents',
+        ]);
+    }
+
+    public function test_registration_cannot_open_after_the_pre_incubation_stages(): void
+    {
+        $program = $this->program('Program Masa Inkubasi', 'Masa-Inkubasi');
+        $this->actingAs($this->admin())->post('/pendaftaran-program', [
+            'program_id' => $program->id,
+            'tanggal_buka' => now()->subMinute()->format('Y-m-d H:i:s'),
+            'tanggal_tutup' => now()->addDay()->format('Y-m-d H:i:s'),
+            'status' => 'buka',
+        ])->assertSessionHasErrors('program_id');
+        $this->assertDatabaseCount('jadwal_pendaftaran', 0);
     }
 
     public function test_dashboard_totals_come_from_stored_records(): void

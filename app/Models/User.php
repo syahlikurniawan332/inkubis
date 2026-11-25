@@ -51,20 +51,8 @@ class User extends Authenticatable
         return $this->hasOne(InkubisTenant::class, 'user_id');
     }
 
-    public function staffPrograms()
+    public function reviewedRegistrationStages()
     {
-        return $this->belongsToMany(InkubisProgram::class, 'inkubis_program_staff', 'user_id', 'inkubis_program_id')
-            ->withTimestamps();
-    }
-
-    public function assignedRegistrations()
-    {
-        return $this->belongsToMany(FormPendaftaran::class, 'inkubis_registration_assessors', 'user_id', 'form_pendaftaran_id')
-            ->withPivot('assigned_by')->withTimestamps();
-    }
-
-    public function registrationAssessments()
-    {
-        return $this->hasMany(InkubisRegistrationAssessment::class, 'assessor_id');
+        return $this->hasMany(InkubisRegistrationStage::class, 'reviewed_by');
     }
 }

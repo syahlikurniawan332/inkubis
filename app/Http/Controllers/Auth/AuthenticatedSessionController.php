@@ -70,8 +70,6 @@ class AuthenticatedSessionController extends Controller
     {
         $roleRoutes = [
             'super_admin' => 'admin.dashboard',
-            'admin' => 'admin.dashboard',
-            'staff' => 'staff.dashboard',
             'tenant' => 'tenant.dashboard',
         ];
 

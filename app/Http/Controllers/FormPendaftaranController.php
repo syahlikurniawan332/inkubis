@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\FormPendaftaran;
+use App\Models\InkubisRegistrationStage;
 use App\Models\InkubisTenant;
 use App\Models\JadwalPendaftaran;
 use App\Support\DriveDirectory;
@@ -18,16 +19,33 @@ class FormPendaftaranController extends Controller
     public function index(JadwalPendaftaran $program)
     {
         abort_unless($program->isOpen(), 403, 'Pendaftaran belum dibuka atau sudah ditutup.');
+        $this->ensureRegistrationStage($program);
 
         return inertia('FormPendaftaran', [
-            'program' => $program->load('inkubis'),
+            'program' => $program->load('inkubis.stage'),
             'businessClusters' => InkubisTenant::BUSINESS_CLUSTERS,
+            'documentRequirements' => FormPendaftaran::DOCUMENT_REQUIREMENTS,
+        ]);
+    }
+
+    public function show(Request $request, FormPendaftaran $registration)
+    {
+        abort_unless($registration->user_id === $request->user()->id, 403);
+
+        return inertia('Applications/Show', [
+            'registration' => $registration->load([
+                'inkubis:id,nama_program',
+                'stages',
+                'histories' => fn ($query) => $query->with('actor:id,name')->latest(),
+            ]),
+            'documentRequirements' => FormPendaftaran::DOCUMENT_REQUIREMENTS,
         ]);
     }
 
     public function submit(Request $request, JadwalPendaftaran $program)
     {
         abort_unless($program->isOpen(), 403, 'Pendaftaran belum dibuka atau sudah ditutup.');
+        $this->ensureRegistrationStage($program);
 
         $data = $request->validate([
             'namaTenant' => 'required|string|max:255',
@@ -39,10 +57,12 @@ class FormPendaftaranController extends Controller
         ]);
 
         $path = null;
+        $form = null;
         try {
-            DB::transaction(function () use ($request, $program, $data, &$path) {
+            DB::transaction(function () use ($request, $program, $data, &$path, &$form) {
                 $jadwal = JadwalPendaftaran::lockForUpdate()->findOrFail($program->id);
                 abort_unless($jadwal->isOpen(), 403, 'Pendaftaran sudah ditutup.');
+                $this->ensureRegistrationStage($jadwal);
                 if (FormPendaftaran::where('user_id', $request->user()->id)->where('jadwal_pendaftaran_id', $jadwal->id)->exists()) {
                     throw ValidationException::withMessages(['pendaftaran' => 'Anda sudah mendaftar pada jadwal ini. Lihat status di halaman depan.']);
                 }
@@ -66,16 +86,35 @@ class FormPendaftaranController extends Controller
                 }
 
                 $form = new FormPendaftaran;
-                $form->jadwal_pendaftaran_id = $jadwal->id;
-                $form->user_id = $request->user()->id;
-                $form->inkubis_program_id = $inkubis->id;
-                $form->nama_tenant = $data['namaTenant'];
-                $form->jenis_produk = $data['jenisProduk'];
-                $form->deskripsi = $data['deskripsi'];
-                $form->email = $data['email'];
-                $form->no_hp = $data['noHp'];
-                $form->dokumen_pendukungan = $path;
-                $form->save();
+                $form->forceFill([
+                    'jadwal_pendaftaran_id' => $jadwal->id,
+                    'user_id' => $account->id,
+                    'inkubis_program_id' => $inkubis->id,
+                    'nama_tenant' => $data['namaTenant'],
+                    'jenis_produk' => $data['jenisProduk'],
+                    'deskripsi' => $data['deskripsi'],
+                    'email' => $data['email'],
+                    'no_hp' => $data['noHp'],
+                    'dokumen_pendukungan' => $path,
+                    'dokumen_original_name' => $file->getClientOriginalName(),
+                    'status' => 'in_review',
+                    'current_stage' => 'documents',
+                    'submitted_at' => now(),
+                ])->save();
+
+                foreach (InkubisRegistrationStage::STAGES as $stage) {
+                    $form->stages()->create([
+                        'stage' => $stage,
+                        'status' => $stage === 'documents' ? 'in_progress' : 'pending',
+                    ]);
+                }
+                $form->histories()->create([
+                    'actor_id' => $account->id,
+                    'event' => 'submitted',
+                    'stage' => 'documents',
+                    'status' => 'in_progress',
+                    'description' => 'Pendaftaran dikirim dan menunggu pemeriksaan kelengkapan berkas.',
+                ]);
             });
         } catch (ValidationException $e) {
             throw $e;
@@ -97,6 +136,71 @@ class FormPendaftaranController extends Controller
             ]);
         }
 
-        return redirect()->route('welcome')->with('success', 'Pendaftaran berhasil disimpan.');
+        return redirect()->route('applications.show', $form)->with('success', 'Pendaftaran berhasil dikirim. Progres seleksi dapat dipantau di halaman ini.');
+    }
+
+    public function resubmitDocuments(Request $request, FormPendaftaran $registration)
+    {
+        abort_unless($registration->user_id === $request->user()->id && $request->user()->role === 'user', 403);
+        $stage = $registration->stages()->where('stage', 'documents')->firstOrFail();
+        if ($stage->status !== 'revision_required' || $registration->status !== 'in_review') {
+            throw ValidationException::withMessages(['dokumen' => 'Berkas saat ini tidak sedang menunggu perbaikan.']);
+        }
+
+        $data = $request->validate(['dokumen' => 'required|file|mimes:pdf,doc,docx,xls,xlsx|max:10240']);
+        $registration->load('inkubis', 'user');
+        $file = $data['dokumen'];
+        $directory = DriveDirectory::registration($registration->inkubis, $registration->user);
+        $newPath = $directory.'/'.$file->hashName();
+        $oldPath = $registration->dokumen_pendukungan;
+
+        try {
+            $disk = Storage::disk('google');
+            if (! $disk->directoryExists($directory)) {
+                $disk->makeDirectory($directory);
+            }
+            if (! $disk->put($newPath, file_get_contents($file->getRealPath()))) {
+                throw new \RuntimeException('Unggah dokumen gagal.');
+            }
+
+            DB::transaction(function () use ($request, $registration, $stage, $newPath, $file) {
+                $registration->forceFill([
+                    'dokumen_pendukungan' => $newPath,
+                    'dokumen_original_name' => $file->getClientOriginalName(),
+                ])->save();
+                $stage->forceFill(['status' => 'in_progress', 'reviewed_by' => null, 'reviewed_at' => null])->save();
+                $registration->histories()->create([
+                    'actor_id' => $request->user()->id,
+                    'event' => 'documents_resubmitted',
+                    'stage' => 'documents',
+                    'status' => 'in_progress',
+                    'description' => 'Berkas perbaikan telah dikirim untuk diperiksa kembali.',
+                ]);
+            });
+
+            if ($oldPath !== $newPath) {
+                $disk->delete($oldPath);
+            }
+        } catch (Throwable $e) {
+            report($e);
+            try {
+                Storage::disk('google')->delete($newPath);
+            } catch (Throwable $cleanupError) {
+                report($cleanupError);
+            }
+            throw ValidationException::withMessages(['dokumen' => 'Berkas perbaikan belum tersimpan. Coba lagi.']);
+        }
+
+        return back()->with('success', 'Berkas perbaikan berhasil dikirim.');
+    }
+
+    private function ensureRegistrationStage(JadwalPendaftaran $schedule): void
+    {
+        $schedule->loadMissing('inkubis.stage');
+        abort_unless(
+            $schedule->inkubis?->acceptsRegistration(),
+            403,
+            'Program tidak sedang berada pada tahap penerimaan peserta.'
+        );
     }
 }

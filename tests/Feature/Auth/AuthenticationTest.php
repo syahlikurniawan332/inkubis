@@ -42,9 +42,9 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_admin_is_redirected_to_dashboard_after_login(): void
+    public function test_super_admin_is_redirected_to_dashboard_after_login(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'super_admin']);
 
         $response = $this->from('/kelola-materi')->post('/login', [
             'email' => $admin->email,

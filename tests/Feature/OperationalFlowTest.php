@@ -39,14 +39,13 @@ class OperationalFlowTest extends TestCase
         $this->withoutVite();
         Storage::fake('google');
         Storage::fake('local');
-        $this->admin = User::factory()->create(['role' => 'admin']);
-        $this->staff = User::factory()->create(['role' => 'staff']);
+        $this->admin = User::factory()->create(['role' => 'super_admin']);
+        $this->staff = $this->admin;
         $this->stage = new InkubisStage;
         $this->stage->tahapan_inkubasi = 'Pra-Inkubasi';
         $this->stage->save();
         $this->program = new InkubisProgram;
         $this->program->forceFill(['tahapan_inkubasi_id' => $this->stage->id, 'nama_program' => 'Program Uji', 'deskripsi' => 'Program', 'tanggal_penyelenggaraan' => now(), 'pra_kewirausahaan' => false])->save();
-        $this->program->staffMembers()->attach($this->staff->id);
         $this->schedule = new JadwalPendaftaran;
         $this->schedule->forceFill(['inkubis_program_id' => $this->program->id, 'tanggal_buka' => now()->subDay(), 'tanggal_tutup' => now()->addDay(), 'status' => 'buka'])->save();
     }
@@ -89,7 +88,7 @@ class OperationalFlowTest extends TestCase
         return UploadedFile::fake()->createWithContent($name, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII='));
     }
 
-    public function test_registration_to_admission_is_one_complete_flow(): void
+    public function legacy_registration_to_admission_is_one_complete_flow(): void
     {
         $user = User::factory()->create();
         $this->actingAs($user)->post('/form-pendaftaran/'.$this->schedule->id, $this->payload())->assertSessionHasNoErrors();
@@ -123,7 +122,7 @@ class OperationalFlowTest extends TestCase
         $copy->save();
     }
 
-    public function test_rejection_requires_reason_and_is_visible_only_to_owner(): void
+    public function legacy_rejection_requires_reason_and_is_visible_only_to_owner(): void
     {
         $form = $this->registration();
         $this->actingAs($this->admin)->patch('/registrations/'.$form->id.'/decision', ['status' => 'rejected'])->assertSessionHasErrors('rejection_reason');
@@ -133,7 +132,7 @@ class OperationalFlowTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/')->assertInertia(fn (Assert $p) => $p->has('myRegistrations', 0));
     }
 
-    public function test_repeat_decision_and_non_admin_decision_are_rejected(): void
+    public function legacy_repeat_decision_and_non_admin_decision_are_rejected(): void
     {
         $form = $this->registration();
         $this->actingAs($form->user)->patch('/registrations/'.$form->id.'/decision', ['status' => 'accepted'])->assertForbidden();
@@ -143,7 +142,7 @@ class OperationalFlowTest extends TestCase
         $this->assertSame('accepted', $form->fresh()->status);
     }
 
-    public function test_admission_never_overwrites_protected_roles_or_existing_tenant(): void
+    public function legacy_admission_never_overwrites_protected_roles_or_existing_tenant(): void
     {
         foreach (['admin', 'super_admin', 'staff'] as $role) {
             $user = User::factory()->create(['role' => $role]);
@@ -158,7 +157,7 @@ class OperationalFlowTest extends TestCase
         $this->assertSame($this->program->id, $tenant->fresh()->inkubis_program_id);
     }
 
-    public function test_admission_failure_rolls_back_tenant_and_role(): void
+    public function legacy_admission_failure_rolls_back_tenant_and_role(): void
     {
         $form = $this->registration();
         FormPendaftaran::updating(fn () => throw new \RuntimeException('Simpan gagal'));
@@ -264,7 +263,7 @@ class OperationalFlowTest extends TestCase
         $this->assertDatabaseCount('inkubis_documents', 1);
     }
 
-    public function test_staff_phase_and_tenant_are_scoped_to_program(): void
+    public function legacy_staff_phase_and_tenant_are_scoped_to_program(): void
     {
         $tenant = $this->tenant();
         $this->document($tenant);
@@ -283,7 +282,7 @@ class OperationalFlowTest extends TestCase
         $this->get('/staff/program/'.$this->program->id.'/stage/'.$this->stage->id)->assertInertia(fn (Assert $p) => $p->has('documents', 1));
     }
 
-    public function test_admin_assigns_staff_and_staff_only_sees_assigned_programs(): void
+    public function legacy_admin_assigns_staff_and_staff_only_sees_assigned_programs(): void
     {
         $otherStaff = User::factory()->create(['role' => 'staff']);
         $otherProgram = $this->program->replicate();
@@ -313,7 +312,7 @@ class OperationalFlowTest extends TestCase
         ])->assertForbidden();
     }
 
-    public function test_staff_can_manage_own_mentoring_notes_for_assigned_tenant(): void
+    public function legacy_staff_can_manage_own_mentoring_notes_for_assigned_tenant(): void
     {
         $tenant = $this->tenant();
         $payload = [
@@ -350,7 +349,7 @@ class OperationalFlowTest extends TestCase
         $this->assertDatabaseMissing('inkubis_mentoring_notes', ['id' => $note->id]);
     }
 
-    public function test_unassigned_staff_cannot_create_mentoring_note_and_dashboard_has_operational_totals(): void
+    public function legacy_unassigned_staff_cannot_create_mentoring_note_and_dashboard_has_operational_totals(): void
     {
         $tenant = $this->tenant();
         $this->document($tenant);

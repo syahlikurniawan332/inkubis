@@ -8,53 +8,38 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('inkubis_selection_criteria', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('inkubis_program_id')->constrained('inkubis_programs')->cascadeOnDelete();
-            $table->string('name');
-            $table->text('description')->nullable();
-            $table->decimal('weight', 5, 2);
-            $table->unsignedInteger('sort_order')->default(0);
-            $table->boolean('active')->default(true);
-            $table->timestamps();
-            $table->index(['inkubis_program_id', 'active', 'sort_order'], 'selection_criteria_program_active_order');
-        });
-
-        Schema::create('inkubis_registration_assessors', function (Blueprint $table) {
+        Schema::create('inkubis_registration_stages', function (Blueprint $table) {
             $table->id();
             $table->foreignId('form_pendaftaran_id')->constrained('form_pendaftarans')->cascadeOnDelete();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-            $table->foreignId('assigned_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('stage', 30);
+            $table->string('status', 30)->default('pending');
+            $table->timestamp('scheduled_at')->nullable();
+            $table->string('location')->nullable();
+            $table->text('public_notes')->nullable();
+            $table->text('internal_notes')->nullable();
+            $table->foreignId('reviewed_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('reviewed_at')->nullable();
             $table->timestamps();
-            $table->unique(['form_pendaftaran_id', 'user_id'], 'registration_assessor_unique');
+            $table->unique(['form_pendaftaran_id', 'stage'], 'registration_stage_unique');
+            $table->index(['stage', 'status'], 'registration_stage_status_index');
         });
 
-        Schema::create('inkubis_registration_assessments', function (Blueprint $table) {
+        Schema::create('inkubis_registration_histories', function (Blueprint $table) {
             $table->id();
             $table->foreignId('form_pendaftaran_id')->constrained('form_pendaftarans')->cascadeOnDelete();
-            $table->foreignId('assessor_id')->constrained('users')->cascadeOnDelete();
-            $table->text('notes')->nullable();
-            $table->timestamp('submitted_at')->nullable();
+            $table->foreignId('actor_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('event', 50);
+            $table->string('stage', 30)->nullable();
+            $table->string('status', 30)->nullable();
+            $table->text('description');
             $table->timestamps();
-            $table->unique(['form_pendaftaran_id', 'assessor_id'], 'registration_assessment_unique');
-        });
-
-        Schema::create('inkubis_registration_scores', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('assessment_id')->constrained('inkubis_registration_assessments')->cascadeOnDelete();
-            $table->foreignId('criterion_id')->constrained('inkubis_selection_criteria')->cascadeOnDelete();
-            $table->decimal('score', 5, 2);
-            $table->text('notes')->nullable();
-            $table->timestamps();
-            $table->unique(['assessment_id', 'criterion_id'], 'assessment_criterion_score_unique');
+            $table->index(['form_pendaftaran_id', 'created_at'], 'registration_history_timeline_index');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('inkubis_registration_scores');
-        Schema::dropIfExists('inkubis_registration_assessments');
-        Schema::dropIfExists('inkubis_registration_assessors');
-        Schema::dropIfExists('inkubis_selection_criteria');
+        Schema::dropIfExists('inkubis_registration_histories');
+        Schema::dropIfExists('inkubis_registration_stages');
     }
 };

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\InkubisProgram;
 use App\Models\JadwalPendaftaran;
 use App\Models\LearningStage;
 use Illuminate\Foundation\Application;
@@ -16,8 +17,7 @@ class HomeController extends Controller
         $role = $request->user()->role;
 
         return match ($role) {
-            'super_admin', 'admin' => redirect()->route('admin.dashboard'),
-            'staff' => redirect()->route('staff.dashboard'),
+            'super_admin' => redirect()->route('admin.dashboard'),
             'tenant' => redirect()->route('tenant.dashboard'),
             default => redirect()->route('welcome')
         };
@@ -26,6 +26,7 @@ class HomeController extends Controller
     public function welcome(Request $request)
     {
         $programOpen = JadwalPendaftaran::with('inkubis')
+            ->whereHas('inkubis.stage', fn ($query) => $query->whereIn('tahapan_inkubasi', InkubisProgram::REGISTRATION_STAGES))
             ->open()->orderBy('tanggal_tutup')->orderBy('id')
             ->first();
 
@@ -37,7 +38,8 @@ class HomeController extends Controller
             'programOpen' => $programOpen,
             'learningStages' => LearningStage::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'myRegistrations' => $request->user() ? \App\Models\FormPendaftaran::where('user_id', $request->user()->id)
-                ->with('inkubis:id,nama_program')->latest()->get(['id', 'inkubis_program_id', 'jadwal_pendaftaran_id', 'status', 'rejection_reason', 'created_at']) : [],
+                ->with(['inkubis:id,nama_program', 'stages:id,form_pendaftaran_id,stage,status'])
+                ->latest()->get(['id', 'inkubis_program_id', 'jadwal_pendaftaran_id', 'status', 'current_stage', 'rejection_reason', 'created_at']) : [],
         ]);
     }
 }

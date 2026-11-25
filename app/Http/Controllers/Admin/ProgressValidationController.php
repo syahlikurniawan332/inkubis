@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Staff;
+namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\InkubisProgressReport;
@@ -14,7 +14,6 @@ class ProgressValidationController extends Controller
 {
     public function update(Request $request, InkubisProgram $program, InkubisTenant $tenant, InkubisProgressReport $report)
     {
-        abort_unless($request->user()->staffPrograms()->whereKey($program->id)->exists(), 403);
         abort_unless($tenant->inkubis_program_id === $program->id && $report->inkubis_tenant_id === $tenant->id, 404);
         if ($report->status !== 'submitted') {
             throw ValidationException::withMessages(['report' => 'Hanya laporan yang sedang menunggu validasi yang dapat diproses.']);

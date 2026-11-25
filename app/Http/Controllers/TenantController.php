@@ -354,7 +354,7 @@ class TenantController extends Controller
 
     public function media(Request $request, InkubisTenant $tenant, string $photo)
     {
-        abort_unless(in_array($request->user()->role, ['staff', 'admin', 'super_admin'])
+        abort_unless($request->user()->role === 'super_admin'
             || ($request->user()->role === 'tenant' && $tenant->user_id === $request->user()->id), 403);
         $path = $photo === 'logo' ? $tenant->logo_path : collect($tenant->product_photos ?? [])->firstWhere('id', $photo)['path'] ?? null;
         abort_unless($path && Storage::disk('local')->exists($path), 404);

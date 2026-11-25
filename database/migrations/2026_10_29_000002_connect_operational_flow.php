@@ -10,10 +10,13 @@ return new class extends Migration
     {
         Schema::table('form_pendaftarans', function (Blueprint $table) {
             $table->foreignId('jadwal_pendaftaran_id')->nullable()->constrained('jadwal_pendaftaran')->nullOnDelete();
-            $table->string('status', 20)->default('pending');
+            $table->string('status', 30)->default('in_review');
+            $table->string('current_stage', 30)->default('documents');
             $table->text('rejection_reason')->nullable();
             $table->foreignId('reviewed_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('reviewed_at')->nullable();
+            $table->timestamp('submitted_at')->nullable();
+            $table->timestamp('accepted_at')->nullable();
             $table->unique(['user_id', 'jadwal_pendaftaran_id'], 'registration_user_schedule_unique');
         });
         Schema::table('inkubis_tenants', function (Blueprint $table) {
@@ -44,7 +47,7 @@ return new class extends Migration
             $table->dropUnique('registration_user_schedule_unique');
             $table->dropConstrainedForeignId('jadwal_pendaftaran_id');
             $table->dropConstrainedForeignId('reviewed_by');
-            $table->dropColumn(['status', 'rejection_reason', 'reviewed_at']);
+            $table->dropColumn(['status', 'current_stage', 'rejection_reason', 'reviewed_at', 'submitted_at', 'accepted_at']);
         });
     }
 };

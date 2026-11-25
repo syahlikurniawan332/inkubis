@@ -45,7 +45,7 @@ class DocumentController extends Controller
 
     public function store(Request $request)
     {
-        $manager = in_array($request->user()->role, ['admin', 'super_admin', 'staff']);
+        $manager = $request->user()->role === 'super_admin';
         abort_unless($manager || $request->user()->role === 'tenant', 403);
         $data = $request->validate([
             'title' => 'required|string|max:255',
@@ -57,9 +57,7 @@ class DocumentController extends Controller
             'file' => 'required|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png,webp|max:10240',
         ]);
         $tenant = $request->user()->tenant;
-        if ($request->user()->role === 'staff') {
-            abort_unless($request->user()->staffPrograms()->whereKey($data['program_id'])->exists(), 403);
-        } elseif (! $manager) {
+        if (! $manager) {
             abort_unless($tenant && $tenant->inkubis_program_id === (int) $data['program_id'], 403);
             $data['tenant_ids'] = [$tenant->id];
         } elseif ($data['visibility'] === 'Tenant' && empty($data['tenant_ids'])) {

@@ -12,7 +12,7 @@ class LearningController extends Controller
     public function show(Request $request, LearningStage $stage): Response
     {
         $role = $request->user()->role;
-        $canPreviewDrafts = in_array($role, ['admin', 'super_admin'], true);
+        $canPreviewDrafts = $role === 'super_admin';
         $stage->load(['classicals' => function ($classicalQuery) use ($canPreviewDrafts) {
             $classicalQuery->whereHas('materials', function ($materialQuery) use ($canPreviewDrafts) {
                 if (! $canPreviewDrafts) {

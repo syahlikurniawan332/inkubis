@@ -27,20 +27,12 @@ class DatabaseSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'admin01@example.com'],
+            ['email' => 'user@inkubis.test'],
             [
-                'name' => 'Admin 01',
-                'password' => bcrypt('password'),
-                'role' => 'admin',
-            ]
-        );
-
-        User::updateOrCreate(
-            ['email' => 'tenant01@example.com'],
-            [
-                'name' => 'Tenant 01',
-                'password' => bcrypt('password'),
-                'role' => 'tenant',
+                'name' => 'Calon Tenant',
+                'password' => bcrypt('User2026!'),
+                'role' => 'user',
+                'email_verified_at' => now(),
             ]
         );
 
@@ -69,7 +61,5 @@ class DatabaseSeeder extends Seeder
                 ['deskripsi' => $stage['deskripsi']]
             );
         }
-
-        $this->call(InkubisDemoSeeder::class);
     }
 }
