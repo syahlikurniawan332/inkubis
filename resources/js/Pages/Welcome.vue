@@ -251,42 +251,46 @@ const updateCountdown = () => {
 
 <template>
     <Head title="Pendaftaran Pelatihan" />
-    <section id="pendaftaran-saya" v-if="$page.props.auth.user && myRegistrations.length" class="relative z-10 bg-white dark:bg-zinc-900 border-b border-emerald-100 px-5 py-6">
+    <section id="pendaftaran-saya" v-if="$page.props.auth.user && myRegistrations.length" class="relative z-10 border-b border-brand-100 bg-white px-5 py-6 dark:border-zinc-700 dark:bg-zinc-900">
         <div class="max-w-6xl mx-auto">
-            <h2 class="text-lg font-bold text-emerald-800 dark:text-emerald-300 mb-3">Pendaftaran Saya</h2>
+            <h2 class="mb-3 text-lg font-bold text-brand-800 dark:text-brand-200">Pendaftaran Saya</h2>
             <div v-for="registration in myRegistrations" :key="registration.id" class="py-3 border-t border-slate-100 dark:border-zinc-700 text-sm text-slate-700 dark:text-zinc-200">
                 <p class="font-semibold">{{ registration.inkubis?.nama_program }}</p>
                 <p>{{ { in_review: 'Dalam proses seleksi', awaiting_final: 'Menunggu penetapan tenant', accepted: 'Diterima', rejected: 'Ditolak' }[registration.status] }}</p>
                 <p v-if="!['accepted', 'rejected'].includes(registration.status)" class="mt-1 text-xs text-slate-500 dark:text-zinc-400">Tahap: {{ { documents: 'Kelengkapan berkas', interview: 'Wawancara', field_validation: 'Validasi usaha', final_decision: 'Penetapan tenant' }[registration.current_stage] }}</p>
                 <p v-if="registration.rejection_reason" class="mt-1">Alasan: {{ registration.rejection_reason }}</p>
-                <Link v-if="$page.props.auth.user.role === 'user'" :href="route('applications.show', registration.id)" class="inline-block mt-2 font-bold text-emerald-700 dark:text-emerald-300">Lihat Progres Seleksi →</Link>
-                <Link v-if="registration.status === 'accepted' && $page.props.auth.user.role === 'tenant'" :href="route('applications.show', registration.id)" class="inline-block mt-2 font-bold text-emerald-700 dark:text-emerald-300">Lihat Hasil Seleksi →</Link>
+                <Link v-if="$page.props.auth.user.role === 'user'" :href="route('applications.show', registration.id)" class="mt-2 inline-block font-bold text-brand-700 dark:text-brand-200">Lihat Progres Seleksi →</Link>
+                <Link v-if="registration.status === 'accepted' && $page.props.auth.user.role === 'tenant'" :href="route('applications.show', registration.id)" class="mt-2 inline-block font-bold text-brand-700 dark:text-brand-200">Lihat Hasil Seleksi →</Link>
             </div>
         </div>
     </section>
 
     <div
-        class="relative min-h-[100svh] bg-emerald-50 dark:bg-zinc-950 flex flex-col items-center justify-center overflow-x-hidden transition-colors duration-300 px-4 pb-24 pt-24 sm:px-6 sm:pb-28 sm:pt-28"
+        class="brand-public-hero flex min-h-[100svh] flex-col items-center justify-center overflow-x-hidden px-4 pb-24 pt-24 transition-colors duration-300 dark:bg-zinc-950 sm:px-6 sm:pb-28 sm:pt-28"
     >
         <div class="absolute inset-0 z-0">
             <div
-                class="absolute top-0 -left-4 w-72 h-72 bg-emerald-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"
+                class="absolute top-0 -left-4 h-72 w-72 animate-blob rounded-full bg-industry-blue opacity-10 mix-blend-multiply blur-3xl"
             ></div>
             <div
-                class="absolute top-0 -right-4 w-72 h-72 bg-teal-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"
+                class="animation-delay-2000 absolute top-0 -right-4 h-72 w-72 animate-blob rounded-full bg-brand-400 opacity-15 mix-blend-multiply blur-3xl"
             ></div>
             <div
-                class="absolute -bottom-8 left-20 w-72 h-72 bg-green-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"
+                class="animation-delay-4000 absolute -bottom-8 left-20 h-72 w-72 animate-blob rounded-full bg-industry-gold opacity-10 mix-blend-multiply blur-3xl"
             ></div>
         </div>
 
         <div class="relative z-10 w-full max-w-4xl">
-            <div class="text-center mb-8 sm:mb-12">
+            <div class="mb-8 text-center sm:mb-12">
+                <div class="brand-logo-frame mx-auto mb-6 h-20 w-20 rounded-[1.4rem] p-2">
+                    <img src="/images/LOGO INBIS.png" alt="Logo INBIS BDI Medan" class="h-full w-full object-contain">
+                </div>
+                <p class="brand-section-kicker mb-3">Program Inkubator Bisnis BDI Medan</p>
                 <h1
                     class="mx-auto max-w-3xl text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white mb-4 tracking-tight leading-tight [text-wrap:balance]"
                 >
                     Pendaftaran Pelatihan
-                    <span class="text-emerald-600 dark:text-emerald-400"
+                    <span class="text-brand-700 dark:text-brand-300"
                         >Inkubator Bisnis</span
                     >
                 </h1>
@@ -303,10 +307,10 @@ const updateCountdown = () => {
 
             <div v-if="isBuka" class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-8 mb-8 sm:mb-12">
                 <div
-                    class="flex min-w-0 flex-col items-center p-4 sm:p-6 bg-white dark:bg-zinc-900 rounded-2xl shadow-xl border border-slate-100 dark:border-zinc-800"
+                    class="brand-card flex min-w-0 flex-col items-center rounded-2xl p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6"
                 >
                     <span
-                        class="text-3xl sm:text-5xl md:text-6xl font-black text-emerald-600 dark:text-emerald-400"
+                        class="text-3xl font-black text-brand-700 dark:text-brand-300 sm:text-5xl md:text-6xl"
                         >{{ days }}</span
                     >
                     <span
@@ -315,10 +319,10 @@ const updateCountdown = () => {
                     >
                 </div>
                 <div
-                    class="flex min-w-0 flex-col items-center p-4 sm:p-6 bg-white dark:bg-zinc-900 rounded-2xl shadow-xl border border-slate-100 dark:border-zinc-800"
+                    class="brand-card flex min-w-0 flex-col items-center rounded-2xl p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6"
                 >
                     <span
-                        class="text-3xl sm:text-5xl md:text-6xl font-black text-emerald-600 dark:text-emerald-400"
+                        class="text-3xl font-black text-brand-700 dark:text-brand-300 sm:text-5xl md:text-6xl"
                         >{{ hours }}</span
                     >
                     <span
@@ -327,10 +331,10 @@ const updateCountdown = () => {
                     >
                 </div>
                 <div
-                    class="flex min-w-0 flex-col items-center p-4 sm:p-6 bg-white dark:bg-zinc-900 rounded-2xl shadow-xl border border-slate-100 dark:border-zinc-800"
+                    class="brand-card flex min-w-0 flex-col items-center rounded-2xl p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6"
                 >
                     <span
-                        class="text-3xl sm:text-5xl md:text-6xl font-black text-emerald-600 dark:text-emerald-400"
+                        class="text-3xl font-black text-brand-700 dark:text-brand-300 sm:text-5xl md:text-6xl"
                         >{{ minutes }}</span
                     >
                     <span
@@ -339,7 +343,7 @@ const updateCountdown = () => {
                     >
                 </div>
                 <div
-                    class="flex min-w-0 flex-col items-center p-4 sm:p-6 bg-white dark:bg-zinc-900 rounded-2xl shadow-xl border border-slate-100 dark:border-zinc-800"
+                    class="brand-card flex min-w-0 flex-col items-center rounded-2xl p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6"
                 >
                     <span
                         class="text-3xl sm:text-5xl md:text-6xl font-black text-red-500 animate-pulse"
@@ -356,13 +360,13 @@ const updateCountdown = () => {
                 class="flex flex-col sm:flex-row items-center justify-center gap-4"
             >
                 <template v-if="canLogin">
-                    <Link v-if="$page.props.auth.user && $page.props.auth.user.role !== 'user'" :href="route('dashboard')" class="inline-flex min-h-14 w-full items-center justify-center rounded-xl bg-emerald-700 px-10 py-4 text-center font-bold text-white sm:w-auto">Buka Dashboard</Link>
-                    <Link v-else-if="isBuka" :href="registrationTarget" class="inline-flex min-h-14 w-full items-center justify-center rounded-xl bg-blue-600 px-10 py-4 text-center font-bold text-white hover:bg-emerald-700 sm:w-auto">{{ registrationLabel }}</Link>
-                    <Link v-if="!$page.props.auth.user" :href="route('login')" class="inline-flex min-h-14 w-full items-center justify-center rounded-xl border bg-white px-10 py-4 text-center font-bold text-slate-800 hover:bg-slate-100 sm:w-auto">Masuk</Link>
+                    <Link v-if="$page.props.auth.user && $page.props.auth.user.role !== 'user'" :href="route('dashboard')" class="brand-button-primary min-h-14 w-full px-10 py-4 text-center sm:w-auto">Buka Dashboard</Link>
+                    <Link v-else-if="isBuka" :href="registrationTarget" class="brand-button-primary min-h-14 w-full px-10 py-4 text-center sm:w-auto">{{ registrationLabel }}</Link>
+                    <Link v-if="!$page.props.auth.user" :href="route('login')" class="brand-button-secondary min-h-14 w-full px-10 py-4 text-center sm:w-auto">Masuk</Link>
                 </template>
             </div>
             <div class="mt-4 flex justify-center">
-                <button type="button" @click="scrollToStages" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-white/80 px-8 py-3 font-bold text-emerald-700 shadow-sm transition hover:bg-emerald-600 hover:text-white sm:w-auto">
+                <button type="button" @click="scrollToStages" class="brand-button-secondary w-full gap-2 px-8 py-3 sm:w-auto">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
                     Lihat Materi
                 </button>
@@ -371,7 +375,7 @@ const updateCountdown = () => {
 
         <button
             @click="scrollToProfile"
-            class="absolute bottom-4 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-slate-500 hover:text-emerald-600 transition-colors group sm:bottom-5 sm:gap-2"
+            class="group absolute bottom-4 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-slate-500 transition-colors hover:text-brand-700 sm:bottom-5 sm:gap-2"
         >
             <span class="text-xs uppercase tracking-widest font-bold"
                 >Profil BDI Medan</span
@@ -432,7 +436,7 @@ const updateCountdown = () => {
         <div class="relative">
             <button
                 @click="isDropdownOpen = !isDropdownOpen"
-                class="flex items-center gap-3 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md px-4 py-2 rounded-2xl shadow-sm border border-slate-200 dark:border-zinc-800 hover:border-emerald-400 transition-all group"
+                class="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white/80 px-4 py-2 shadow-sm backdrop-blur-md transition-all hover:border-brand-400 dark:border-zinc-800 dark:bg-zinc-900/80"
             >
                 <div class="flex flex-col text-right hidden sm:block">
                     <span
@@ -445,7 +449,7 @@ const updateCountdown = () => {
                     >
                 </div>
                 <div
-                    class="h-10 w-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold shadow-lg shadow-emerald-200 dark:shadow-none uppercase"
+                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-industry-blue to-brand-600 font-bold uppercase text-white shadow-lg shadow-brand-200 dark:shadow-none"
                 >
                     {{ $page.props.auth.user.name.substring(0, 1) }}
                 </div>
@@ -516,20 +520,20 @@ const updateCountdown = () => {
     <!-- Inkubator Bisnis Section -->
     <div
         id="company-profile"
-        class="bg-white dark:bg-zinc-900 py-12 px-4 sm:py-16 sm:px-6 relative"
+        class="brand-section px-4 py-12 dark:bg-zinc-900 sm:px-6 sm:py-16"
     >
         <div class="max-w-6xl mx-auto">
             <!-- Header -->
             <div class="mb-10 text-center sm:mb-16">
                 <span
-                    class="text-emerald-600 font-semibold tracking-wider uppercase text-sm"
+                    class="text-sm font-semibold uppercase tracking-wider text-brand-700"
                     >Program Unggulan</span
                 >
                 <h2
                     class="mt-2 mb-4 text-2xl sm:text-3xl md:text-4xl font-bold leading-tight text-slate-900 dark:text-white [text-wrap:balance]"
                 >
                     Inkubator
-                    <span class="text-emerald-600">Bisnis BDI Medan</span>
+                    <span class="text-brand-700">Bisnis BDI Medan</span>
                 </h2>
                 <p class="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
                     Program pengembangan wirausaha yang komprehensif untuk
@@ -543,30 +547,17 @@ const updateCountdown = () => {
                 <div class="w-full lg:w-1/2">
                     <div class="relative">
                         <div
-                            class="absolute -inset-4 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-3xl opacity-20 blur-lg"
+                            class="absolute -inset-4 rounded-3xl bg-gradient-to-r from-industry-blue to-brand-500 opacity-20 blur-lg"
                         ></div>
-                        <div
-                            class="relative h-64 sm:h-[25rem] bg-slate-200 dark:bg-zinc-800 rounded-3xl overflow-hidden shadow-2xl"
-                        >
-                            <div
-                                class="flex items-center justify-center h-full text-slate-400 flex-col gap-4"
-                            >
-                                <svg
-                                    class="w-20 h-20 text-slate-300"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                                    />
-                                </svg>
-                                <span class="px-4 text-center text-base font-medium sm:text-lg"
-                                    >Inkubator Bisnis BDI Medan</span
-                                >
+                        <div class="brand-visual-panel relative flex h-64 items-center justify-center rounded-3xl shadow-2xl sm:h-[25rem]">
+                            <div class="relative flex flex-col items-center gap-5 px-6 text-center text-white">
+                                <div class="brand-logo-frame h-28 w-28 rounded-[2rem] p-3 sm:h-32 sm:w-32">
+                                    <img src="/images/LOGO INBIS.png" alt="Logo INBIS BDI Medan" class="h-full w-full object-contain">
+                                </div>
+                                <div>
+                                    <p class="brand-kicker text-[10px]">Tumbuh · Terhubung · Berkelanjutan</p>
+                                    <span class="mt-2 block text-lg font-black sm:text-xl">Inkubator Bisnis BDI Medan</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -586,14 +577,10 @@ const updateCountdown = () => {
                     </p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div
-                            class="p-4 bg-emerald-50 dark:bg-zinc-800 rounded-2xl border border-emerald-100 dark:border-zinc-700"
-                        >
-                            <div
-                                class="w-10 h-10 bg-teal-100 dark:bg-teal-900/30 rounded-xl flex items-center justify-center mb-3"
-                            >
+                        <div class="brand-card brand-card-interactive rounded-2xl p-4 dark:border-zinc-700 dark:bg-zinc-800">
+                            <div class="brand-icon-tile mb-3 h-10 w-10 rounded-xl dark:bg-brand-900/30">
                                 <svg
-                                    class="w-6 h-6 text-teal-600"
+                                    class="h-6 w-6 text-brand-700"
                                     fill="none"
                                     stroke="currentColor"
                                     viewBox="0 0 24 24"
@@ -618,14 +605,10 @@ const updateCountdown = () => {
                                 pemasaran.
                             </p>
                         </div>
-                        <div
-                            class="p-4 bg-emerald-50 dark:bg-zinc-800 rounded-2xl border border-emerald-100 dark:border-zinc-700"
-                        >
-                            <div
-                                class="w-10 h-10 bg-teal-100 dark:bg-teal-900/30 rounded-xl flex items-center justify-center mb-3"
-                            >
+                        <div class="brand-card brand-card-interactive rounded-2xl p-4 dark:border-zinc-700 dark:bg-zinc-800">
+                            <div class="brand-icon-tile mb-3 h-10 w-10 rounded-xl dark:bg-brand-900/30">
                                 <svg
-                                    class="w-6 h-6 text-teal-600"
+                                    class="h-6 w-6 text-brand-700"
                                     fill="none"
                                     stroke="currentColor"
                                     viewBox="0 0 24 24"
@@ -656,7 +639,7 @@ const updateCountdown = () => {
                             class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400"
                         >
                             <svg
-                                class="w-5 h-5 text-emerald-500"
+                                class="h-5 w-5 text-brand-600"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -674,7 +657,7 @@ const updateCountdown = () => {
                             class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400"
                         >
                             <svg
-                                class="w-5 h-5 text-emerald-500"
+                                class="h-5 w-5 text-brand-600"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -692,7 +675,7 @@ const updateCountdown = () => {
                             class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400"
                         >
                             <svg
-                                class="w-5 h-5 text-emerald-500"
+                                class="h-5 w-5 text-brand-600"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -713,18 +696,18 @@ const updateCountdown = () => {
     </div>
 
     <!-- Tahapan Inkubasi Section -->
-    <div id="tahapan-inkubator" class="bg-emerald-50 dark:bg-zinc-950 py-12 px-4 sm:py-16 sm:px-6 relative scroll-mt-4">
+    <div id="tahapan-inkubator" class="brand-section-muted scroll-mt-4 px-4 py-12 dark:bg-zinc-950 sm:px-6 sm:py-16">
         <div class="max-w-6xl mx-auto">
             <div class="mb-10 text-center sm:mb-12">
                 <span
-                    class="text-emerald-600 font-semibold tracking-wider uppercase text-sm"
+                    class="text-sm font-semibold uppercase tracking-wider text-brand-700"
                     >Proses</span
                 >
                 <h2
                     class="mt-2 mb-4 text-2xl sm:text-3xl md:text-4xl font-bold leading-tight text-slate-900 dark:text-white [text-wrap:balance]"
                 >
                     Tahapan
-                    <span class="text-emerald-600">Inkubator Bisnis</span>
+                    <span class="text-brand-700">Inkubator Bisnis</span>
                 </h2>
                 <p class="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
                     Program inkubasi bisnis kami terdiri dari 3 tahapan utama
@@ -742,23 +725,23 @@ const updateCountdown = () => {
                     <!-- Connector Line -->
                     <div
                         v-if="index < stages.length - 1"
-                        class="hidden md:block absolute top-10 left-full w-full h-0.5 bg-gradient-to-r from-emerald-500 to-teal-500 z-0"
+                        class="absolute left-full top-10 z-0 hidden h-0.5 w-full bg-gradient-to-r from-industry-blue to-brand-500 md:block"
                     ></div>
 
                     <div
-                        class="relative z-10 h-full bg-white dark:bg-zinc-900 rounded-2xl p-6 shadow-lg border border-emerald-100 dark:border-zinc-800 group-hover:shadow-xl group-focus-visible:ring-4 group-focus-visible:ring-emerald-200 transition-all duration-300 group-hover:-translate-y-1"
+                        class="brand-card brand-card-interactive relative z-10 h-full rounded-2xl p-6 dark:border-zinc-800 dark:bg-zinc-900 group-focus-visible:ring-4 group-focus-visible:ring-brand-200"
                     >
                         <div
-                            class="absolute -top-5 left-6 w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg"
+                            class="absolute -top-5 left-6 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-industry-blue to-brand-600 text-lg font-bold text-white shadow-lg"
                         >
                             {{ index + 1 }}
                         </div>
                         <div class="mt-4">
                             <div
-                                class="w-12 h-12 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl flex items-center justify-center mb-4"
+                                class="brand-icon-tile mb-4 h-12 w-12 rounded-xl dark:bg-brand-900/20"
                             >
                                 <svg
-                                    class="w-6 h-6 text-emerald-600"
+                                    class="h-6 w-6 text-brand-700"
                                     fill="none"
                                     stroke="currentColor"
                                     viewBox="0 0 24 24"
@@ -781,7 +764,7 @@ const updateCountdown = () => {
                             >
                                 {{ stage.description }}
                             </p>
-                            <span class="mt-4 inline-flex items-center gap-1 text-xs font-bold text-emerald-700">Buka materi <span aria-hidden="true">→</span></span>
+                            <span class="mt-4 inline-flex items-center gap-1 text-xs font-bold text-brand-700">Buka materi <span aria-hidden="true">→</span></span>
                         </div>
                     </div>
                 </Link>
@@ -790,17 +773,17 @@ const updateCountdown = () => {
     </div>
 
     <!-- Benefits Section -->
-    <div class="bg-white dark:bg-zinc-900 py-12 px-4 sm:py-16 sm:px-6 relative">
+    <div class="brand-section px-4 py-12 dark:bg-zinc-900 sm:px-6 sm:py-16">
         <div class="max-w-6xl mx-auto">
             <div class="mb-10 text-center sm:mb-12">
                 <span
-                    class="text-emerald-600 font-semibold tracking-wider uppercase text-sm"
+                    class="text-sm font-semibold uppercase tracking-wider text-brand-700"
                     >Keuntungan</span
                 >
                 <h2
                     class="mt-2 mb-4 text-2xl sm:text-3xl md:text-4xl font-bold leading-tight text-slate-900 dark:text-white [text-wrap:balance]"
                 >
-                    Manfaat <span class="text-emerald-600">Calon Tenant</span>
+                    Manfaat <span class="text-brand-700">Calon Tenant</span>
                 </h2>
                 <p class="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
                     Bergabung dengan program inkubasi BDI Medan dan dapatkan
@@ -812,10 +795,10 @@ const updateCountdown = () => {
                 <div
                     v-for="benefit in benefits"
                     :key="benefit.title"
-                    class="group p-5 bg-emerald-50 dark:bg-zinc-800 rounded-2xl border border-emerald-100 dark:border-zinc-700 hover:border-emerald-300 dark:hover:border-emerald-700 transition-all duration-300 hover:shadow-lg"
+                    class="brand-card brand-card-interactive group rounded-2xl p-5 dark:border-zinc-700 dark:bg-zinc-800"
                 >
                     <div
-                        class="w-11 h-11 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"
+                        class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-industry-blue to-brand-600 transition-transform group-hover:scale-110"
                     >
                         <svg
                             class="w-5 h-5 text-white"
@@ -847,17 +830,17 @@ const updateCountdown = () => {
     </div>
 
     <!-- Tenant Section -->
-    <div class="bg-emerald-50 dark:bg-zinc-950 py-12 px-4 sm:py-16 sm:px-6 relative">
+    <div class="brand-section-muted px-4 py-12 dark:bg-zinc-950 sm:px-6 sm:py-16">
         <div class="max-w-6xl mx-auto">
             <div class="mb-10 text-center sm:mb-12">
                 <span
-                    class="text-emerald-600 font-semibold tracking-wider uppercase text-sm"
+                    class="text-sm font-semibold uppercase tracking-wider text-brand-700"
                     >Tenant Kami</span
                 >
                 <h2
                     class="mt-2 mb-4 text-2xl sm:text-3xl md:text-4xl font-bold leading-tight text-slate-900 dark:text-white [text-wrap:balance]"
                 >
-                    Tenant <span class="text-emerald-600">Inkubator Bisnis</span>
+                    Tenant <span class="text-brand-700">Inkubator Bisnis</span>
                 </h2>
                 <p class="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
                     Berbagai tenant yang telah bergabung dan berkembang bersama
@@ -869,22 +852,22 @@ const updateCountdown = () => {
                 <div
                     v-for="tenant in tenants"
                     :key="tenant.id"
-                    class="group bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden shadow-md border border-emerald-100 dark:border-zinc-800 hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                    class="brand-card brand-card-interactive group overflow-hidden rounded-2xl dark:border-zinc-800 dark:bg-zinc-900"
                 >
                     <div
-                        class="h-36 bg-gradient-to-br from-emerald-100 to-teal-100 dark:from-emerald-900/30 dark:to-teal-900/30 flex items-center justify-center"
+                        class="flex h-36 items-center justify-center bg-gradient-to-br from-brand-100 via-sky-50 to-amber-50 dark:from-brand-900/30 dark:to-brand-950/30"
                     >
                         <div
                             class="w-16 h-16 bg-white dark:bg-zinc-800 rounded-xl shadow-md flex items-center justify-center"
                         >
-                            <span class="text-2xl font-bold text-emerald-600">{{
+                            <span class="text-2xl font-bold text-brand-700">{{
                                 tenant.name.charAt(0)
                             }}</span>
                         </div>
                     </div>
                     <div class="p-4">
                         <span
-                            class="block break-words text-xs font-semibold leading-relaxed text-emerald-600 uppercase tracking-wider"
+                            class="block break-words text-xs font-semibold uppercase leading-relaxed tracking-wider text-brand-700"
                             >{{ tenant.product }}</span
                         >
                         <h3
@@ -899,7 +882,7 @@ const updateCountdown = () => {
                         </p>
                         <button
                             @click="openTenantDetail(tenant)"
-                            class="w-full py-2.5 px-3 bg-emerald-100 dark:bg-zinc-800 hover:bg-emerald-200 dark:hover:bg-emerald-900/20 text-emerald-700 dark:text-slate-300 hover:text-emerald-800 dark:hover:text-emerald-400 font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 text-sm"
+                            class="brand-button-secondary w-full gap-2 px-3 py-2.5 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-slate-200"
                         >
                             <span>Lihat Detail</span>
                             <svg
@@ -921,8 +904,10 @@ const updateCountdown = () => {
             </div>
 
             <!-- CTA -->
-            <div class="mt-12 text-center">
-                <p class="mx-auto mb-6 max-w-lg text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
+            <div class="brand-hero mt-12 rounded-[2rem] p-7 text-center sm:p-10">
+                <p class="brand-kicker text-xs">Mulai perjalanan usaha</p>
+                <h3 class="mt-2 text-2xl font-black text-white">Bertumbuh bersama INBIS BDI Medan</h3>
+                <p class="mx-auto mb-6 mt-3 max-w-lg text-sm leading-relaxed text-brand-100 sm:text-base">
                     Tertarik untuk bergabung dengan program inkubasi kami?
                 </p>
                 
@@ -931,7 +916,7 @@ const updateCountdown = () => {
                     <Link
                         v-if="canLogin"
                         :href="registrationTarget"
-                        class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold rounded-2xl shadow-xl hover:shadow-2xl transition-all"
+                        class="brand-button-primary gap-2 rounded-2xl px-8 py-4"
                     >
                         <span>{{ registrationLabel }}</span>
                         
@@ -942,7 +927,7 @@ const updateCountdown = () => {
                     <button
                         v-if="canLogin"
                         disabled
-                        class="inline-flex items-center gap-2 px-8 py-4 bg-slate-300 text-slate-500 font-bold rounded-2xl cursor-not-allowed"
+                        class="inline-flex cursor-not-allowed items-center gap-2 rounded-2xl bg-white/15 px-8 py-4 font-bold text-white/65 ring-1 ring-white/20"
                     >
                         <span>Pendaftaran Ditutup</span>
                         <svg
@@ -993,7 +978,7 @@ const updateCountdown = () => {
                 >
                     <!-- Header -->
                     <div
-                        class="relative h-32 bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center"
+                        class="brand-hero relative flex h-32 items-center justify-center"
                     >
                         <div
                             class="relative w-20 h-20 bg-white rounded-xl shadow-lg flex items-center justify-center overflow-hidden"
@@ -1006,7 +991,7 @@ const updateCountdown = () => {
                             />
                             <span
                                 v-else
-                                class="text-3xl font-bold text-emerald-600"
+                                class="text-3xl font-bold text-brand-700"
                                 >{{ selectedTenant.name.charAt(0) }}</span
                             >
                         </div>
@@ -1015,7 +1000,7 @@ const updateCountdown = () => {
                     <div class="p-6">
                         <!-- Kategori Badge -->
                         <span
-                            class="inline-block px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30 rounded-full mb-3"
+                            class="mb-3 inline-block rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-800 dark:bg-brand-900/30 dark:text-brand-200"
                             >{{ selectedTenant.kategori }}</span
                         >
 
@@ -1028,7 +1013,7 @@ const updateCountdown = () => {
 
                         <!-- Produk -->
                         <p
-                            class="text-emerald-600 dark:text-emerald-400 font-medium mb-4"
+                            class="mb-4 font-medium text-brand-700 dark:text-brand-300"
                         >
                             {{ selectedTenant.product }}
                         </p>
@@ -1037,10 +1022,10 @@ const updateCountdown = () => {
                         <div class="space-y-3 mb-4">
                             <div class="flex items-center gap-3 text-sm">
                                 <div
-                                    class="w-8 h-8 bg-emerald-50 dark:bg-zinc-800 rounded-lg flex items-center justify-center flex-shrink-0"
+                                    class="brand-icon-tile flex h-8 w-8 flex-shrink-0 rounded-lg dark:bg-zinc-800"
                                 >
                                     <svg
-                                        class="w-4 h-4 text-emerald-600"
+                                        class="h-4 w-4 text-brand-700"
                                         fill="none"
                                         stroke="currentColor"
                                         viewBox="0 0 24 24"
@@ -1060,10 +1045,10 @@ const updateCountdown = () => {
                             </div>
                             <div class="flex items-start gap-3 text-sm">
                                 <div
-                                    class="w-8 h-8 bg-emerald-50 dark:bg-zinc-800 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
+                                    class="brand-icon-tile mt-0.5 flex h-8 w-8 flex-shrink-0 rounded-lg dark:bg-zinc-800"
                                 >
                                     <svg
-                                        class="w-4 h-4 text-emerald-600"
+                                        class="h-4 w-4 text-brand-700"
                                         fill="none"
                                         stroke="currentColor"
                                         viewBox="0 0 24 24"
@@ -1089,10 +1074,10 @@ const updateCountdown = () => {
                             </div>
                             <div class="flex items-center gap-3 text-sm">
                                 <div
-                                    class="w-8 h-8 bg-emerald-50 dark:bg-zinc-800 rounded-lg flex items-center justify-center flex-shrink-0"
+                                    class="brand-icon-tile flex h-8 w-8 flex-shrink-0 rounded-lg dark:bg-zinc-800"
                                 >
                                     <svg
-                                        class="w-4 h-4 text-emerald-600"
+                                        class="h-4 w-4 text-brand-700"
                                         fill="none"
                                         stroke="currentColor"
                                         viewBox="0 0 24 24"
@@ -1135,7 +1120,7 @@ const updateCountdown = () => {
                             <Link
                                 v-if="canLogin && isBuka"
                                 :href="registrationTarget"
-                                class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors text-center text-sm"
+                                class="brand-button-primary flex-1 px-4 py-2.5 text-center text-sm"
                             >
                                 {{ registrationLabel }}
                             </Link>
@@ -1158,7 +1143,7 @@ const updateCountdown = () => {
         <button
             v-if="showBackToTop"
             @click="scrollToTop"
-            class="fixed bottom-4 right-4 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg transition-all hover:bg-emerald-700 hover:shadow-xl dark:bg-emerald-500 dark:hover:bg-emerald-600 sm:bottom-8 sm:right-8 sm:h-12 sm:w-12 group"
+            class="brand-button-primary group fixed bottom-4 right-4 z-50 h-11 w-11 rounded-full p-0 sm:bottom-8 sm:right-8 sm:h-12 sm:w-12"
             aria-label="Back to top"
         >
             <svg
@@ -1179,17 +1164,15 @@ const updateCountdown = () => {
 
     <!-- Footer -->
     <footer
-        class="bg-white dark:bg-zinc-900 py-8 px-4 sm:px-6 border-t border-emerald-100 dark:border-zinc-800"
+        class="border-t border-brand-100 bg-white px-4 py-8 dark:border-zinc-800 dark:bg-zinc-900 sm:px-6"
     >
         <div class="max-w-6xl mx-auto">
             <div
                 class="flex flex-col md:flex-row items-center justify-between gap-6"
             >
                 <div class="flex items-center gap-4">
-                    <div
-                        class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center text-white font-bold text-xl"
-                    >
-                        BDI
+                    <div class="brand-logo-frame h-12 w-12 rounded-xl p-1.5">
+                        <img src="/images/LOGO INBIS.png" alt="Logo INBIS BDI Medan" class="h-full w-full object-contain">
                     </div>
                     <div>
                         <h4 class="font-bold text-slate-900 dark:text-white">

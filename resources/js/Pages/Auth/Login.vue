@@ -36,10 +36,10 @@ const loginWithGoogle = () => {
     <Head title="Masuk Inkubator Bisnis" />
 
     <div
-        class="min-h-[100dvh] bg-teal-50/50 sm:flex sm:items-center sm:justify-center sm:p-4"
+        class="brand-page sm:flex sm:items-center sm:justify-center sm:p-4"
     >
         <div
-            class="flex min-h-[100dvh] w-full flex-col overflow-hidden bg-white shadow-[0_15px_40px_rgba(0,0,0,0.08)] sm:min-h-0 sm:max-w-4xl sm:rounded-2xl md:min-h-[500px] md:flex-row"
+            class="brand-card flex min-h-[100dvh] w-full flex-col overflow-hidden sm:min-h-0 sm:max-w-4xl sm:rounded-[2rem] md:min-h-[500px] md:flex-row"
         >
             <div
                 class="relative order-1 flex w-full flex-col justify-center bg-white px-5 py-8 sm:p-10 md:w-1/2"
@@ -128,7 +128,7 @@ const loginWithGoogle = () => {
                     </div>
 
                     <PrimaryButton
-                        class="w-full justify-center py-3 bg-teal-600 hover:bg-teal-700 active:bg-teal-800 rounded-lg text-xs font-bold tracking-widest uppercase transition-all shadow-md shadow-teal-200 hover:shadow-teal-300 transform hover:-translate-y-0.5 mt-2"
+                        class="brand-button-primary mt-2 w-full justify-center py-3 text-xs uppercase tracking-widest"
                         :class="{
                             'opacity-50 cursor-not-allowed': form.processing,
                         }"
@@ -181,7 +181,7 @@ const loginWithGoogle = () => {
             </div>
 
             <div
-                class="relative order-2 flex min-h-[280px] w-full flex-col items-center justify-center overflow-hidden bg-teal-800 p-6 text-white sm:min-h-[320px] sm:p-8 md:min-h-0 md:w-1/2"
+                class="brand-hero relative order-2 flex min-h-[280px] w-full flex-col items-center justify-center p-6 sm:min-h-[320px] sm:p-8 md:min-h-0 md:w-1/2"
             >
                 <div class="absolute inset-0 z-0">
                     <img
@@ -192,7 +192,7 @@ const loginWithGoogle = () => {
                 </div>
 
                 <div
-                    class="absolute inset-0 bg-gradient-to-br from-teal-800/90 to-emerald-900/90 z-10 backdrop-blur-[2px]"
+                    class="absolute inset-0 z-10 bg-gradient-to-br from-brand-950/95 via-industry-blue/90 to-brand-700/90 backdrop-blur-[2px]"
                 ></div>
 
                 <div

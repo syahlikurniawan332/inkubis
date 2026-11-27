@@ -29,10 +29,10 @@ const stateClass = (stage) => ({
 <template>
   <Head :title="`Seleksi ${registration.nama_tenant}`" />
   <AuthenticatedLayout>
-    <main class="min-h-screen bg-slate-50 px-4 py-7 sm:px-8"><div class="mx-auto max-w-6xl space-y-6">
-      <div><Link :href="route('admin.dashboard')" class="text-sm font-bold text-emerald-700">← Kembali ke pipeline</Link></div>
-      <section class="rounded-3xl bg-gradient-to-br from-emerald-900 to-teal-700 p-6 text-white shadow-xl sm:p-8">
-        <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">{{ registration.inkubis?.nama_program }}</p><h1 class="mt-2 text-2xl font-black sm:text-3xl">{{ registration.nama_tenant }}</h1><p class="mt-2 text-sm text-emerald-100">{{ registration.user?.name }} · {{ registration.user?.email }}</p></div><a :href="route('registration.file', registration.id)" :title="registration.dokumen_original_name" class="max-w-xs truncate rounded-xl bg-white px-4 py-2.5 text-center text-sm font-bold text-emerald-900">Unduh: {{ registration.dokumen_original_name || 'berkas pendaftaran' }}</a></div>
+    <main class="brand-page px-4 py-7 sm:px-8"><div class="mx-auto max-w-6xl space-y-6">
+      <div><Link :href="route('admin.dashboard')" class="text-sm font-bold text-brand-700">← Kembali ke pipeline</Link></div>
+      <section class="brand-hero rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><p class="brand-kicker text-xs">{{ registration.inkubis?.nama_program }}</p><h1 class="mt-2 text-2xl font-black sm:text-3xl">{{ registration.nama_tenant }}</h1><p class="mt-2 text-sm text-brand-100">{{ registration.user?.name }} · {{ registration.user?.email }}</p></div><a :href="route('registration.file', registration.id)" :title="registration.dokumen_original_name" class="max-w-xs truncate rounded-xl bg-white px-4 py-2.5 text-center text-sm font-bold text-brand-950">Unduh: {{ registration.dokumen_original_name || 'berkas pendaftaran' }}</a></div>
       </section>
 
       <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">

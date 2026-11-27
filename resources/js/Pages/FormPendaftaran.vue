@@ -55,7 +55,7 @@ const handleSubmit = () => {
 
 <template>
   <Head title="Pendaftaran Calon Tenant" />
-  <div class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+  <div class="brand-page px-4 py-8 sm:px-6 lg:px-8">
     <div class="max-w-3xl mx-auto">
       
       <button @click="goBack" class="group flex items-center text-gray-600 hover:text-[#0b796a] mb-6 transition-colors duration-200">

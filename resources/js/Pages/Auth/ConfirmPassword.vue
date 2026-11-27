@@ -27,7 +27,7 @@ const submit = () => {
             class="w-full max-w-md bg-white shadow-[0_20px_50px_rgba(0,0,0,0.1)] rounded-2xl overflow-hidden relative"
         >
             <div
-                class="h-1.5 w-full bg-gradient-to-r from-teal-500 via-emerald-500 to-teal-500 relative z-10"
+                class="relative z-10 h-1.5 w-full bg-gradient-to-r from-industry-blue via-brand-500 to-industry-gold"
             ></div>
 
             <div class="p-8 relative z-10">

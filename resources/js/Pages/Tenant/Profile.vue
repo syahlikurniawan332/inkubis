@@ -245,9 +245,9 @@ function removePhoto() {
 <template>
     <Head title="Profil Usaha" />
     <AuthenticatedLayout>
-        <div class="min-h-[calc(100vh-4rem)] bg-slate-50/70">
+        <div class="brand-page">
             <div class="mx-auto max-w-7xl space-y-6 p-4 sm:p-8">
-                <section class="overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-950 via-emerald-950 to-emerald-800 p-6 text-white shadow-xl sm:p-8">
+                <section class="brand-hero rounded-[2rem] p-6 sm:p-8">
                     <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                         <div class="flex min-w-0 items-center gap-4 sm:gap-5">
                             <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-white/10 sm:h-20 sm:w-20">

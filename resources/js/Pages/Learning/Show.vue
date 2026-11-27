@@ -62,7 +62,7 @@ function submaterialNumber(submaterial) {
 <template>
     <Head :title="`Materi ${stage.name}`" />
     <AuthenticatedLayout>
-        <main class="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-emerald-50 via-white to-teal-50 px-4 py-7 sm:px-6 lg:px-8">
+        <main class="brand-page px-4 py-7 sm:px-6 lg:px-8">
             <div class="mx-auto max-w-7xl">
                 <nav class="mb-5 flex items-center gap-2 text-sm text-slate-500" aria-label="Breadcrumb"><Link :href="route('welcome')" class="hover:text-emerald-700">Materi Inkubasi</Link><span>/</span><span class="font-semibold text-slate-700">{{ stage.name }}</span></nav>
 

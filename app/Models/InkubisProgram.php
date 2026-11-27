@@ -56,4 +56,9 @@ class InkubisProgram extends Model
     {
         return $this->hasMany(InkubisProgressReport::class, 'inkubis_program_id');
     }
+
+    public function formalEvaluations()
+    {
+        return $this->hasMany(InkubisFormalEvaluation::class, 'inkubis_program_id');
+    }
 }

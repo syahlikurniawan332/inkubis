@@ -58,4 +58,9 @@ class InkubisTenant extends Model
     {
         return $this->hasMany(InkubisProgressReport::class, 'inkubis_tenant_id');
     }
+
+    public function formalEvaluations()
+    {
+        return $this->hasMany(InkubisFormalEvaluation::class, 'inkubis_tenant_id');
+    }
 }

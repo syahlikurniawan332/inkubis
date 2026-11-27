@@ -228,23 +228,24 @@ const confirmationMessage = computed(() => {
 <template>
     <Head title="Kelola Materi" />
     <AuthenticatedLayout>
-        <main class="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-emerald-50 via-white to-teal-50 px-4 py-8 sm:px-6 lg:px-8">
+        <main class="brand-page px-4 py-8 sm:px-6 lg:px-8">
             <div class="mx-auto max-w-7xl space-y-6">
-                <header>
-                    <h1 class="text-3xl font-bold text-slate-900">Kelola <span class="text-emerald-600">Materi</span></h1>
-                    <p class="mt-2 text-sm text-slate-500 sm:text-base">Kelola klasikal, materi, submateri, dan video untuk setiap tahap inkubasi.</p>
+                <header class="brand-hero rounded-[2rem] p-6 sm:p-8">
+                    <p class="brand-kicker text-xs">Pembinaan tenant</p>
+                    <h1 class="mt-2 text-3xl font-black text-white">Kelola Materi</h1>
+                    <p class="mt-2 text-sm text-brand-100 sm:text-base">Kelola klasikal, materi, submateri, dan video untuk setiap tahap inkubasi.</p>
                 </header>
 
                 <section class="grid gap-3 md:grid-cols-3" aria-label="Pilih tahap pembelajaran">
-                    <button v-for="stage in stages" :key="stage.id" type="button" @click="selectStage(stage)" class="flex min-h-24 items-center gap-4 rounded-2xl border bg-white p-5 text-left transition" :class="stage.id === selectedStageId ? 'border-emerald-500 shadow-sm ring-1 ring-emerald-100' : 'border-slate-200 hover:border-emerald-200'">
-                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg></span>
+                    <button v-for="stage in stages" :key="stage.id" type="button" @click="selectStage(stage)" class="brand-card brand-card-interactive flex min-h-24 items-center gap-4 rounded-2xl p-5 text-left" :class="stage.id === selectedStageId ? 'border-brand-500 ring-2 ring-brand-100' : ''">
+                        <span class="brand-icon-tile h-12 w-12 shrink-0 rounded-xl"><svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg></span>
                         <span class="min-w-0 flex-1"><span class="block font-bold text-slate-900">{{ stage.name }}</span><span class="mt-1 block text-sm text-slate-500 line-clamp-2">{{ stage.description }}</span></span>
-                        <span class="h-5 w-5 rounded-full border-2" :class="stage.id === selectedStageId ? 'border-emerald-500 bg-emerald-500 ring-4 ring-emerald-50' : 'border-slate-300'" />
+                        <span class="h-5 w-5 rounded-full border-2" :class="stage.id === selectedStageId ? 'border-brand-600 bg-brand-600 ring-4 ring-brand-50' : 'border-slate-300'" />
                     </button>
                 </section>
 
                 <div class="flex justify-end">
-                    <button type="button" :disabled="!currentStage?.classicals.length" @click="openCreateMaterial" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"><span class="text-xl leading-none">+</span> Tambah Materi</button>
+                    <button type="button" :disabled="!currentStage?.classicals.length" @click="openCreateMaterial" class="brand-button-primary w-full gap-2 px-5 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"><span class="text-xl leading-none">+</span> Tambah Materi</button>
                 </div>
 
                 <div class="grid gap-5 lg:grid-cols-[minmax(300px,0.72fr)_minmax(0,1.45fr)]">

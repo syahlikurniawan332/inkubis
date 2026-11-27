@@ -40,6 +40,11 @@ class DriveDirectory
         return $program->nama_program.'/04 Laporan Tenant/'.self::entity($tenant->id, $tenant->nama_tenant);
     }
 
+    public static function tenantEvaluation(InkubisProgram $program, InkubisTenant $tenant, int $evaluationId, string $section): string
+    {
+        return self::tenantReportRoot($program, $tenant).'/Evaluasi Formal/'.$evaluationId.'/'.Str::slug($section ?: 'umum');
+    }
+
     public static function internal(InkubisProgram $program): string
     {
         return $program->nama_program.'/05 Dokumen Internal';

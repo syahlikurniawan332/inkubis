@@ -1,22 +1,44 @@
 <script setup>
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import ApplicationLogo from "@/Components/ApplicationLogo.vue";
 import Dropdown from "@/Components/Dropdown.vue";
 import DropdownLink from "@/Components/DropdownLink.vue";
 import NavLink from "@/Components/NavLink.vue";
 import ResponsiveNavLink from "@/Components/ResponsiveNavLink.vue";
+import AdminSidebar from "@/Components/AdminSidebar.vue";
 import { Link } from "@inertiajs/vue3";
 import { usePage } from '@inertiajs/vue3'
 
 const page = usePage()
 
 const showingNavigationDropdown = ref(false);
+const adminSidebarCollapsed = ref(false);
+
+function updateAdminSidebar(collapsed) {
+    adminSidebarCollapsed.value = collapsed;
+    window.localStorage.setItem('inkubis-admin-sidebar-collapsed', collapsed ? '1' : '0');
+}
+
+onMounted(() => {
+    adminSidebarCollapsed.value = window.localStorage.getItem('inkubis-admin-sidebar-collapsed') === '1';
+});
 </script>
 
 <template>
     <div>
-        <div class="min-h-screen bg-gray-100">
-            <nav class="border-b border-gray-100 bg-white">
+        <AdminSidebar
+            v-if="page.props.auth.user?.role === 'super_admin'"
+            :collapsed="adminSidebarCollapsed"
+            @update:collapsed="updateAdminSidebar"
+        />
+        <div
+            class="brand-app-shell min-h-screen transition-[padding] duration-300"
+            :class="page.props.auth.user?.role === 'super_admin' ? (adminSidebarCollapsed ? 'lg:pl-20' : 'lg:pl-72') : ''"
+        >
+            <nav
+                class="border-b border-brand-100 bg-white/95 backdrop-blur"
+                :class="page.props.auth.user?.role === 'super_admin' ? 'lg:hidden' : ''"
+            >
                 <!-- Primary Navigation Menu -->
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="flex h-16 justify-between">
@@ -34,6 +56,7 @@ const showingNavigationDropdown = ref(false);
 
                             <!-- Navigation Links -->
                             <div
+                                v-if="page.props.auth.user?.role !== 'super_admin'"
                                 class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex"
                             >
                                 <NavLink
@@ -90,6 +113,13 @@ const showingNavigationDropdown = ref(false);
                                     :active="route().current('tenant.progress.*')"
                                 >
                                     Perkembangan
+                                </NavLink>
+                                <NavLink
+                                    v-if="page.props.auth.user?.role === 'tenant'"
+                                    :href="route('tenant.evaluations.index')"
+                                    :active="route().current('tenant.evaluations.*')"
+                                >
+                                    Evaluasi Usaha
                                 </NavLink>
                             </div>
                         </div>
@@ -206,12 +236,14 @@ const showingNavigationDropdown = ref(false);
                         <ResponsiveNavLink :href="route('admin.kelola-program')" :active="route().current('admin.kelola-program')">Manajemen Program</ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('admin.learning.index')" :active="route().current('admin.learning.*')">Kelola Materi</ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('admin.monitoring.index')" :active="route().current('admin.monitoring.*')">Monitoring Tenant</ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('admin.evaluations.index')" :active="route().current('admin.evaluations.*')">Evaluasi Formal</ResponsiveNavLink>
                     </div>
 
                     <div v-if="['user', 'tenant'].includes(page.props.auth.user?.role)" class="space-y-1 pb-3">
                         <ResponsiveNavLink :href="route('learning.show', 'pra-inkubasi')" :active="route().current('learning.show')">Materi Inkubasi</ResponsiveNavLink>
                         <ResponsiveNavLink v-if="page.props.auth.user?.role === 'tenant'" :href="route('tenant.profile')" :active="route().current('tenant.profile*')">Profil Usaha</ResponsiveNavLink>
                         <ResponsiveNavLink v-if="page.props.auth.user?.role === 'tenant'" :href="route('tenant.progress.index')" :active="route().current('tenant.progress.*')">Perkembangan</ResponsiveNavLink>
+                        <ResponsiveNavLink v-if="page.props.auth.user?.role === 'tenant'" :href="route('tenant.evaluations.index')" :active="route().current('tenant.evaluations.*')">Evaluasi Usaha</ResponsiveNavLink>
                     </div>
 
                     <!-- Responsive Settings Options -->

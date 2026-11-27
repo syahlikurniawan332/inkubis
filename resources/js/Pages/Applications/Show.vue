@@ -30,10 +30,10 @@ const markerClass = (stage) => ({ passed: 'bg-emerald-600 text-white', failed: '
 <template>
   <Head title="Progres Pendaftaran" />
   <AuthenticatedLayout>
-    <main class="min-h-screen bg-slate-50 px-4 py-7 sm:px-8">
+    <main class="brand-page px-4 py-7 sm:px-8">
       <div v-if="registration.status === 'accepted'" class="mx-auto max-w-3xl py-6 sm:py-12">
         <section class="overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-xl">
-          <div class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-600 px-6 py-10 text-center text-white sm:px-10 sm:py-14">
+          <div class="brand-hero px-6 py-10 text-center sm:px-10 sm:py-14">
             <span class="mx-auto inline-flex h-20 w-20 items-center justify-center rounded-full bg-white text-4xl font-black text-emerald-700 shadow-lg ring-8 ring-white/15">✓</span>
             <p class="mt-6 text-xs font-black uppercase tracking-[0.2em] text-emerald-200">Seleksi selesai</p>
             <h1 class="mx-auto mt-2 max-w-2xl text-3xl font-black leading-tight sm:text-4xl">Selamat, Anda resmi menjadi Tenant Inkubis</h1>
@@ -61,7 +61,7 @@ const markerClass = (stage) => ({ passed: 'bg-emerald-600 text-white', failed: '
 
       <div v-else class="mx-auto max-w-6xl space-y-6">
       <Link :href="route('welcome')" class="text-sm font-bold text-emerald-700">← Kembali ke beranda</Link>
-      <section class="rounded-3xl bg-gradient-to-br from-emerald-900 to-teal-700 p-6 text-white shadow-xl sm:p-8"><p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">Pendaftaran saya</p><div class="mt-2 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><h1 class="text-2xl font-black sm:text-3xl">{{ registration.inkubis?.nama_program }}</h1><p class="mt-2 text-sm text-emerald-100">{{ registration.nama_tenant }} · #INK-{{ String(registration.id).padStart(5, '0') }}</p></div><span class="w-fit rounded-full bg-white/15 px-4 py-2 text-sm font-bold ring-1 ring-white/30">{{ registration.status === 'in_review' ? 'Dalam proses seleksi' : registration.status === 'awaiting_final' ? 'Menunggu penetapan' : registration.status === 'accepted' ? 'Diterima sebagai tenant' : 'Pendaftaran ditolak' }}</span></div></section>
+      <section class="brand-hero rounded-3xl p-6 sm:p-8"><p class="brand-kicker text-xs">Pendaftaran saya</p><div class="mt-2 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><h1 class="text-2xl font-black sm:text-3xl">{{ registration.inkubis?.nama_program }}</h1><p class="mt-2 text-sm text-brand-100">{{ registration.nama_tenant }} · #INK-{{ String(registration.id).padStart(5, '0') }}</p></div><span class="w-fit rounded-full bg-white/15 px-4 py-2 text-sm font-bold ring-1 ring-white/30">{{ registration.status === 'in_review' ? 'Dalam proses seleksi' : registration.status === 'awaiting_final' ? 'Menunggu penetapan' : registration.status === 'accepted' ? 'Diterima sebagai tenant' : 'Pendaftaran ditolak' }}</span></div></section>
 
       <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"><div class="grid gap-0 sm:grid-cols-4"><div v-for="(stageName, index) in [...order, 'final_decision']" :key="stageName" class="relative flex gap-3 pb-6 sm:block sm:pb-0 sm:text-center"><div v-if="index" class="absolute left-[17px] top-[-24px] h-6 w-0.5 bg-slate-200 sm:left-auto sm:right-1/2 sm:top-[17px] sm:h-0.5 sm:w-full"/><span class="relative z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black" :class="stageName === 'final_decision' ? (registration.current_stage === 'final_decision' ? 'bg-blue-600 text-white' : registration.status === 'accepted' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500') : markerClass(stageMap[stageName])">{{ stageMap[stageName]?.status === 'passed' || (stageName === 'final_decision' && registration.status === 'accepted') ? '✓' : index + 1 }}</span><div class="sm:mt-3"><p class="text-sm font-black text-slate-800">{{ labels[stageName] }}</p><p class="mt-1 text-xs text-slate-500">{{ stageName === 'final_decision' ? registration.status : stageMap[stageName]?.status }}</p></div></div></div></section>
 

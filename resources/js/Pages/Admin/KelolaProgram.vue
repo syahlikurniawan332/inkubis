@@ -262,19 +262,20 @@ const addProgram = () => {
 <template>
   <Head title="Dashboard Admin" />
   <AuthenticatedLayout>
-    <div class="p-8 bg-slate-50 min-h-screen">
+    <div class="brand-page p-4 sm:p-8">
       <div class="max-w-7xl mx-auto">
         
         
-        <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+        <div class="brand-hero mb-8 flex flex-col justify-between gap-5 rounded-[2rem] p-6 md:flex-row md:items-center sm:p-8">
           <div>
-              <h1 class="text-2xl font-bold text-slate-800">Manajemen Program</h1>
-              <p class="text-slate-500 text-sm">Kelola program inkubasi dan akselerasi bisnis Anda.</p>
+              <p class="brand-kicker text-xs">Operasional program</p>
+              <h1 class="mt-2 text-2xl font-black text-white">Manajemen Program</h1>
+              <p class="mt-2 text-sm text-brand-100">Kelola program inkubasi dan akselerasi bisnis Anda.</p>
           </div>
           <div class="flex gap-3"> 
               <button 
                   @click="openRegisModal"
-                  class="flex items-center justify-center bg-gradient-to-br from-indigo-600 to-violet-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-md shadow-indigo-200 transition-all transform hover:shadow-lg active:scale-95"
+                  class="flex items-center justify-center rounded-xl border border-white/30 bg-white/10 px-6 py-2.5 font-bold text-white backdrop-blur transition hover:bg-white/20"
               >
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -284,7 +285,7 @@ const addProgram = () => {
 
               <button 
                   @click="openAddModal"
-                  class="flex items-center justify-center bg-gradient-to-r from-teal-600 to-emerald-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-emerald-100 transition-all transform active:scale-95"
+                  class="flex items-center justify-center rounded-xl bg-white px-6 py-2.5 font-bold text-brand-950 shadow transition hover:bg-brand-50"
               >
                   <span class="text-xl mr-2 leading-none">+</span>
                   Tambah Program Baru
@@ -302,7 +303,7 @@ const addProgram = () => {
           <div
             v-for="(stat, index) in stats"
             :key="index"
-            class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-all group"
+            class="brand-card brand-card-interactive group rounded-2xl p-5"
           >
             <div class="flex justify-between items-start">
               <div>
@@ -332,7 +333,7 @@ const addProgram = () => {
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="brand-card overflow-hidden rounded-2xl">
           <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-white">
             <h2 class="font-bold text-slate-700">Daftar Program Inkubasi</h2>
             <div class="relative">

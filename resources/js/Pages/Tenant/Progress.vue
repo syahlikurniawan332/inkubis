@@ -53,9 +53,9 @@ const formatValue = (value, item) => item.input_type === 'currency' ? new Intl.N
 <template>
     <Head title="Perkembangan Usaha" />
     <AuthenticatedLayout>
-        <main class="min-h-screen bg-slate-50 px-4 py-6 sm:px-8">
+        <main class="brand-page px-4 py-6 sm:px-8">
             <div class="mx-auto max-w-7xl space-y-6">
-                <section class="overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-950 via-emerald-800 to-teal-600 p-6 text-white shadow-xl sm:p-8">
+                <section class="brand-hero rounded-[2rem] p-6 sm:p-8">
                     <div class="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
                         <div><p class="text-xs font-black uppercase tracking-[0.22em] text-emerald-200">Monitoring tenant</p><h1 class="mt-2 text-3xl font-black">Laporan perkembangan usaha</h1><p class="mt-3 max-w-2xl text-sm leading-6 text-emerald-100">Catat target, realisasi, kendala, dan rencana tindak lanjut. Grafik akan diperbarui otomatis setelah laporan disimpan.</p></div>
                         <div class="rounded-2xl border border-white/15 bg-white/10 px-5 py-4 backdrop-blur"><p class="text-xs font-bold text-emerald-100">Periode aktif</p><p class="mt-1 text-xl font-black">{{ currentPeriod.label }}</p><span v-if="currentReport" class="mt-2 inline-flex rounded-full px-3 py-1 text-xs font-black" :class="statusClass(currentReport.status)">{{ statusLabel(currentReport.status) }}</span></div>

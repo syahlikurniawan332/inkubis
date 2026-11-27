@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\MonitoringController;
 use App\Http\Controllers\Admin\ProgressValidationController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\FormPendaftaranController;
+use App\Http\Controllers\FormalEvaluationController;
+use App\Http\Controllers\FormalEvaluationEvidenceController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LearningController;
 use App\Http\Controllers\ProfileController;
@@ -41,6 +43,14 @@ Route::get('/monitoring-tenant', [MonitoringController::class, 'index'])->middle
 Route::post('/monitoring-tenant/{program}/indicators', [MonitoringController::class, 'storeIndicator'])->middleware(['auth', 'role:super_admin'])->name('admin.monitoring.indicators.store');
 Route::patch('/monitoring-tenant/{program}/indicators/{indicator}', [MonitoringController::class, 'updateIndicator'])->middleware(['auth', 'role:super_admin'])->name('admin.monitoring.indicators.update');
 Route::delete('/monitoring-tenant/{program}/indicators/{indicator}', [MonitoringController::class, 'destroyIndicator'])->middleware(['auth', 'role:super_admin'])->name('admin.monitoring.indicators.destroy');
+
+Route::middleware(['auth', 'role:super_admin'])->prefix('evaluasi-formal')->name('admin.evaluations.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Admin\FormalEvaluationController::class, 'index'])->name('index');
+    Route::post('/', [\App\Http\Controllers\Admin\FormalEvaluationController::class, 'store'])->name('store');
+    Route::get('/{evaluation}', [\App\Http\Controllers\Admin\FormalEvaluationController::class, 'show'])->name('show');
+    Route::put('/{evaluation}', [\App\Http\Controllers\Admin\FormalEvaluationController::class, 'update'])->name('update');
+    Route::patch('/{evaluation}/review', [\App\Http\Controllers\Admin\FormalEvaluationController::class, 'review'])->name('review');
+});
 
 Route::get('/kelola-user', [ManajemenUserController::class, 'index'])->middleware(['auth', 'role:super_admin'])->name('admin.kelola-user');
 Route::delete('/kelola-user/{user}/delete', [ManajemenUserController::class, 'destroy'])->middleware(['auth', 'role:super_admin'])->name('admin.deleteUser');
@@ -78,6 +88,17 @@ Route::post('/tenant-reports/{report}/submit', [TenantProgressReportController::
 Route::post('/tenant-reports/{report}/evidences', [TenantProgressReportController::class, 'uploadEvidence'])->middleware(['auth', 'role:tenant'])->name('tenant.progress.evidences.store');
 Route::get('/tenant-report-evidences/{evidence}/file', [TenantProgressReportController::class, 'evidenceFile'])->middleware('auth')->name('tenant.progress.evidences.file');
 Route::delete('/tenant-report-evidences/{evidence}', [TenantProgressReportController::class, 'deleteEvidence'])->middleware(['auth', 'role:tenant'])->name('tenant.progress.evidences.destroy');
+
+Route::middleware(['auth', 'role:tenant'])->prefix('tenant-evaluations')->name('tenant.evaluations.')->group(function () {
+    Route::get('/', [FormalEvaluationController::class, 'index'])->name('index');
+    Route::get('/{evaluation}', [FormalEvaluationController::class, 'show'])->name('show');
+    Route::put('/{evaluation}', [FormalEvaluationController::class, 'update'])->name('update');
+    Route::post('/{evaluation}/submit', [FormalEvaluationController::class, 'submit'])->name('submit');
+});
+
+Route::post('/formal-evaluations/{evaluation}/evidences', [FormalEvaluationEvidenceController::class, 'store'])->middleware('auth')->name('formal-evaluations.evidences.store');
+Route::get('/formal-evaluation-evidences/{evidence}/file', [FormalEvaluationEvidenceController::class, 'file'])->middleware('auth')->name('formal-evaluations.evidences.file');
+Route::delete('/formal-evaluation-evidences/{evidence}', [FormalEvaluationEvidenceController::class, 'destroy'])->middleware('auth')->name('formal-evaluations.evidences.destroy');
 
 Route::get('/tenant-profile/regions/{level}', [TenantController::class, 'regionOptions'])->middleware(['auth', 'role:tenant'])->name('tenant.regions');
 

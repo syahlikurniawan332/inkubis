@@ -1,3 +1,332 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    :root {
+        --inkubis-navy: #072b45;
+        --inkubis-blue: #0b6ba8;
+        --inkubis-teal: #0e7b86;
+        --inkubis-mint: #d7f2f1;
+        --inkubis-gold: #f4b63f;
+        --inkubis-orange: #ee7d32;
+        --inkubis-ink: #102a43;
+        --inkubis-muted: #627d98;
+        --inkubis-surface: #f4f8fb;
+    }
+
+    html {
+        color: var(--inkubis-ink);
+        background: var(--inkubis-surface);
+    }
+
+    body {
+        min-width: 320px;
+        background: var(--inkubis-surface);
+        color: var(--inkubis-ink);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+        color: white;
+        background: var(--inkubis-teal);
+    }
+
+    :focus-visible {
+        outline-color: var(--inkubis-gold);
+        outline-offset: 3px;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+        border-color: var(--inkubis-teal) !important;
+        --tw-ring-color: rgb(14 123 134 / 0.22) !important;
+    }
+}
+
+@layer components {
+    .brand-app-shell,
+    .brand-page {
+        position: relative;
+        isolation: isolate;
+        min-height: 100vh;
+        background-color: var(--inkubis-surface);
+        background-image:
+            radial-gradient(circle at 8% 8%, rgb(14 123 134 / 0.08), transparent 22rem),
+            radial-gradient(circle at 94% 88%, rgb(244 182 63 / 0.09), transparent 20rem);
+    }
+
+    .brand-page::before {
+        position: fixed;
+        z-index: -1;
+        top: 5.5rem;
+        right: 2rem;
+        width: 10rem;
+        height: 10rem;
+        border-radius: 2rem;
+        opacity: 0.25;
+        content: '';
+        pointer-events: none;
+        background-image: radial-gradient(circle, rgb(11 107 168 / 0.32) 1.3px, transparent 1.3px);
+        background-size: 15px 15px;
+        transform: rotate(8deg);
+    }
+
+    .brand-hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        border: 1px solid rgb(255 255 255 / 0.12);
+        color: white;
+        background:
+            linear-gradient(130deg, var(--inkubis-navy) 0%, #075985 48%, var(--inkubis-teal) 100%);
+        box-shadow: 0 26px 64px -36px rgb(7 43 69 / 0.8);
+    }
+
+    .brand-hero::before {
+        position: absolute;
+        z-index: -1;
+        top: -3.5rem;
+        right: -2rem;
+        width: 17rem;
+        height: 17rem;
+        border: 2.25rem solid rgb(244 182 63 / 0.18);
+        border-radius: 4.5rem;
+        content: '';
+        transform: rotate(24deg);
+    }
+
+    .brand-hero::after {
+        position: absolute;
+        z-index: -1;
+        right: 12%;
+        bottom: -4.5rem;
+        width: 15rem;
+        height: 9rem;
+        opacity: 0.25;
+        content: '';
+        background-image: radial-gradient(circle, white 1.4px, transparent 1.4px);
+        background-size: 17px 17px;
+        transform: rotate(-8deg);
+    }
+
+    .brand-kicker {
+        color: #f9cf75;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+    }
+
+    .brand-card {
+        border: 1px solid rgb(184 208 220 / 0.72);
+        background: rgb(255 255 255 / 0.96);
+        box-shadow: 0 16px 40px -30px rgb(7 43 69 / 0.42);
+    }
+
+    .brand-card-interactive {
+        transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .brand-card-interactive:hover {
+        border-color: rgb(14 123 134 / 0.45);
+        box-shadow: 0 22px 48px -30px rgb(7 43 69 / 0.52);
+        transform: translateY(-2px);
+    }
+
+    .brand-button-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.85rem;
+        background: linear-gradient(135deg, var(--inkubis-blue), var(--inkubis-teal));
+        color: white;
+        font-weight: 800;
+        box-shadow: 0 12px 25px -16px rgb(7 43 69 / 0.9);
+        transition: filter 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .brand-button-primary:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+        box-shadow: 0 18px 32px -18px rgb(7 43 69 / 0.92);
+    }
+
+    .brand-button-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgb(14 123 134 / 0.28);
+        border-radius: 0.85rem;
+        background: white;
+        color: var(--inkubis-navy);
+        font-weight: 800;
+        transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+    }
+
+    .brand-button-secondary:hover {
+        border-color: var(--inkubis-teal);
+        background: var(--inkubis-mint);
+        transform: translateY(-1px);
+    }
+
+    .brand-icon-tile {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--inkubis-teal);
+        background: linear-gradient(145deg, #effafa, #d7f2f1);
+        box-shadow: inset 0 0 0 1px rgb(14 123 134 / 0.11);
+    }
+
+    .brand-section-kicker {
+        color: var(--inkubis-teal);
+        font-size: 0.72rem;
+        font-weight: 900;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+    }
+
+    .brand-public-hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        background:
+            linear-gradient(180deg, rgb(239 250 250 / 0.98), rgb(244 248 251 / 0.94)),
+            linear-gradient(120deg, var(--inkubis-mint), white);
+    }
+
+    .brand-public-hero::before {
+        position: absolute;
+        z-index: -1;
+        top: -8rem;
+        left: -7rem;
+        width: 26rem;
+        height: 26rem;
+        border: 4.5rem solid rgb(11 107 168 / 0.08);
+        border-radius: 7rem;
+        content: '';
+        transform: rotate(28deg);
+    }
+
+    .brand-public-hero::after {
+        position: absolute;
+        z-index: -1;
+        right: -2rem;
+        bottom: 2rem;
+        width: 18rem;
+        height: 12rem;
+        opacity: 0.34;
+        content: '';
+        background-image: radial-gradient(circle, rgb(14 123 134 / 0.48) 1.5px, transparent 1.5px);
+        background-size: 18px 18px;
+        transform: rotate(-8deg);
+    }
+
+    .brand-section,
+    .brand-section-muted {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+    }
+
+    .brand-section {
+        background: rgb(255 255 255 / 0.98);
+    }
+
+    .brand-section-muted {
+        background:
+            radial-gradient(circle at 7% 20%, rgb(11 107 168 / 0.07), transparent 17rem),
+            linear-gradient(180deg, #f0f8fa 0%, #f7fafc 100%);
+    }
+
+    .brand-section-muted::before {
+        position: absolute;
+        z-index: -1;
+        right: -2rem;
+        bottom: 1.5rem;
+        width: 13rem;
+        height: 9rem;
+        opacity: 0.26;
+        content: '';
+        pointer-events: none;
+        background-image: radial-gradient(circle, rgb(14 123 134 / 0.5) 1.2px, transparent 1.2px);
+        background-size: 16px 16px;
+        transform: rotate(-7deg);
+    }
+
+    .brand-visual-panel {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        background:
+            linear-gradient(145deg, rgb(7 43 69 / 0.98), rgb(11 107 168 / 0.92)),
+            var(--inkubis-navy);
+    }
+
+    .brand-visual-panel::before {
+        position: absolute;
+        z-index: -1;
+        top: -4rem;
+        right: -3rem;
+        width: 15rem;
+        height: 15rem;
+        border: 2.6rem solid rgb(244 182 63 / 0.22);
+        border-radius: 4rem;
+        content: '';
+        transform: rotate(22deg);
+    }
+
+    .brand-visual-panel::after {
+        position: absolute;
+        z-index: -1;
+        left: 1.5rem;
+        bottom: 1.5rem;
+        width: 9rem;
+        height: 6rem;
+        opacity: 0.28;
+        content: '';
+        background-image: radial-gradient(circle, white 1.25px, transparent 1.25px);
+        background-size: 15px 15px;
+    }
+
+    .brand-logo-frame {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgb(255 255 255 / 0.72);
+        background: white;
+        box-shadow: 0 18px 40px -24px rgb(7 43 69 / 0.55);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+@media print {
+    .brand-page,
+    .brand-app-shell {
+        background: white !important;
+    }
+
+    .brand-page::before,
+    .brand-hero::before,
+    .brand-hero::after {
+        display: none !important;
+    }
+
+    .brand-hero {
+        border-color: #dbe4ea !important;
+        color: #102a43 !important;
+        background: white !important;
+        box-shadow: none !important;
+    }
+}
