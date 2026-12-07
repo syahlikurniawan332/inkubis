@@ -27,6 +27,19 @@
         -webkit-font-smoothing: antialiased;
     }
 
+    html.dark {
+        color-scheme: dark;
+        background: #070d16;
+        --inkubis-ink: #e2e8f0;
+        --inkubis-muted: #94a3b8;
+        --inkubis-surface: #070d16;
+    }
+
+    html.dark body {
+        background: #070d16;
+        color: #e2e8f0;
+    }
+
     ::selection {
         color: white;
         background: var(--inkubis-teal);
@@ -164,6 +177,14 @@
         transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
     }
 
+    .brand-floating-control {
+        border: 1px solid rgb(148 163 184 / 0.38);
+        background: rgb(255 255 255 / 0.88);
+        color: var(--inkubis-navy);
+        box-shadow: 0 14px 34px -24px rgb(7 43 69 / 0.5);
+        backdrop-filter: blur(14px);
+    }
+
     .brand-button-secondary:hover {
         border-color: var(--inkubis-teal);
         background: var(--inkubis-mint);
@@ -297,6 +318,94 @@
         border: 1px solid rgb(255 255 255 / 0.72);
         background: white;
         box-shadow: 0 18px 40px -24px rgb(7 43 69 / 0.55);
+    }
+
+    .dark .brand-app-shell,
+    .dark .brand-page {
+        background-color: #070d16;
+        background-image:
+            radial-gradient(circle at 8% 8%, rgb(14 123 134 / 0.14), transparent 22rem),
+            radial-gradient(circle at 94% 88%, rgb(244 182 63 / 0.08), transparent 20rem);
+    }
+
+    .dark .brand-card {
+        border-color: rgb(63 78 97 / 0.78);
+        background: rgb(15 23 42 / 0.94);
+        box-shadow: 0 20px 46px -30px rgb(0 0 0 / 0.9);
+    }
+
+    .dark .brand-card-interactive:hover {
+        border-color: rgb(45 212 191 / 0.48);
+        box-shadow: 0 24px 52px -30px rgb(0 0 0 / 0.95);
+    }
+
+    .dark .brand-button-secondary {
+        border-color: rgb(71 85 105 / 0.9) !important;
+        background: rgb(15 23 42 / 0.96) !important;
+        color: #f1f5f9 !important;
+    }
+
+    .dark .brand-button-secondary:hover {
+        border-color: rgb(45 212 191 / 0.65) !important;
+        background: rgb(19 78 74 / 0.72) !important;
+    }
+
+    .dark .brand-floating-control {
+        border-color: rgb(71 85 105 / 0.86) !important;
+        background: rgb(15 23 42 / 0.94) !important;
+        color: #f8fafc !important;
+        box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.92);
+    }
+
+    .dark .brand-floating-control:hover {
+        border-color: rgb(45 212 191 / 0.62) !important;
+        background: rgb(17 34 52 / 0.98) !important;
+    }
+
+    .dark .brand-icon-tile {
+        color: #5eead4;
+        background: linear-gradient(145deg, rgb(15 52 65 / 0.95), rgb(15 76 76 / 0.88));
+        box-shadow: inset 0 0 0 1px rgb(45 212 191 / 0.22);
+    }
+
+    .dark .brand-section-kicker {
+        color: #5eead4;
+    }
+
+    .dark .brand-public-hero {
+        background:
+            radial-gradient(circle at 78% 18%, rgb(14 123 134 / 0.2), transparent 28rem),
+            linear-gradient(180deg, #07111d 0%, #0b1422 55%, #0f172a 100%);
+    }
+
+    .dark .brand-public-hero::before {
+        border-color: rgb(56 189 248 / 0.09);
+    }
+
+    .dark .brand-public-hero::after {
+        opacity: 0.22;
+        background-image: radial-gradient(circle, rgb(94 234 212 / 0.62) 1.5px, transparent 1.5px);
+    }
+
+    .dark .brand-section {
+        background: #0f172a;
+    }
+
+    .dark .brand-section-muted {
+        background:
+            radial-gradient(circle at 7% 20%, rgb(14 123 134 / 0.14), transparent 17rem),
+            linear-gradient(180deg, #07111d 0%, #0b1422 100%);
+    }
+
+    .dark .brand-section-muted::before {
+        opacity: 0.18;
+        background-image: radial-gradient(circle, rgb(94 234 212 / 0.55) 1.2px, transparent 1.2px);
+    }
+
+    .dark .brand-logo-frame {
+        border-color: rgb(71 85 105 / 0.72);
+        background: rgb(255 255 255 / 0.96);
+        box-shadow: 0 20px 44px -26px rgb(0 0 0 / 0.95);
     }
 }
 

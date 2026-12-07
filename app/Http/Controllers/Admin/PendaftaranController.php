@@ -32,7 +32,6 @@ class PendaftaranController extends Controller
         $data = $request->validate([
             'status' => ['required', Rule::in(['passed', 'revision_required', 'failed'])],
             'public_notes' => 'required_unless:status,passed|nullable|string|max:2000',
-            'internal_notes' => 'nullable|string|max:5000',
         ]);
 
         DB::transaction(function () use ($request, $registration, $data) {
@@ -41,8 +40,7 @@ class PendaftaranController extends Controller
             $stage = $form->stages()->where('stage', 'documents')->lockForUpdate()->firstOrFail();
             $stage->forceFill([
                 'status' => $data['status'],
-                'public_notes' => $data['public_notes'] ?? null,
-                'internal_notes' => $data['internal_notes'] ?? null,
+                'public_notes' => $data['status'] === 'passed' ? null : $data['public_notes'],
                 'reviewed_by' => $request->user()->id,
                 'reviewed_at' => now(),
             ])->save();
@@ -78,7 +76,6 @@ class PendaftaranController extends Controller
         $data = $request->validate([
             'status' => ['required', Rule::in(['passed', 'failed'])],
             'public_notes' => 'required|string|max:2000',
-            'internal_notes' => 'nullable|string|max:5000',
         ]);
 
         $this->decideStage($request, $registration, 'interview', 'field_validation', $data,
@@ -105,7 +102,6 @@ class PendaftaranController extends Controller
         $data = $request->validate([
             'status' => ['required', Rule::in(['passed', 'failed'])],
             'public_notes' => 'required|string|max:2000',
-            'internal_notes' => 'nullable|string|max:5000',
         ]);
 
         $this->decideStage($request, $registration, 'field_validation', 'final_decision', $data,
@@ -223,7 +219,6 @@ class PendaftaranController extends Controller
             $stage->forceFill([
                 'status' => $data['status'],
                 'public_notes' => $data['public_notes'],
-                'internal_notes' => $data['internal_notes'] ?? null,
                 'reviewed_by' => $request->user()->id,
                 'reviewed_at' => now(),
             ])->save();

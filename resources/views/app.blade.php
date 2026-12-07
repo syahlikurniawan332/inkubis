@@ -4,7 +4,15 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        <title inertia>INBIS BDI Medan</title>
+        <link rel="icon" type="image/png" href="{{ asset('images/LOGO INBIS.png') }}?v=3">
+        <link rel="apple-touch-icon" href="{{ asset('images/LOGO INBIS.png') }}?v=3">
+        <meta name="theme-color" content="#0e7b86">
+        <script>
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+        </script>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

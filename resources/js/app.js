@@ -7,7 +7,7 @@ import { createApp, h, Fragment } from 'vue';
 import NotificationHost from '@/Components/NotificationHost.vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = 'INBIS BDI Medan';
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,

@@ -118,6 +118,21 @@ class SelectionFlowTest extends TestCase
         $this->assertSame('user', $this->applicant->fresh()->role);
     }
 
+    public function test_document_notes_are_only_required_and_saved_for_revision_or_rejection(): void
+    {
+        $this->actingAs($this->superAdmin)->patch(route('admin.registrations.documents.review', $this->registration), [
+            'status' => 'revision_required',
+        ])->assertSessionHasErrors('public_notes');
+
+        $this->patch(route('admin.registrations.documents.review', $this->registration), [
+            'status' => 'passed',
+            'public_notes' => 'Catatan lama yang tidak boleh tersimpan.',
+        ])->assertSessionHasNoErrors();
+
+        $documentStage = $this->registration->stages()->where('stage', 'documents')->firstOrFail();
+        $this->assertNull($documentStage->public_notes);
+    }
+
     public function test_only_owner_sees_tracking_and_only_super_admin_manages_stages(): void
     {
         $this->actingAs($this->applicant)->get(route('applications.show', $this->registration))
