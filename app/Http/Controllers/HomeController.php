@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\InkubisProgram;
 use App\Models\JadwalPendaftaran;
 use App\Models\LearningStage;
+use App\Support\ProgramStageSynchronizer;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,8 @@ class HomeController extends Controller
 
     public function welcome(Request $request)
     {
+        ProgramStageSynchronizer::synchronize();
+
         $programOpen = JadwalPendaftaran::with('inkubis')
             ->whereHas('inkubis.stage', fn ($query) => $query->whereIn('tahapan_inkubasi', InkubisProgram::REGISTRATION_STAGES))
             ->open()->orderBy('tanggal_tutup')->orderBy('id')

@@ -13,9 +13,14 @@ const stageMap = computed(() => Object.fromEntries((props.registration.stages ||
 const documentForm = useForm({ status: 'passed', public_notes: '' })
 const interviewSchedule = useForm({ scheduled_at: '', location: '', public_notes: '' })
 const interviewDecision = useForm({ status: 'passed', public_notes: '' })
-const fieldSchedule = useForm({ scheduled_at: '', location: '', public_notes: '' })
 const fieldDecision = useForm({ status: 'passed', public_notes: '' })
 const finalForm = useForm({ status: 'accepted', rejection_reason: '' })
+const whatsappHref = computed(() => {
+  const digits = String(props.registration.no_hp || '').replace(/\D/g, '')
+  if (!digits) return null
+  const number = digits.startsWith('0') ? `62${digits.slice(1)}` : digits
+  return `https://wa.me/${number}`
+})
 
 const patch = (form, routeName) => form.patch(route(routeName, props.registration.id), { preserveScroll: true })
 const stateClass = (stage) => ({
@@ -28,6 +33,10 @@ const stateClass = (stage) => ({
 const stageStatusLabel = (stageName) => {
   if (stageName === 'final_decision') {
     return registrationStatusLabel[props.registration.status] || 'Belum dimulai'
+  }
+
+  if (stageName === 'field_validation' && stageMap.value[stageName]?.status === 'pending') {
+    return 'Menunggu hasil validasi'
   }
 
   return ({
@@ -100,23 +109,19 @@ const formatHistoryDate = (value) => {
           </article>
 
           <article v-if="registration.current_stage === 'field_validation' && registration.status === 'in_review'" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
-            <template v-if="stageMap.field_validation?.status === 'pending'">
-              <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div><p class="text-xs font-black uppercase tracking-[0.16em] text-brand-700">Tahap 3 dari 4</p><h2 class="mt-1 text-xl font-black text-slate-900">Jadwalkan validasi lapangan</h2><p class="mt-2 text-sm leading-6 text-slate-500">Tentukan waktu kunjungan dan lokasi usaha calon tenant.</p></div>
-                <span class="inline-flex w-fit rounded-full bg-amber-50 px-3 py-1.5 text-xs font-black text-amber-700 ring-1 ring-amber-200">Belum dijadwalkan</span>
-              </div>
-              <form class="mt-5" @submit.prevent="patch(fieldSchedule, 'admin.registrations.field.schedule')">
-                <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
-                  <div class="grid gap-4 sm:grid-cols-2">
-                    <div><label for="field-date" class="text-sm font-black text-slate-800">Tanggal dan waktu</label><input id="field-date" v-model="fieldSchedule.scheduled_at" required type="datetime-local" class="mt-2 w-full rounded-xl border-slate-200 bg-white" /><InputError :message="fieldSchedule.errors.scheduled_at" /></div>
-                    <div><label for="field-location" class="text-sm font-black text-slate-800">Alamat atau tautan peta</label><input id="field-location" v-model="fieldSchedule.location" required placeholder="Alamat usaha atau tautan Google Maps" class="mt-2 w-full rounded-xl border-slate-200 bg-white" /><p class="mt-1.5 text-xs leading-5 text-slate-500">Tautan peta akan dapat diklik langsung oleh pendaftar.</p><InputError :message="fieldSchedule.errors.location" /></div>
-                  </div>
-                  <div class="mt-4"><label for="field-notes" class="text-sm font-black text-slate-800">Persiapan peserta <span class="font-semibold text-slate-400">(opsional)</span></label><textarea id="field-notes" v-model="fieldSchedule.public_notes" rows="2" placeholder="Contoh: Siapkan dokumen legalitas dan tunjukkan proses produksi." class="mt-2 w-full rounded-xl border-slate-200 bg-white" /></div>
-                </div>
-                <div class="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between"><p class="text-xs leading-5 text-slate-500">Jadwal akan langsung tampil pada halaman pendaftar.</p><button :disabled="fieldSchedule.processing" class="w-full rounded-xl bg-blue-700 px-5 py-3 text-sm font-black text-white transition hover:bg-blue-800 disabled:opacity-50 sm:w-auto">Kirim jadwal kunjungan</button></div>
-              </form>
-            </template>
-            <template v-else><div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div><p class="text-xs font-black uppercase tracking-[0.16em] text-emerald-700">Tahap 3 dari 4 · Jadwal aktif</p><h2 class="mt-1 text-xl font-black text-slate-900">Kunjungan sudah dijadwalkan</h2><p class="mt-1 text-sm text-slate-500">Jadwal berikut sudah tersedia pada halaman pendaftar.</p></div><span class="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-black text-emerald-800"><span>✓</span>Terkirim</span></div><MeetingScheduleCard class="mt-5" :scheduled-at="stageMap.field_validation?.scheduled_at" :location="stageMap.field_validation?.location" :notes="stageMap.field_validation?.public_notes" time-label="Waktu kunjungan" location-label="Alamat atau peta lokasi" link-label="Buka peta lokasi" minimal /><details class="group mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50"><summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 marker:content-none"><span><strong class="block text-sm text-slate-900">Isi hasil validasi lapangan</strong><span class="mt-1 block text-xs text-slate-500">Buka setelah kunjungan selesai.</span></span><span class="rounded-lg bg-white px-3 py-2 text-xs font-black text-brand-700 shadow-sm ring-1 ring-slate-200 group-open:hidden">Buka form</span><span class="hidden rounded-lg bg-white px-3 py-2 text-xs font-black text-slate-600 shadow-sm ring-1 ring-slate-200 group-open:inline">Tutup</span></summary><form class="border-t border-slate-200 bg-white p-5" @submit.prevent="patch(fieldDecision, 'admin.registrations.field.decision')"><div><label for="field-result" class="text-sm font-black text-slate-800">Keputusan validasi</label><select id="field-result" v-model="fieldDecision.status" class="mt-2 w-full rounded-xl border-slate-200 bg-white"><option value="passed">Usaha tervalidasi</option><option value="failed">Tidak memenuhi syarat</option></select></div><div class="mt-5"><label for="field-result-notes" class="text-sm font-black text-slate-800">Ringkasan hasil untuk pendaftar</label><textarea id="field-result-notes" v-model="fieldDecision.public_notes" required rows="4" placeholder="Tuliskan hasil kunjungan secara singkat dan jelas." class="mt-2 w-full rounded-xl border-slate-200" /><InputError :message="fieldDecision.errors.public_notes" /></div><button :disabled="fieldDecision.processing" class="mt-5 w-full rounded-xl bg-emerald-700 px-5 py-3 text-sm font-black text-white transition hover:bg-emerald-800 disabled:opacity-50 sm:w-auto">Simpan hasil validasi</button></form></details></template>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div><p class="text-xs font-black uppercase tracking-[0.16em] text-brand-700">Tahap 3 dari 4</p><h2 class="mt-1 text-xl font-black text-slate-900">Hasil validasi lapangan</h2><p class="mt-2 text-sm leading-6 text-slate-500">Koordinasikan kunjungan langsung melalui telepon atau WhatsApp, lalu simpan hasil pemeriksaannya.</p></div>
+              <span class="inline-flex w-fit rounded-full bg-blue-50 px-3 py-1.5 text-xs font-black text-blue-700 ring-1 ring-blue-200">Siap dinilai</span>
+            </div>
+            <div class="mt-5 flex flex-col gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div><p class="text-xs font-black uppercase tracking-wider text-sky-700">Kontak calon tenant</p><p class="mt-1 font-bold text-sky-950">{{ registration.no_hp || 'Nomor telepon belum tersedia' }}</p></div>
+              <div class="flex flex-wrap gap-2"><a v-if="registration.no_hp" :href="`tel:${registration.no_hp}`" class="rounded-xl border border-sky-300 bg-white px-4 py-2.5 text-sm font-black text-sky-800">Telepon</a><a v-if="whatsappHref" :href="whatsappHref" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-black text-white">Buka WhatsApp</a></div>
+            </div>
+            <form class="mt-5 space-y-5" @submit.prevent="patch(fieldDecision, 'admin.registrations.field.decision')">
+              <div><label for="field-result" class="text-sm font-black text-slate-800">Keputusan validasi</label><select id="field-result" v-model="fieldDecision.status" class="mt-2 w-full rounded-xl border-slate-200 bg-white"><option value="passed">Usaha tervalidasi — lanjut penetapan tenant</option><option value="failed">Tidak memenuhi syarat</option></select></div>
+              <div><label for="field-result-notes" class="text-sm font-black text-slate-800">Ringkasan hasil untuk pendaftar</label><textarea id="field-result-notes" v-model="fieldDecision.public_notes" required rows="4" placeholder="Tuliskan hasil kunjungan secara singkat dan jelas." class="mt-2 w-full rounded-xl border-slate-200" /><InputError :message="fieldDecision.errors.public_notes" /></div>
+              <button :disabled="fieldDecision.processing" class="w-full rounded-xl bg-emerald-700 px-5 py-3 text-sm font-black text-white transition hover:bg-emerald-800 disabled:opacity-50 sm:w-auto">Simpan hasil validasi</button>
+            </form>
           </article>
 
           <article v-if="registration.current_stage === 'final_decision' && registration.status === 'awaiting_final'" class="rounded-3xl border border-emerald-200 bg-white p-6 shadow-sm"><h2 class="text-lg font-black text-slate-900">Penetapan tenant</h2><p class="mt-2 text-sm leading-6 text-slate-600">Ketiga tahap telah lulus. Pastikan persetujuan atau MoU telah selesai sebelum mengaktifkan akun tenant.</p><form class="mt-5 space-y-4" @submit.prevent="patch(finalForm, 'admin.registrations.finalize')"><select v-model="finalForm.status" class="w-full rounded-xl border-slate-200"><option value="accepted">Tetapkan sebagai tenant</option><option value="rejected">Tolak pada keputusan akhir</option></select><textarea v-if="finalForm.status === 'rejected'" v-model="finalForm.rejection_reason" required rows="4" placeholder="Alasan penolakan" class="w-full rounded-xl border-slate-200" /><InputError :message="finalForm.errors.decision || finalForm.errors.rejection_reason" /><button :disabled="finalForm.processing" class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-black text-white">Simpan keputusan akhir</button></form></article>

@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import ApplicationLogo from "@/Components/ApplicationLogo.vue";
 import Dropdown from "@/Components/Dropdown.vue";
 import DropdownLink from "@/Components/DropdownLink.vue";
@@ -13,6 +13,7 @@ const page = usePage()
 
 const showingNavigationDropdown = ref(false);
 const adminSidebarCollapsed = ref(false);
+const learningStageSlug = computed(() => page.props.auth.learningStageSlug ?? 'pra-inkubasi');
 
 function updateAdminSidebar(collapsed) {
     adminSidebarCollapsed.value = collapsed;
@@ -36,7 +37,7 @@ onMounted(() => {
             :class="page.props.auth.user?.role === 'super_admin' ? (adminSidebarCollapsed ? 'lg:pl-20' : 'lg:pl-72') : ''"
         >
             <nav
-                class="border-b border-brand-100 bg-white/95 backdrop-blur"
+                class="relative z-[100] overflow-visible border-b border-brand-100 bg-white/95 backdrop-blur"
                 :class="page.props.auth.user?.role === 'super_admin' ? 'lg:hidden' : ''"
             >
                 <!-- Primary Navigation Menu -->
@@ -60,6 +61,7 @@ onMounted(() => {
                                 class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex"
                             >
                                 <NavLink
+                                    v-if="page.props.auth.user?.role === 'tenant'"
                                     :href="route('dashboard')"
                                     :active="route().current('dashboard') || route().current('*.dashboard')"
                                 >
@@ -84,7 +86,7 @@ onMounted(() => {
                                     :href="route('admin.learning.index')"
                                     :active="route().current('admin.learning.*')"
                                 >
-                                    Kelola Materi
+                                    Pembelajaran Inkubasi
                                 </NavLink>
                                 <NavLink
                                     v-if="page.props.auth.user?.role === 'super_admin'"
@@ -94,8 +96,8 @@ onMounted(() => {
                                     Monitoring Tenant
                                 </NavLink>
                                 <NavLink
-                                    v-if="['user', 'tenant'].includes(page.props.auth.user?.role)"
-                                    :href="route('learning.show', 'pra-inkubasi')"
+                                    v-if="page.props.auth.user?.role === 'tenant'"
+                                    :href="route('learning.show', learningStageSlug)"
                                     :active="route().current('learning.show')"
                                 >
                                     Materi Inkubasi
@@ -106,20 +108,6 @@ onMounted(() => {
                                     :active="route().current('tenant.profile*')"
                                 >
                                     Profil Usaha
-                                </NavLink>
-                                <NavLink
-                                    v-if="page.props.auth.user?.role === 'tenant'"
-                                    :href="route('tenant.progress.index')"
-                                    :active="route().current('tenant.progress.*')"
-                                >
-                                    Perkembangan
-                                </NavLink>
-                                <NavLink
-                                    v-if="page.props.auth.user?.role === 'tenant'"
-                                    :href="route('tenant.evaluations.index')"
-                                    :active="route().current('tenant.evaluations.*')"
-                                >
-                                    Evaluasi Usaha
                                 </NavLink>
                             </div>
                         </div>
@@ -222,6 +210,7 @@ onMounted(() => {
                 >
                     <div class="space-y-1 pb-3 pt-2">
                         <ResponsiveNavLink
+                            v-if="page.props.auth.user?.role === 'tenant'"
                             :href="route('dashboard')"
                             :active="route().current('dashboard')"
                         >
@@ -234,16 +223,14 @@ onMounted(() => {
                     </div>
                     <div v-if="page.props.auth.user?.role === 'super_admin'" class="space-y-1 pb-3">
                         <ResponsiveNavLink :href="route('admin.kelola-program')" :active="route().current('admin.kelola-program')">Manajemen Program</ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('admin.learning.index')" :active="route().current('admin.learning.*')">Kelola Materi</ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('admin.learning.index')" :active="route().current('admin.learning.*')">Pembelajaran Inkubasi</ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('admin.monitoring.index')" :active="route().current('admin.monitoring.*')">Monitoring Tenant</ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('admin.evaluations.index')" :active="route().current('admin.evaluations.*')">Evaluasi Formal</ResponsiveNavLink>
                     </div>
 
-                    <div v-if="['user', 'tenant'].includes(page.props.auth.user?.role)" class="space-y-1 pb-3">
-                        <ResponsiveNavLink :href="route('learning.show', 'pra-inkubasi')" :active="route().current('learning.show')">Materi Inkubasi</ResponsiveNavLink>
-                        <ResponsiveNavLink v-if="page.props.auth.user?.role === 'tenant'" :href="route('tenant.profile')" :active="route().current('tenant.profile*')">Profil Usaha</ResponsiveNavLink>
-                        <ResponsiveNavLink v-if="page.props.auth.user?.role === 'tenant'" :href="route('tenant.progress.index')" :active="route().current('tenant.progress.*')">Perkembangan</ResponsiveNavLink>
-                        <ResponsiveNavLink v-if="page.props.auth.user?.role === 'tenant'" :href="route('tenant.evaluations.index')" :active="route().current('tenant.evaluations.*')">Evaluasi Usaha</ResponsiveNavLink>
+                    <div v-if="page.props.auth.user?.role === 'tenant'" class="space-y-1 pb-3">
+                        <ResponsiveNavLink :href="route('learning.show', learningStageSlug)" :active="route().current('learning.show')">Materi Inkubasi</ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('tenant.profile')" :active="route().current('tenant.profile*')">Profil Usaha</ResponsiveNavLink>
                     </div>
 
                     <!-- Responsive Settings Options -->
@@ -281,7 +268,7 @@ onMounted(() => {
             </header>
 
             <!-- Page Content -->
-            <main>
+            <main class="relative z-0">
                 <slot />
             </main>
         </div>

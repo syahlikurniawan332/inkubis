@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class LearningMaterial extends Model
 {
@@ -28,5 +29,15 @@ class LearningMaterial extends Model
     public function submaterials(): HasMany
     {
         return $this->hasMany(LearningSubmaterial::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function questionBanks(): HasMany
+    {
+        return $this->hasMany(LearningQuestionBank::class);
+    }
+
+    public function assessmentSetting(): HasOne
+    {
+        return $this->hasOne(LearningAssessmentSetting::class);
     }
 }

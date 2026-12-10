@@ -68,7 +68,7 @@ const statusClass = (value) => ({
             {title:'Program & Pendaftaran',text:'Atur program, jadwal, dan periode pendaftaran.',route:'admin.kelola-program'},
             {title:'Monitoring Rutin',text:'Pantau laporan bulanan, KPI, dan validasi tenant.',route:'admin.monitoring.index'},
             {title:'Evaluasi Formal',text:'Kelola empat instrumen evaluasi resmi 2026.',route:'admin.evaluations.index'},
-            {title:'Materi Inkubasi',text:'Susun materi per tahapan pembinaan tenant.',route:'admin.learning.index'},
+            {title:'Pembelajaran Inkubasi',text:'Kelola materi, bank soal, dan tes Klasikal.',route:'admin.learning.index'},
           ]" :key="module.title" :href="route(module.route)" class="brand-card brand-card-interactive rounded-2xl p-5"><span class="inline-flex rounded-lg bg-brand-50 px-3 py-1 text-[10px] font-black uppercase tracking-wide text-brand-800">Buka modul</span><h2 class="mt-4 font-black text-slate-900">{{ module.title }}</h2><p class="mt-2 text-sm leading-6 text-slate-500">{{ module.text }}</p></Link>
         </section>
 

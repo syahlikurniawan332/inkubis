@@ -15,11 +15,29 @@ class InkubisProgram extends Model
     /** @use HasFactory<\Database\Factories\InkubisProgramFactory> */
     use HasFactory;
 
-    public const REGISTRATION_STAGES = ['Pra-Kewirausahaan', 'Pra-Inkubasi'];
+    public const STAGE_PRE_ENTREPRENEURSHIP = 'Pra-Kewirausahaan';
+
+    public const STAGE_PRE_INCUBATION = 'Pra-Inkubasi';
+
+    public const STAGE_INCUBATION = 'Masa-Inkubasi';
+
+    public const STAGE_POST_INCUBATION = 'Pasca-Inkubasi';
+
+    public const REGISTRATION_STAGES = [self::STAGE_PRE_ENTREPRENEURSHIP];
+
+    public const REGISTRATION_SCHEDULE_STAGES = [
+        self::STAGE_PRE_ENTREPRENEURSHIP,
+        self::STAGE_PRE_INCUBATION,
+    ];
 
     public function acceptsRegistration(): bool
     {
         return in_array($this->stage?->tahapan_inkubasi, self::REGISTRATION_STAGES, true);
+    }
+
+    public function canScheduleRegistration(): bool
+    {
+        return in_array($this->stage?->tahapan_inkubasi, self::REGISTRATION_SCHEDULE_STAGES, true);
     }
 
     // Satu program memiliki banyak tenant

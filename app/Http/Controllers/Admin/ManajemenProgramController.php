@@ -10,6 +10,7 @@ use App\Models\InkubisStage;
 use App\Models\JadwalPendaftaran;
 use App\Support\DefaultProgressIndicators;
 use App\Support\DriveDirectory;
+use App\Support\ProgramStageSynchronizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -21,11 +22,12 @@ class ManajemenProgramController extends Controller
 {
     public function index()
     {
+        ProgramStageSynchronizer::synchronize();
+
         return inertia('Admin/KelolaProgram', [
             'programs' => InkubisProgram::with(['stage', 'tenants'])->get(),
             'jadwalPendaftaran' => JadwalPendaftaran::with('inkubis')->get(),
-            'stages' => InkubisStage::all(),
-            'registrationStages' => InkubisProgram::REGISTRATION_STAGES,
+            'registrationStages' => InkubisProgram::REGISTRATION_SCHEDULE_STAGES,
         ]);
     }
 
@@ -35,14 +37,13 @@ class ManajemenProgramController extends Controller
             'nama' => ['required', 'string', 'max:150', 'not_regex:~[\\\\/]|^\\.{1,2}$~', Rule::unique('inkubis_programs', 'nama_program')->ignore($id)],
             'deskripsi' => 'required|string|max:10000',
             'tanggal' => 'required|date',
-            'isPraKewirausahaan' => 'required|boolean',
         ];
     }
 
     public function add(Request $request)
     {
         $data = $request->validate($this->programRules());
-        $stage = InkubisStage::where('tahapan_inkubasi', $data['isPraKewirausahaan'] ? 'Pra-Kewirausahaan' : 'Pra-Inkubasi')->first();
+        $stage = InkubisStage::where('tahapan_inkubasi', InkubisProgram::STAGE_PRE_ENTREPRENEURSHIP)->first();
         if (! $stage) {
             throw ValidationException::withMessages(['nama' => 'Data tahapan inkubasi belum tersedia.']);
         }
@@ -57,7 +58,7 @@ class ManajemenProgramController extends Controller
                 $program->nama_program = $data['nama'];
                 $program->deskripsi = $data['deskripsi'];
                 $program->tanggal_penyelenggaraan = $data['tanggal'];
-                $program->pra_kewirausahaan = $data['isPraKewirausahaan'];
+                $program->pra_kewirausahaan = true;
                 $program->tahapan_inkubasi_id = $stage->id;
                 $program->save();
                 if (! $disk->makeDirectory($data['nama'])) {
@@ -83,10 +84,7 @@ class ManajemenProgramController extends Controller
     public function update(Request $request, $id)
     {
         $program = InkubisProgram::findOrFail($id);
-        $data = $request->validate([
-            ...$this->programRules($program->id),
-            'idTahapan' => 'required|exists:inkubis_stages,id',
-        ]);
+        $data = $request->validate($this->programRules($program->id));
         $oldName = null;
         $moved = false;
         try {
@@ -120,8 +118,6 @@ class ManajemenProgramController extends Controller
                 $program->nama_program = $data['nama'];
                 $program->deskripsi = $data['deskripsi'];
                 $program->tanggal_penyelenggaraan = $data['tanggal'];
-                $program->pra_kewirausahaan = $data['isPraKewirausahaan'];
-                $program->tahapan_inkubasi_id = $data['idTahapan'];
                 $program->save();
             });
         } catch (ValidationException $e) {
@@ -172,9 +168,9 @@ class ManajemenProgramController extends Controller
             'program_id' => 'required|exists:inkubis_programs,id',
         ]);
         $program = InkubisProgram::with('stage')->findOrFail($data['program_id']);
-        if (! $program->acceptsRegistration()) {
+        if (! $program->canScheduleRegistration()) {
             throw ValidationException::withMessages([
-                'program_id' => 'Pendaftaran hanya dapat dibuka saat program berada pada tahap Pra-Kewirausahaan atau Pra-Inkubasi.',
+                'program_id' => 'Pendaftaran hanya dapat dibuka kembali sebelum program memasuki Masa-Inkubasi.',
             ]);
         }
         $pendaftaran = new JadwalPendaftaran;
@@ -183,6 +179,7 @@ class ManajemenProgramController extends Controller
         $pendaftaran->tanggal_tutup = $data['tanggal_tutup'];
         $pendaftaran->status = $data['status'];
         $pendaftaran->save();
+        ProgramStageSynchronizer::synchronize();
 
         return redirect()->route('admin.kelola-program')->with('success', 'Jadwal pendaftaran berhasil disimpan.');
     }
@@ -191,10 +188,19 @@ class ManajemenProgramController extends Controller
     {
         $pendaftaran = JadwalPendaftaran::findOrFail($id);
         $data = $request->validate($this->scheduleRules());
+        if ($data['status'] === 'buka') {
+            $program = InkubisProgram::with('stage')->findOrFail($pendaftaran->inkubis_program_id);
+            if (! $program->canScheduleRegistration()) {
+                throw ValidationException::withMessages([
+                    'status' => 'Pendaftaran tidak dapat dibuka kembali setelah program memasuki Masa-Inkubasi.',
+                ]);
+            }
+        }
         $pendaftaran->tanggal_buka = $data['tanggal_buka'];
         $pendaftaran->tanggal_tutup = $data['tanggal_tutup'];
         $pendaftaran->status = $data['status'];
         $pendaftaran->save();
+        ProgramStageSynchronizer::synchronize();
 
         return redirect()->route('admin.kelola-program')->with('success', 'Jadwal pendaftaran berhasil diperbarui.');
     }

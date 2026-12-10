@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -29,20 +30,41 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
             'flash' => ['success' => fn () => $request->session()->get('success'), 'error' => fn () => $request->session()->get('error')],
             'canGoogleLogin' => filled(config('services.google.client_id')) && filled(config('services.google.client_secret')),
             'auth' => [
-                'user' => $request->user()
+                'user' => $user
                 ? [
-                    'id' => $request->user()->id,
-                    'name' => $request->user()->name,
-                    'email' => $request->user()->email,
-                    'role' => $request->user()->role,
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
                 ]
                 : null,
+                'learningStageSlug' => fn () => $this->learningStageSlug($user),
             ],
         ];
+    }
+
+    private function learningStageSlug(?User $user): string
+    {
+        if (! $user || $user->role !== 'tenant') {
+            return 'pra-inkubasi';
+        }
+
+        $tenant = $user->tenant()
+            ->with(['stage', 'inkubis.stage'])
+            ->first();
+        $participantStage = $tenant?->stage?->tahapan_inkubasi
+            ?? $tenant?->inkubis?->stage?->tahapan_inkubasi;
+
+        return match ($participantStage) {
+            'Pasca-Inkubasi' => 'pasca-inkubasi',
+            default => 'inkubasi',
+        };
     }
 }

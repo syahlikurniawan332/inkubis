@@ -37,6 +37,11 @@ class InkubisTenant extends Model
         return $this->belongsTo(InkubisProgram::class, 'inkubis_program_id');
     }
 
+    public function stage()
+    {
+        return $this->belongsTo(InkubisStage::class, 'tahapan_inkubasi_id');
+    }
+
     // Relasi ke User
     public function user()
     {

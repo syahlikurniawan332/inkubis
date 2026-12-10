@@ -8,6 +8,7 @@ import { computed, ref } from 'vue'
 
 const props = defineProps({
   registration: Object,
+  participantStage: String,
   documentRequirements: { type: Array, default: () => [] },
 })
 const order = ['documents', 'interview', 'field_validation']
@@ -103,7 +104,7 @@ const formatHistoryDate = (value) => {
                 <svg class="h-7 w-7 sm:h-8 sm:w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 7v5l3.2 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
               </span>
               <div class="min-w-0">
-                <p class="brand-kicker text-xs">Pendaftaran saya</p>
+                <p class="brand-kicker text-xs">{{ participantStage }} · Pendaftaran saya</p>
                 <h1 class="mt-2 text-2xl font-black leading-tight text-white sm:text-3xl">{{ registration.inkubis?.nama_program }}</h1>
                 <p class="mt-2 text-sm font-medium text-brand-100 sm:text-base">{{ registration.nama_tenant }}</p>
               </div>
@@ -202,8 +203,10 @@ const formatHistoryDate = (value) => {
                 </template>
 
                 <template v-else-if="registration.current_stage === 'field_validation'">
-                  <p class="text-sm leading-7 text-slate-600">{{ stageMap.field_validation?.status === 'scheduled' ? 'Kunjungan validasi usaha sudah dijadwalkan. Pastikan lokasi usaha dapat dikunjungi dan data usaha yang diperlukan telah tersedia.' : 'Super Admin sedang menyiapkan jadwal kunjungan langsung ke lokasi usaha Anda.' }}</p>
-                  <MeetingScheduleCard v-if="stageMap.field_validation?.status === 'scheduled'" class="mt-5" :scheduled-at="stageMap.field_validation.scheduled_at" :location="stageMap.field_validation.location" :notes="stageMap.field_validation.public_notes" time-label="Waktu kunjungan" location-label="Alamat atau peta lokasi" link-label="Buka peta lokasi" />
+                  <div class="rounded-2xl border border-sky-200 bg-sky-50 p-5">
+                    <p class="font-black text-sky-950">Koordinasi kunjungan dilakukan melalui telepon atau WhatsApp</p>
+                    <p class="mt-2 text-sm leading-7 text-sky-800">Tim INBIS BDI Medan akan menghubungi Anda secara langsung. Pastikan nomor {{ registration.no_hp }} tetap aktif dan lokasi usaha siap dikunjungi.</p>
+                  </div>
                 </template>
 
                 <template v-else>

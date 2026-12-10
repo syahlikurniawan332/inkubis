@@ -9,11 +9,14 @@ use App\Models\InkubisFormalEvaluation;
 use App\Models\InkubisProgressReport;
 use App\Models\InkubisTenant;
 use App\Models\JadwalPendaftaran;
+use App\Support\ProgramStageSynchronizer;
 
 class DashboardController extends Controller
 {
     public function index()
     {
+        ProgramStageSynchronizer::synchronize();
+
         $registrations = FormPendaftaran::with([
             'user:id,name,email',
             'inkubis:id,nama_program',

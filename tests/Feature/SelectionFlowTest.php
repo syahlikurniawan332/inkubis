@@ -7,6 +7,7 @@ use App\Models\InkubisProgram;
 use App\Models\InkubisStage;
 use App\Models\JadwalPendaftaran;
 use App\Models\User;
+use App\Support\ProgramStageSynchronizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -30,9 +31,18 @@ class SelectionFlowTest extends TestCase
         $this->superAdmin = User::factory()->create(['role' => 'super_admin']);
         $this->applicant = User::factory()->create(['role' => 'user']);
 
+        $preEntrepreneurshipStage = new InkubisStage;
+        $preEntrepreneurshipStage->tahapan_inkubasi = 'Pra-Kewirausahaan';
+        $preEntrepreneurshipStage->save();
         $stage = new InkubisStage;
         $stage->tahapan_inkubasi = 'Pra-Inkubasi';
         $stage->save();
+        $incubationStage = new InkubisStage;
+        $incubationStage->tahapan_inkubasi = 'Masa-Inkubasi';
+        $incubationStage->save();
+        $postIncubationStage = new InkubisStage;
+        $postIncubationStage->tahapan_inkubasi = 'Pasca-Inkubasi';
+        $postIncubationStage->save();
         $this->program = new InkubisProgram;
         $this->program->forceFill([
             'tahapan_inkubasi_id' => $stage->id,
@@ -44,9 +54,9 @@ class SelectionFlowTest extends TestCase
         $schedule = new JadwalPendaftaran;
         $schedule->forceFill([
             'inkubis_program_id' => $this->program->id,
-            'tanggal_buka' => now()->subDay(),
-            'tanggal_tutup' => now()->addDay(),
-            'status' => 'buka',
+            'tanggal_buka' => now()->subDays(2),
+            'tanggal_tutup' => now()->subDay(),
+            'status' => 'tutup',
         ])->save();
 
         $this->registration = new FormPendaftaran;
@@ -88,9 +98,6 @@ class SelectionFlowTest extends TestCase
             'status' => 'passed', 'public_notes' => 'Wawancara memenuhi kriteria.',
         ])->assertSessionHasNoErrors();
 
-        $this->patch(route('admin.registrations.field.schedule', $this->registration), [
-            'scheduled_at' => now()->addDays(2)->format('Y-m-d H:i:s'), 'location' => 'Lokasi Usaha',
-        ])->assertSessionHasNoErrors();
         $this->patch(route('admin.registrations.field.decision', $this->registration), [
             'status' => 'passed', 'public_notes' => 'Usaha tervalidasi.',
         ])->assertSessionHasNoErrors();
@@ -101,13 +108,68 @@ class SelectionFlowTest extends TestCase
             ->assertSessionHasNoErrors();
         $this->assertSame('accepted', $this->registration->fresh()->status);
         $this->assertSame('tenant', $this->applicant->fresh()->role);
+        $this->assertSame('Masa-Inkubasi', $this->program->fresh()->stage->tahapan_inkubasi);
         $this->assertDatabaseHas('inkubis_tenants', ['user_id' => $this->applicant->id, 'inkubis_program_id' => $this->program->id]);
+        $this->assertSame('Masa-Inkubasi', $this->applicant->fresh()->tenant->stage->tahapan_inkubasi);
+        $this->actingAs($this->applicant->fresh())->get(route('tenant.dashboard'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Tenant/Dashboard')
+                ->where('auth.learningStageSlug', 'inkubasi'));
+        $postIncubationStageId = InkubisStage::where('tahapan_inkubasi', 'Pasca-Inkubasi')->value('id');
+        $this->program->forceFill(['tahapan_inkubasi_id' => $postIncubationStageId])->save();
+        $this->applicant->fresh()->tenant->forceFill(['tahapan_inkubasi_id' => $postIncubationStageId])->save();
+        $this->actingAs($this->applicant->fresh())->get(route('tenant.dashboard'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('auth.learningStageSlug', 'pasca-inkubasi'));
         $this->actingAs($this->applicant->fresh())->get(route('applications.show', $this->registration))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Applications/Show')
                 ->where('registration.status', 'accepted')
                 ->where('registration.user_id', $this->applicant->id));
+    }
+
+    public function test_accepted_participant_enters_incubation_before_program_selection_is_complete(): void
+    {
+        $otherApplicant = User::factory()->create(['role' => 'user']);
+        $otherRegistration = new FormPendaftaran;
+        $otherRegistration->forceFill([
+            'user_id' => $otherApplicant->id,
+            'inkubis_program_id' => $this->program->id,
+            'jadwal_pendaftaran_id' => $this->registration->jadwal_pendaftaran_id,
+            'nama_tenant' => 'Usaha Lain',
+            'jenis_produk' => 'Makanan & Minuman',
+            'deskripsi' => 'Masih diseleksi.',
+            'email' => 'lain@example.com',
+            'no_hp' => '081200000001',
+            'dokumen_pendukungan' => 'lain.pdf',
+            'status' => 'in_review',
+            'current_stage' => 'documents',
+            'submitted_at' => now(),
+        ])->save();
+
+        $this->actingAs($this->superAdmin)->patch(route('admin.registrations.documents.review', $this->registration), [
+            'status' => 'passed', 'public_notes' => null,
+        ])->assertSessionHasNoErrors();
+        $this->patch(route('admin.registrations.interview.schedule', $this->registration), [
+            'scheduled_at' => now()->addDay()->format('Y-m-d H:i:s'), 'location' => 'BDI Medan',
+        ])->assertSessionHasNoErrors();
+        $this->patch(route('admin.registrations.interview.decision', $this->registration), [
+            'status' => 'passed', 'public_notes' => 'Lulus wawancara.',
+        ])->assertSessionHasNoErrors();
+        $this->patch(route('admin.registrations.field.decision', $this->registration), [
+            'status' => 'passed', 'public_notes' => 'Lulus validasi.',
+        ])->assertSessionHasNoErrors();
+        $this->patch(route('admin.registrations.finalize', $this->registration), ['status' => 'accepted'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('Pra-Inkubasi', $this->program->fresh()->stage->tahapan_inkubasi);
+        $this->assertSame('Masa-Inkubasi', $this->applicant->fresh()->tenant->stage->tahapan_inkubasi);
+
+        $otherRegistration->forceFill(['status' => 'rejected', 'current_stage' => 'completed'])->save();
+        ProgramStageSynchronizer::synchronize();
+
+        $this->assertSame('Masa-Inkubasi', $this->program->fresh()->stage->tahapan_inkubasi);
     }
 
     public function test_final_decision_is_blocked_until_every_stage_passes(): void

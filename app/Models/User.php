@@ -55,4 +55,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(InkubisRegistrationStage::class, 'reviewed_by');
     }
+
+    public function learningAssessmentAttempts()
+    {
+        return $this->hasMany(LearningAssessmentAttempt::class);
+    }
 }

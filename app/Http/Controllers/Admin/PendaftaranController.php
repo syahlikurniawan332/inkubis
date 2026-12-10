@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\FormPendaftaran;
+use App\Models\InkubisProgram;
+use App\Models\InkubisStage;
 use App\Models\InkubisTenant;
 use App\Models\User;
+use App\Support\ProgramStageSynchronizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -54,6 +57,7 @@ class PendaftaranController extends Controller
             $this->record($form, $request, 'documents_reviewed', 'documents', $data['status'],
                 $data['status'] === 'passed' ? 'Berkas dinyatakan lengkap. Tahap wawancara dapat dijadwalkan.' : ($data['public_notes'] ?? 'Pemeriksaan berkas selesai.'));
         });
+        ProgramStageSynchronizer::synchronize();
 
         return back()->with('success', 'Hasil pemeriksaan berkas berhasil disimpan.');
     }
@@ -84,19 +88,6 @@ class PendaftaranController extends Controller
         return back()->with('success', 'Hasil wawancara berhasil disimpan.');
     }
 
-    public function scheduleFieldVisit(Request $request, FormPendaftaran $registration)
-    {
-        $data = $request->validate([
-            'scheduled_at' => 'required|date|after_or_equal:today',
-            'location' => 'required|string|max:500',
-            'public_notes' => 'nullable|string|max:2000',
-        ]);
-
-        $this->scheduleStage($request, $registration, 'field_validation', $data, 'Validasi lapangan telah dijadwalkan.');
-
-        return back()->with('success', 'Jadwal validasi lapangan berhasil disimpan.');
-    }
-
     public function decideFieldVisit(Request $request, FormPendaftaran $registration)
     {
         $data = $request->validate([
@@ -104,8 +95,15 @@ class PendaftaranController extends Controller
             'public_notes' => 'required|string|max:2000',
         ]);
 
-        $this->decideStage($request, $registration, 'field_validation', 'final_decision', $data,
-            'Hasil validasi lapangan berhasil disimpan.');
+        $this->decideStage(
+            $request,
+            $registration,
+            'field_validation',
+            'final_decision',
+            $data,
+            'Hasil validasi lapangan berhasil disimpan.',
+            ['pending', 'scheduled', 'in_progress'],
+        );
 
         return back()->with('success', 'Hasil validasi lapangan berhasil disimpan.');
     }
@@ -134,10 +132,21 @@ class PendaftaranController extends Controller
                     throw ValidationException::withMessages(['decision' => 'Akun pendaftar tidak dapat diangkat menjadi tenant.']);
                 }
 
+                $incubationStage = InkubisStage::query()
+                    ->where('tahapan_inkubasi', InkubisProgram::STAGE_INCUBATION)
+                    ->lockForUpdate()
+                    ->first();
+                if (! $incubationStage) {
+                    throw ValidationException::withMessages([
+                        'decision' => 'Tahap Masa-Inkubasi belum tersedia. Lengkapi data tahapan sebelum menerima tenant.',
+                    ]);
+                }
+
                 $tenant = new InkubisTenant;
                 $tenant->forceFill([
                     'user_id' => $user->id,
                     'inkubis_program_id' => $form->inkubis_program_id,
+                    'tahapan_inkubasi_id' => $incubationStage->id,
                     'nama_tenant' => $form->nama_tenant,
                     'brand_name' => $form->nama_tenant,
                     'jenis_produk' => $form->jenis_produk,
@@ -145,6 +154,7 @@ class PendaftaranController extends Controller
                     'email' => $form->email,
                     'phone' => $form->no_hp,
                 ])->save();
+
                 $user->forceFill(['role' => 'tenant'])->save();
                 $form->forceFill([
                     'status' => 'accepted',
@@ -162,6 +172,7 @@ class PendaftaranController extends Controller
 
             $this->record($form, $request, 'final_decision', 'final_decision', $data['status'], $description);
         });
+        ProgramStageSynchronizer::synchronize();
 
         return redirect()->route('admin.registrations.show', $registration)
             ->with('success', $data['status'] === 'accepted' ? 'Peserta resmi ditetapkan sebagai tenant.' : 'Pendaftaran ditolak.');
@@ -207,14 +218,14 @@ class PendaftaranController extends Controller
         });
     }
 
-    private function decideStage(Request $request, FormPendaftaran $registration, string $stageName, string $nextStage, array $data, string $successDescription): void
+    private function decideStage(Request $request, FormPendaftaran $registration, string $stageName, string $nextStage, array $data, string $successDescription, array $allowedStatuses = ['scheduled', 'in_progress']): void
     {
-        DB::transaction(function () use ($request, $registration, $stageName, $nextStage, $data, $successDescription) {
+        DB::transaction(function () use ($request, $registration, $stageName, $nextStage, $data, $successDescription, $allowedStatuses) {
             $form = FormPendaftaran::lockForUpdate()->findOrFail($registration->id);
             $this->assertActiveStage($form, $stageName);
             $stage = $form->stages()->where('stage', $stageName)->lockForUpdate()->firstOrFail();
-            if (! in_array($stage->status, ['scheduled', 'in_progress'])) {
-                throw ValidationException::withMessages(['stage' => 'Tahap ini belum dijadwalkan.']);
+            if (! in_array($stage->status, $allowedStatuses, true)) {
+                throw ValidationException::withMessages(['stage' => 'Tahap ini belum siap untuk dinilai.']);
             }
             $stage->forceFill([
                 'status' => $data['status'],
@@ -234,6 +245,7 @@ class PendaftaranController extends Controller
             $this->record($form, $request, $stageName.'_decided', $stageName, $data['status'],
                 $data['status'] === 'passed' ? $successDescription : $data['public_notes']);
         });
+        ProgramStageSynchronizer::synchronize();
     }
 
     private function assertActiveStage(FormPendaftaran $form, string $stage): void

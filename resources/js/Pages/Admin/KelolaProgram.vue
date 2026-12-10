@@ -9,7 +9,6 @@ import { Head, Link, useForm, router } from "@inertiajs/vue3";
 const props = defineProps({
     programs: Array,
     jadwalPendaftaran: Array,
-    stages: Array,
     registrationStages: Array,
 })
 
@@ -65,8 +64,6 @@ const tahapStyle = (tahap) => {
   }
 };
 
-const tahapan = computed(() => props.stages.map(stage => ({ id: stage.id, nama: stage.tahapan_inkubasi })));
-
 const isModalOpen = ref(false);
 const openAddModal = () => {
   newProgram.clearErrors();
@@ -78,8 +75,6 @@ const form = useForm({
   nama: '',
   deskripsi: '',
   tanggal: '',
-  isPraKewirausahaan: false,
-  idTahapan: null,
   namaTahapan: '',
 });
 
@@ -161,8 +156,6 @@ const openViewModal = (program) => {
   form.nama = program.nama_program;
   form.deskripsi = program.deskripsi;
   form.tanggal = program.tanggal_penyelenggaraan?.substring(0, 10)
-  form.isPraKewirausahaan = Boolean(program.pra_kewirausahaan);
-  form.idTahapan = program.tahapan_inkubasi_id;
   form.namaTahapan = program.stage?.tahapan_inkubasi || '';
   isViewModalOpen.value = true;
 };
@@ -174,8 +167,6 @@ const openEditModal = (program) => {
   form.nama = program.nama_program;
   form.deskripsi = program.deskripsi;
   form.tanggal = program.tanggal_penyelenggaraan?.substring(0, 10)
-  form.isPraKewirausahaan = Boolean(program.pra_kewirausahaan);
-  form.idTahapan = program.tahapan_inkubasi_id;
   form.namaTahapan = program.stage?.tahapan_inkubasi || '';
 
   isEditModalOpen.value = true;
@@ -230,8 +221,7 @@ const confirmDelete = () => {
 const newProgram = useForm({
     nama: '',
     deskripsi: '',
-    tanggal: '',
-    isPraKewirausahaan: false
+    tanggal: ''
 });
 
 const addProgram = () => {
@@ -466,12 +456,10 @@ const addProgram = () => {
                                 class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"><InputError :message="newProgram.errors.tanggal" />
                         </div>
 
-                        <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-dashed border-slate-300">
-                            <input v-model="newProgram.isPraKewirausahaan" type="checkbox" id="praKewirausahaan"
-                                class="w-5 h-5 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"><InputError :message="newProgram.errors.isPraKewirausahaan" />
-                            <label for="praKewirausahaan" class="text-sm font-medium text-slate-700 cursor-pointer">
-                                Apakah ada Pra-kewirausahaan?
-                            </label>
+                        <div class="rounded-xl border border-blue-100 bg-blue-50 p-4">
+                            <p class="text-xs font-black uppercase tracking-wider text-blue-700">Tahap awal otomatis</p>
+                            <p class="mt-1 font-bold text-blue-950">Pra-Kewirausahaan</p>
+                            <p class="mt-1 text-xs leading-5 text-blue-700">Tahap akan berubah mengikuti jadwal pendaftaran dan hasil seleksi.</p>
                         </div>
                     </div>
 
@@ -528,7 +516,7 @@ const addProgram = () => {
                           </select><InputError :message="regisForm.errors.program_id" />
 
                           <p v-if="!programCanRegis.length" class="mt-2 text-xs text-amber-700">
-                              Belum ada program pada tahap Pra-Kewirausahaan atau Pra-Inkubasi.
+                              Belum ada program Pra-Kewirausahaan atau Pra-Inkubasi yang dapat dibuka pendaftarannya.
                           </p>
 
                           <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none">
@@ -645,10 +633,6 @@ const addProgram = () => {
                                 </div>
                               </div>
 
-                              <div class="flex items-center space-x-2 pt-2">
-                                  <div :class="form.isPraKewirausahaan ? 'bg-green-500' : 'bg-slate-300'" class="w-2 h-2 rounded-full"></div>
-                                  <span class="text-sm text-slate-600">Status Pra-Kewirausahaan: <strong>{{ form.isPraKewirausahaan ? 'Ya' : 'Tidak' }}</strong></span>
-                              </div>
                             </div>
 
                             <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 text-right">
@@ -686,20 +670,12 @@ const addProgram = () => {
                                           class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"><InputError :message="form.errors.tanggal" />
                                   </div>
 
-                                  <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-dashed border-slate-300">
-                                      <input v-model="form.isPraKewirausahaan" type="checkbox" id="praKewirausahaan"
-                                          class="w-5 h-5 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500"><InputError :message="form.errors.isPraKewirausahaan" />
-                                      <label for="praKewirausahaan" class="text-sm font-medium text-slate-700 cursor-pointer">
-                                          Apakah ada Pra-kewirausahaan?
-                                      </label>
-                                  </div>
-
                                   <div>
                                     <label class="block text-sm font-bold text-slate-700 mb-2">TAHAP PROGRAM</label>
-                                    <select v-model="form.idTahapan" class="w-full p-3 bg-slate-50 border-2 border-slate-100 rounded-xl">
-                                        <option value="" disabled>-- Pilih Tahapan Program --</option>
-                                        <option v-for="tahap in tahapan" :key="tahap.id" :value="tahap.id">{{ tahap.nama }}</option>
-                                    </select><InputError :message="form.errors.idTahapan" />
+                                    <div class="rounded-xl border border-slate-200 bg-slate-100 px-4 py-3">
+                                      <p class="font-bold text-slate-700">{{ form.namaTahapan || 'Belum tersedia' }}</p>
+                                      <p class="mt-1 text-xs leading-5 text-slate-500">Tahap diatur otomatis oleh jadwal pendaftaran dan hasil seleksi sehingga tidak dapat diubah manual.</p>
+                                    </div>
                                   </div>
                               </div>
 

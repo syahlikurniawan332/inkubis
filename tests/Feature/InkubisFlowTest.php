@@ -26,7 +26,7 @@ class InkubisFlowTest extends TestCase
         $this->withoutVite();
     }
 
-    private function program(string $name = 'Program Uji', string $stageName = 'Pra-Inkubasi'): InkubisProgram
+    private function program(string $name = 'Program Uji', string $stageName = 'Pra-Kewirausahaan'): InkubisProgram
     {
         $stage = new InkubisStage;
         $stage->tahapan_inkubasi = $stageName;
@@ -37,7 +37,7 @@ class InkubisFlowTest extends TestCase
             'nama_program' => $name,
             'deskripsi' => 'Deskripsi program',
             'tanggal_penyelenggaraan' => now(),
-            'pra_kewirausahaan' => false,
+            'pra_kewirausahaan' => $stageName === 'Pra-Kewirausahaan',
         ])->save();
 
         return $program;
@@ -192,7 +192,9 @@ class InkubisFlowTest extends TestCase
         $schedule->tanggal_tutup = now()->subHour();
         $schedule->save();
         $this->get('/')->assertInertia(fn (Assert $page) => $page->where('programOpen', null));
+        $schedule->refresh();
         $schedule->tanggal_tutup = now()->addHour();
+        $schedule->status = 'buka';
         $schedule->save();
         $this->get('/')->assertInertia(fn (Assert $page) => $page->where('programOpen.id', $schedule->id));
     }
@@ -310,11 +312,15 @@ class InkubisFlowTest extends TestCase
     {
         Storage::fake('google');
         $stage = new InkubisStage;
-        $stage->forceFill(['id' => 15, 'tahapan_inkubasi' => 'Pra-Inkubasi'])->save();
+        $stage->forceFill(['id' => 15, 'tahapan_inkubasi' => 'Pra-Kewirausahaan'])->save();
         $this->actingAs($this->admin())->post('/add-program', [
-            'nama' => 'Program Baru', 'deskripsi' => 'Deskripsi', 'tanggal' => '2026-11-01', 'isPraKewirausahaan' => false,
+            'nama' => 'Program Baru', 'deskripsi' => 'Deskripsi', 'tanggal' => '2026-11-01',
         ])->assertRedirect('/kelola-program');
-        $this->assertDatabaseHas('inkubis_programs', ['nama_program' => 'Program Baru', 'tahapan_inkubasi_id' => 15]);
+        $this->assertDatabaseHas('inkubis_programs', [
+            'nama_program' => 'Program Baru',
+            'tahapan_inkubasi_id' => 15,
+            'pra_kewirausahaan' => true,
+        ]);
     }
 
     public function test_program_creation_fails_cleanly_when_drive_fails(): void
@@ -333,12 +339,15 @@ class InkubisFlowTest extends TestCase
     public function test_program_edit_without_rename_does_not_require_drive(): void
     {
         $program = $this->program();
+        $otherStage = new InkubisStage;
+        $otherStage->forceFill(['tahapan_inkubasi' => 'Masa-Inkubasi'])->save();
         Storage::shouldReceive('disk')->never();
         $this->actingAs($this->admin())->patch('/update-program/'.$program->id, [
             'nama' => $program->nama_program, 'deskripsi' => 'Baru', 'tanggal' => '2026-11-01',
-            'isPraKewirausahaan' => false, 'idTahapan' => $program->tahapan_inkubasi_id,
+            'idTahapan' => $otherStage->id,
         ])->assertSessionHasNoErrors();
         $this->assertSame('Baru', $program->fresh()->deskripsi);
+        $this->assertSame('Pra-Kewirausahaan', $program->fresh()->stage->tahapan_inkubasi);
     }
 
     public function test_failed_folder_rename_keeps_program_unchanged(): void
@@ -392,6 +401,52 @@ class InkubisFlowTest extends TestCase
             'inkubis_program_id' => $program->id,
             'current_stage' => 'documents',
         ]);
+        $this->assertSame('Pra-Kewirausahaan', $program->fresh()->stage->tahapan_inkubasi);
+    }
+
+    public function test_expired_registration_automatically_starts_pre_incubation(): void
+    {
+        $program = $this->program('Program Transisi', 'Pra-Kewirausahaan');
+        $preIncubation = new InkubisStage;
+        $preIncubation->forceFill(['tahapan_inkubasi' => 'Pra-Inkubasi'])->save();
+        $schedule = new JadwalPendaftaran;
+        $schedule->forceFill([
+            'inkubis_program_id' => $program->id,
+            'tanggal_buka' => now()->subDays(2),
+            'tanggal_tutup' => now()->subDay(),
+            'status' => 'buka',
+        ])->save();
+
+        $this->actingAs($this->admin())->get('/kelola-program')->assertOk();
+
+        $this->assertSame('tutup', $schedule->fresh()->status);
+        $this->assertSame($preIncubation->id, $program->fresh()->tahapan_inkubasi_id);
+        $this->assertFalse((bool) $program->fresh()->pra_kewirausahaan);
+    }
+
+    public function test_pre_incubation_program_can_reopen_registration_and_returns_to_pre_entrepreneurship(): void
+    {
+        $program = $this->program('Program Seleksi', 'Pra-Inkubasi');
+        $preEntrepreneurship = new InkubisStage;
+        $preEntrepreneurship->forceFill(['tahapan_inkubasi' => 'Pra-Kewirausahaan'])->save();
+
+        $oldSchedule = new JadwalPendaftaran;
+        $oldSchedule->forceFill([
+            'inkubis_program_id' => $program->id,
+            'tanggal_buka' => now()->subDays(4),
+            'tanggal_tutup' => now()->subDays(2),
+            'status' => 'tutup',
+        ])->save();
+
+        $this->actingAs($this->admin())->post('/pendaftaran-program', [
+            'program_id' => $program->id,
+            'tanggal_buka' => now()->subMinute()->format('Y-m-d H:i:s'),
+            'tanggal_tutup' => now()->addDay()->format('Y-m-d H:i:s'),
+            'status' => 'buka',
+        ])->assertSessionHasNoErrors()->assertRedirect('/kelola-program');
+
+        $this->assertSame($preEntrepreneurship->id, $program->fresh()->tahapan_inkubasi_id);
+        $this->assertTrue((bool) $program->fresh()->pra_kewirausahaan);
     }
 
     public function test_registration_cannot_open_after_the_pre_incubation_stages(): void

@@ -42,10 +42,10 @@ class OperationalFlowTest extends TestCase
         $this->admin = User::factory()->create(['role' => 'super_admin']);
         $this->staff = $this->admin;
         $this->stage = new InkubisStage;
-        $this->stage->tahapan_inkubasi = 'Pra-Inkubasi';
+        $this->stage->tahapan_inkubasi = 'Pra-Kewirausahaan';
         $this->stage->save();
         $this->program = new InkubisProgram;
-        $this->program->forceFill(['tahapan_inkubasi_id' => $this->stage->id, 'nama_program' => 'Program Uji', 'deskripsi' => 'Program', 'tanggal_penyelenggaraan' => now(), 'pra_kewirausahaan' => false])->save();
+        $this->program->forceFill(['tahapan_inkubasi_id' => $this->stage->id, 'nama_program' => 'Program Uji', 'deskripsi' => 'Program', 'tanggal_penyelenggaraan' => now(), 'pra_kewirausahaan' => true])->save();
         $this->schedule = new JadwalPendaftaran;
         $this->schedule->forceFill(['inkubis_program_id' => $this->program->id, 'tanggal_buka' => now()->subDay(), 'tanggal_tutup' => now()->addDay(), 'status' => 'buka'])->save();
     }
@@ -441,6 +441,9 @@ class OperationalFlowTest extends TestCase
             ->where('profileCompleteness.score', 96)
             ->where('profileCompleteness.complete', false)
             ->where('profileCompleteness.sections.5.missing.0', 'Foto produk')
+            ->where('learningOverview.materialCount', 0)
+            ->where('learningOverview.activeTestCount', 0)
+            ->where('learningOverview.inactiveTestCount', 0)
             ->has('profileOptions.businessClusters', 4));
     }
 

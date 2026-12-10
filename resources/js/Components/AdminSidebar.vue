@@ -37,7 +37,7 @@ const groups = [
     items: [
       { label: 'Monitoring Rutin', route: 'admin.monitoring.index', active: 'admin.monitoring.*', icon: '↗' },
       { label: 'Evaluasi Formal', route: 'admin.evaluations.index', active: 'admin.evaluations.*', icon: '▤' },
-      { label: 'Materi Inkubasi', route: 'admin.learning.index', active: 'admin.learning.*', icon: '▧' },
+      { label: 'Pembelajaran Inkubasi', route: 'admin.learning.index', active: 'admin.learning.*', icon: '▧' },
     ],
   },
 ]

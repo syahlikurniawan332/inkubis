@@ -19,4 +19,14 @@ class LearningClassical extends Model
     {
         return $this->hasMany(LearningMaterial::class)->orderBy('sort_order')->orderBy('id');
     }
+
+    public function questionBanks(): HasMany
+    {
+        return $this->hasMany(LearningQuestionBank::class);
+    }
+
+    public function assessmentSettings(): HasMany
+    {
+        return $this->hasMany(LearningAssessmentSetting::class);
+    }
 }

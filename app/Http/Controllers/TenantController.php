@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\InkubisStage;
 use App\Models\InkubisTenant;
+use App\Models\LearningMaterial;
 use App\Support\TenantProfileCompleteness;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -19,7 +20,10 @@ class TenantController extends Controller
 {
     private function profileData(Request $request): array
     {
-        $tenant = $request->user()->tenant()->with('inkubis.stage')->first();
+        $tenant = $request->user()->tenant()->with(['stage', 'inkubis.stage'])->first();
+        $participantStage = $tenant?->stage?->tahapan_inkubasi
+            ?? $tenant?->inkubis?->stage?->tahapan_inkubasi
+            ?? '-';
 
         return [
             'tenant' => $tenant,
@@ -30,8 +34,8 @@ class TenantController extends Controller
                 'cluster' => $tenant?->jenis_produk ?? '-',
                 'description' => $tenant?->deskripsi ?? '',
                 'joinDate' => $tenant?->created_at?->format('d-m-Y') ?? '-',
-                'phase' => $tenant?->inkubis?->stage?->tahapan_inkubasi ?? '-',
-                'status' => $tenant?->inkubis?->stage?->tahapan_inkubasi ?? '-',
+                'phase' => $participantStage,
+                'status' => $participantStage,
                 'phone' => $tenant?->phone ?? '', 'email' => $tenant?->email ?? '',
                 'address' => $tenant?->address ?? '', 'socialMedia' => $tenant?->social_media ?? [],
                 'brandName' => $tenant?->brand_name ?? $tenant?->nama_tenant ?? '',
@@ -367,6 +371,16 @@ class TenantController extends Controller
         $data = $this->profileData($request);
         $data['stages'] = InkubisStage::all();
         $data['documents'] = $data['tenant'] ? DocumentController::listing($request, $data['tenant']->inkubis_program_id) : [];
+        $learningMaterials = LearningMaterial::query()
+            ->where('is_published', true)
+            ->whereHas('classical.stage', fn ($query) => $query->where('slug', 'inkubasi'))
+            ->with('assessmentSetting:id,learning_material_id,is_active')
+            ->get();
+        $data['learningOverview'] = [
+            'materialCount' => $learningMaterials->count(),
+            'activeTestCount' => $learningMaterials->filter(fn ($material) => $material->assessmentSetting?->is_active)->count(),
+            'inactiveTestCount' => $learningMaterials->reject(fn ($material) => $material->assessmentSetting?->is_active)->count(),
+        ];
 
         return inertia('Tenant/Dashboard', $data);
     }

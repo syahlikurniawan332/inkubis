@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\FormPendaftaran;
+use App\Models\InkubisProgram;
 use App\Models\InkubisRegistrationStage;
 use App\Models\InkubisTenant;
 use App\Models\JadwalPendaftaran;
 use App\Support\DriveDirectory;
+use App\Support\ProgramStageSynchronizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -31,10 +33,15 @@ class FormPendaftaranController extends Controller
     public function show(Request $request, FormPendaftaran $registration)
     {
         abort_unless($registration->user_id === $request->user()->id, 403);
+        ProgramStageSynchronizer::synchronize();
 
         return inertia('Applications/Show', [
+            'participantStage' => $registration->status === 'accepted'
+                ? InkubisProgram::STAGE_INCUBATION
+                : InkubisProgram::STAGE_PRE_INCUBATION,
             'registration' => $registration->load([
-                'inkubis:id,nama_program',
+                'inkubis:id,nama_program,tahapan_inkubasi_id',
+                'inkubis.stage:id,tahapan_inkubasi',
                 'stages',
                 'histories' => fn ($query) => $query->with('actor:id,name')->latest(),
             ]),

@@ -75,10 +75,12 @@ class LearningContentSeeder extends Seeder
         DB::transaction(function () use ($curriculum) {
             foreach ($curriculum as $stageSlug => $classicals) {
                 $stage = LearningStage::query()->where('slug', $stageSlug)->firstOrFail();
-                foreach ($classicals as $classicalName => $materials) {
-                    $classical = LearningClassical::query()->firstOrCreate(
-                        ['learning_stage_id' => $stage->id, 'name' => $classicalName],
-                        ['description' => null, 'sort_order' => $stage->classicals()->max('sort_order') + 1]
+                foreach ($classicals as $classicalIndex => $materials) {
+                    $sortOrder = array_search($classicalIndex, array_keys($classicals), true) + 1;
+                    $classicalName = $stageSlug === 'inkubasi' ? 'Klasikal '.$sortOrder : $classicalIndex;
+                    $classical = LearningClassical::query()->updateOrCreate(
+                        ['learning_stage_id' => $stage->id, 'sort_order' => $sortOrder],
+                        ['name' => $classicalName, 'description' => null]
                     );
                     foreach ($materials as $materialTitle => $content) {
                         $material = LearningMaterial::query()->firstOrCreate(
