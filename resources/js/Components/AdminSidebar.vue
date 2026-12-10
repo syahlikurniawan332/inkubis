@@ -35,7 +35,6 @@ const groups = [
     label: 'Pembinaan tenant',
     icon: '◇',
     items: [
-      { label: 'Monitoring Rutin', route: 'admin.monitoring.index', active: 'admin.monitoring.*', icon: '↗' },
       { label: 'Evaluasi Formal', route: 'admin.evaluations.index', active: 'admin.evaluations.*', icon: '▤' },
       { label: 'Pembelajaran Inkubasi', route: 'admin.learning.index', active: 'admin.learning.*', icon: '▧' },
     ],

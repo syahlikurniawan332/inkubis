@@ -21,7 +21,7 @@ Akun Super Admin tidak dapat menjadi tenant. Satu akun dibatasi memiliki satu te
 
 ## Peran dan lokasi kerja
 
-- **Super Admin:** seluruh operasional seleksi di `/admin-dashboard`; akun di `/kelola-user`; program, tahap program, jadwal, materi, dokumen, dan monitoring tenant.
+- **Super Admin:** seluruh operasional seleksi di `/admin-dashboard`; akun di `/kelola-user`; program, tahap program, jadwal, materi, dan dokumen.
 - **Tenant:** dokumen di `/tenant-dashboard`; kontak, deskripsi, media sosial, logo, dan foto produk di `/tenant-profile`.
 - **Pengguna biasa:** informasi dan status pendaftaran pada `/`; rincian progres di `/pendaftaran-saya/{id}`; formulir pendaftaran mengikuti ID jadwal.
 - **Profil Akun:** `/profile`, untuk nama akun, email login, dan password. Ini berbeda dari Profil Usaha.
@@ -133,10 +133,10 @@ Bahasa pesan validasi lokal menggunakan `APP_LOCALE=id`. Waktu jadwal memakai `A
 
 ## Bukti dan batas pengujian
 
-Hasil terakhir: **82 pengujian otomatis lulus (559 pemeriksaan)** dan build Vite berhasil.
+Hasil terakhir: **93 pengujian otomatis lulus (780 pemeriksaan)** dan build Vite berhasil.
 
 Pengujian otomatis mencakup autentikasi yang sudah ada, pendaftaran dan keputusan, pencegahan duplikasi, rollback penyimpanan, pembatasan akses antarakun/program, profil, foto, dokumen, dan validasi. Penyimpanan Google pada pengujian menggunakan fake/mock; pengujian rename folder memakai simulasi operasi adapter.
 
-Pemeriksaan browser sebelumnya mencakup ukuran 390 × 844 piksel. Alur operasional yang kini dicakup pengujian otomatis adalah pengajuan pengguna, pemeriksaan berkas, wawancara, validasi usaha di lapangan, keputusan akhir oleh Super Admin, perubahan role menjadi tenant, penyimpanan profil/logo/foto, unggah dokumen, validasi laporan perkembangan, dan unduhan berkas. Pemeriksaan otomatis modul materi mencakup CRUD submateri, satu atau beberapa video, validasi dan normalisasi link Drive, draf dan terbit, pengurutan, serta penomoran berdasarkan urutan tersimpan. Build frontend terbaru berhasil.
+Pemeriksaan browser sebelumnya mencakup ukuran 390 × 844 piksel. Alur operasional yang kini dicakup pengujian otomatis adalah pengajuan pengguna, pemeriksaan berkas, wawancara, validasi usaha di lapangan, keputusan akhir oleh Super Admin, perubahan role menjadi tenant, penyimpanan profil/logo/foto, unggah dokumen, dan unduhan berkas. Pemeriksaan otomatis modul materi mencakup CRUD submateri, satu atau beberapa video, validasi dan normalisasi link Drive, draf dan terbit, pengurutan, serta penomoran berdasarkan urutan tersimpan. Build frontend terbaru berhasil.
 
 Konfigurasi Google Drive lokal belum tersedia saat pemeriksaan. Koneksi, unggah, rename folder, dan unduh pada Google Drive asli belum terverifikasi. Link video kurikulum masih kosong sehingga izin berbagi dan pemutaran file Drive asli juga belum dapat dibuktikan. Konfigurasi layanan dan pemeriksaan nyata tetap diperlukan sebelum aplikasi dinyatakan siap operasional penuh. Pengiriman email pemulihan password dan login Google juga perlu diverifikasi dengan layanan nyata jika akan digunakan.

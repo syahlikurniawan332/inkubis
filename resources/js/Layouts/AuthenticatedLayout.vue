@@ -89,13 +89,6 @@ onMounted(() => {
                                     Pembelajaran Inkubasi
                                 </NavLink>
                                 <NavLink
-                                    v-if="page.props.auth.user?.role === 'super_admin'"
-                                    :href="route('admin.monitoring.index')"
-                                    :active="route().current('admin.monitoring.*')"
-                                >
-                                    Monitoring Tenant
-                                </NavLink>
-                                <NavLink
                                     v-if="page.props.auth.user?.role === 'tenant'"
                                     :href="route('learning.show', learningStageSlug)"
                                     :active="route().current('learning.show')"
@@ -224,7 +217,6 @@ onMounted(() => {
                     <div v-if="page.props.auth.user?.role === 'super_admin'" class="space-y-1 pb-3">
                         <ResponsiveNavLink :href="route('admin.kelola-program')" :active="route().current('admin.kelola-program')">Manajemen Program</ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('admin.learning.index')" :active="route().current('admin.learning.*')">Pembelajaran Inkubasi</ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('admin.monitoring.index')" :active="route().current('admin.monitoring.*')">Monitoring Tenant</ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('admin.evaluations.index')" :active="route().current('admin.evaluations.*')">Evaluasi Formal</ResponsiveNavLink>
                     </div>
 

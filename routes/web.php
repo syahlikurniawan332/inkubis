@@ -5,8 +5,6 @@ use App\Http\Controllers\Admin\LearningAssessmentController;
 use App\Http\Controllers\Admin\LearningContentController;
 use App\Http\Controllers\Admin\ManajemenProgramController;
 use App\Http\Controllers\Admin\ManajemenUserController;
-use App\Http\Controllers\Admin\MonitoringController;
-use App\Http\Controllers\Admin\ProgressValidationController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\FormalEvaluationController;
 use App\Http\Controllers\FormalEvaluationEvidenceController;
@@ -17,7 +15,6 @@ use App\Http\Controllers\LearningController;
 use App\Http\Controllers\LearningLessonProgressController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TenantController;
-use App\Http\Controllers\TenantProgressReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'welcome'])->name('welcome');
@@ -44,10 +41,6 @@ Route::middleware('auth')->group(function () {
 
 // Super Admin routes
 Route::get('/admin-dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'role:super_admin'])->name('admin.dashboard');
-Route::get('/monitoring-tenant', [MonitoringController::class, 'index'])->middleware(['auth', 'role:super_admin'])->name('admin.monitoring.index');
-Route::post('/monitoring-tenant/{program}/indicators', [MonitoringController::class, 'storeIndicator'])->middleware(['auth', 'role:super_admin'])->name('admin.monitoring.indicators.store');
-Route::patch('/monitoring-tenant/{program}/indicators/{indicator}', [MonitoringController::class, 'updateIndicator'])->middleware(['auth', 'role:super_admin'])->name('admin.monitoring.indicators.update');
-Route::delete('/monitoring-tenant/{program}/indicators/{indicator}', [MonitoringController::class, 'destroyIndicator'])->middleware(['auth', 'role:super_admin'])->name('admin.monitoring.indicators.destroy');
 
 Route::middleware(['auth', 'role:super_admin'])->prefix('evaluasi-formal')->name('admin.evaluations.')->group(function () {
     Route::get('/', [\App\Http\Controllers\Admin\FormalEvaluationController::class, 'index'])->name('index');
@@ -101,12 +94,6 @@ Route::middleware(['auth', 'role:tenant'])->prefix('pembelajaran')->name('learni
 });
 
 Route::get('/tenant-profile', [TenantController::class, 'profile'])->middleware(['auth', 'role:tenant'])->name('tenant.profile');
-Route::get('/tenant-reports', [TenantProgressReportController::class, 'index'])->middleware(['auth', 'role:tenant'])->name('tenant.progress.index');
-Route::post('/tenant-reports', [TenantProgressReportController::class, 'store'])->middleware(['auth', 'role:tenant'])->name('tenant.progress.store');
-Route::post('/tenant-reports/{report}/submit', [TenantProgressReportController::class, 'submit'])->middleware(['auth', 'role:tenant'])->name('tenant.progress.submit');
-Route::post('/tenant-reports/{report}/evidences', [TenantProgressReportController::class, 'uploadEvidence'])->middleware(['auth', 'role:tenant'])->name('tenant.progress.evidences.store');
-Route::get('/tenant-report-evidences/{evidence}/file', [TenantProgressReportController::class, 'evidenceFile'])->middleware('auth')->name('tenant.progress.evidences.file');
-Route::delete('/tenant-report-evidences/{evidence}', [TenantProgressReportController::class, 'deleteEvidence'])->middleware(['auth', 'role:tenant'])->name('tenant.progress.evidences.destroy');
 
 Route::middleware(['auth', 'role:tenant'])->prefix('tenant-evaluations')->name('tenant.evaluations.')->group(function () {
     Route::get('/', [FormalEvaluationController::class, 'index'])->name('index');
@@ -140,6 +127,5 @@ Route::post('/tenant-profile/products', [TenantController::class, 'addProducts']
 Route::patch('/tenant-profile/products/{photo}', [TenantController::class, 'updateProduct'])->middleware(['auth', 'role:tenant'])->name('tenant.products.update');
 Route::delete('/tenant-profile/products/{photo}', [TenantController::class, 'deleteProduct'])->middleware(['auth', 'role:tenant'])->name('tenant.products.destroy');
 Route::get('/tenant-media/{tenant}/{photo}', [TenantController::class, 'media'])->middleware('auth')->name('tenant.media');
-Route::patch('/program/{program}/tenant/{tenant}/progress-reports/{report}/validate', [ProgressValidationController::class, 'update'])->middleware(['auth', 'role:super_admin'])->name('admin.progress-reports.validate');
 
 require __DIR__.'/auth.php';

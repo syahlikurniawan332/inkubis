@@ -8,7 +8,6 @@ use App\Models\InkubisDocument;
 use App\Models\InkubisProgram;
 use App\Models\InkubisStage;
 use App\Models\JadwalPendaftaran;
-use App\Support\DefaultProgressIndicators;
 use App\Support\DriveDirectory;
 use App\Support\ProgramStageSynchronizer;
 use Illuminate\Http\Request;
@@ -69,7 +68,6 @@ class ManajemenProgramController extends Controller
                         throw new \RuntimeException('Struktur folder program gagal dibuat.');
                     }
                 }
-                DefaultProgressIndicators::seedFor($program);
             });
         } catch (ValidationException $e) {
             throw $e;

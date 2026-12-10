@@ -30,11 +30,6 @@ class DriveDirectory
         return $program->nama_program.'/03 Data Tenant/'.self::entity($tenant->id, $tenant->nama_tenant).'/Dokumen';
     }
 
-    public static function tenantReport(InkubisProgram $program, InkubisTenant $tenant, \DateTimeInterface $period): string
-    {
-        return self::tenantReportRoot($program, $tenant).'/'.$period->format('Y/m');
-    }
-
     public static function tenantReportRoot(InkubisProgram $program, InkubisTenant $tenant): string
     {
         return $program->nama_program.'/04 Laporan Tenant/'.self::entity($tenant->id, $tenant->nama_tenant);
