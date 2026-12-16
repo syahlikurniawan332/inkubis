@@ -5,15 +5,15 @@ use App\Http\Controllers\Admin\LearningAssessmentController;
 use App\Http\Controllers\Admin\LearningContentController;
 use App\Http\Controllers\Admin\ManajemenProgramController;
 use App\Http\Controllers\Admin\ManajemenUserController;
+use App\Http\Controllers\Admin\PostIncubationController as AdminPostIncubationController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\FormalEvaluationController;
-use App\Http\Controllers\FormalEvaluationEvidenceController;
 use App\Http\Controllers\FormPendaftaranController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LearningAssessmentAttemptController;
 use App\Http\Controllers\LearningController;
 use App\Http\Controllers\LearningLessonProgressController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PostIncubationReportController;
 use App\Http\Controllers\TenantController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,14 +41,6 @@ Route::middleware('auth')->group(function () {
 
 // Super Admin routes
 Route::get('/admin-dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'role:super_admin'])->name('admin.dashboard');
-
-Route::middleware(['auth', 'role:super_admin'])->prefix('evaluasi-formal')->name('admin.evaluations.')->group(function () {
-    Route::get('/', [\App\Http\Controllers\Admin\FormalEvaluationController::class, 'index'])->name('index');
-    Route::post('/', [\App\Http\Controllers\Admin\FormalEvaluationController::class, 'store'])->name('store');
-    Route::get('/{evaluation}', [\App\Http\Controllers\Admin\FormalEvaluationController::class, 'show'])->name('show');
-    Route::put('/{evaluation}', [\App\Http\Controllers\Admin\FormalEvaluationController::class, 'update'])->name('update');
-    Route::patch('/{evaluation}/review', [\App\Http\Controllers\Admin\FormalEvaluationController::class, 'review'])->name('review');
-});
 
 Route::get('/kelola-user', [ManajemenUserController::class, 'index'])->middleware(['auth', 'role:super_admin'])->name('admin.kelola-user');
 Route::delete('/kelola-user/{user}/delete', [ManajemenUserController::class, 'destroy'])->middleware(['auth', 'role:super_admin'])->name('admin.deleteUser');
@@ -84,6 +76,15 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('kelola-materi')->name('
     Route::patch('/pengaturan-tes/{material}', [LearningAssessmentController::class, 'updateSetting'])->name('assessments.update');
 });
 
+Route::middleware(['auth', 'role:super_admin'])->prefix('pasca-inkubasi')->name('admin.post-incubation.')->group(function () {
+    Route::get('/', [AdminPostIncubationController::class, 'index'])->name('index');
+    Route::put('/transisi/{tenant}', [AdminPostIncubationController::class, 'scheduleTransition'])->name('transitions.schedule');
+    Route::delete('/transisi/{tenant}', [AdminPostIncubationController::class, 'cancelTransition'])->name('transitions.cancel');
+    Route::post('/periode', [AdminPostIncubationController::class, 'storePeriod'])->name('periods.store');
+    Route::patch('/periode/{period}', [AdminPostIncubationController::class, 'updatePeriod'])->name('periods.update');
+    Route::patch('/laporan/{report}/review', [AdminPostIncubationController::class, 'review'])->name('reports.review');
+});
+
 // Tenant Routes
 Route::get('/tenant-dashboard', [TenantController::class, 'dashboard'])->middleware(['auth', 'role:tenant'])->name('tenant.dashboard');
 Route::middleware(['auth', 'role:tenant'])->prefix('pembelajaran')->name('learning.')->group(function () {
@@ -95,16 +96,11 @@ Route::middleware(['auth', 'role:tenant'])->prefix('pembelajaran')->name('learni
 
 Route::get('/tenant-profile', [TenantController::class, 'profile'])->middleware(['auth', 'role:tenant'])->name('tenant.profile');
 
-Route::middleware(['auth', 'role:tenant'])->prefix('tenant-evaluations')->name('tenant.evaluations.')->group(function () {
-    Route::get('/', [FormalEvaluationController::class, 'index'])->name('index');
-    Route::get('/{evaluation}', [FormalEvaluationController::class, 'show'])->name('show');
-    Route::put('/{evaluation}', [FormalEvaluationController::class, 'update'])->name('update');
-    Route::post('/{evaluation}/submit', [FormalEvaluationController::class, 'submit'])->name('submit');
+Route::middleware(['auth', 'role:tenant'])->prefix('laporan-pasca-inkubasi')->name('tenant.post-incubation.')->group(function () {
+    Route::get('/', [PostIncubationReportController::class, 'index'])->name('index');
+    Route::put('/periode/{period}', [PostIncubationReportController::class, 'save'])->name('reports.save');
+    Route::post('/periode/{period}/kirim', [PostIncubationReportController::class, 'submit'])->name('reports.submit');
 });
-
-Route::post('/formal-evaluations/{evaluation}/evidences', [FormalEvaluationEvidenceController::class, 'store'])->middleware('auth')->name('formal-evaluations.evidences.store');
-Route::get('/formal-evaluation-evidences/{evidence}/file', [FormalEvaluationEvidenceController::class, 'file'])->middleware('auth')->name('formal-evaluations.evidences.file');
-Route::delete('/formal-evaluation-evidences/{evidence}', [FormalEvaluationEvidenceController::class, 'destroy'])->middleware('auth')->name('formal-evaluations.evidences.destroy');
 
 Route::get('/tenant-profile/regions/{level}', [TenantController::class, 'regionOptions'])->middleware(['auth', 'role:tenant'])->name('tenant.regions');
 

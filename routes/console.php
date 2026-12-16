@@ -12,3 +12,8 @@ Schedule::call(fn () => \App\Support\ProgramStageSynchronizer::synchronize())
     ->name('inkubis:synchronize-program-stages')
     ->everyMinute()
     ->withoutOverlapping();
+
+Schedule::call(fn () => \App\Support\TenantStageTransitionManager::applyDue())
+    ->name('inkubis:apply-tenant-stage-transitions')
+    ->everyMinute()
+    ->withoutOverlapping();

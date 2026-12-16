@@ -35,8 +35,8 @@ const groups = [
     label: 'Pembinaan tenant',
     icon: '◇',
     items: [
-      { label: 'Evaluasi Formal', route: 'admin.evaluations.index', active: 'admin.evaluations.*', icon: '▤' },
       { label: 'Pembelajaran Inkubasi', route: 'admin.learning.index', active: 'admin.learning.*', icon: '▧' },
+      { label: 'Pasca-Inkubasi', route: 'admin.post-incubation.index', active: 'admin.post-incubation.*', icon: '↗' },
     ],
   },
 ]

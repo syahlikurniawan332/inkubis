@@ -3,11 +3,12 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import ConfirmDialog from '@/Components/ConfirmDialog.vue';
 import InputError from '@/Components/InputError.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 
 const props = defineProps({
     tenantProfile: Object,
     tenant: Object,
+    selectionSnapshot: { type: Object, default: null },
     profileCompleteness: Object,
     profileOptions: Object,
 });
@@ -116,9 +117,54 @@ const liveMissingCount = computed(() => liveSections.value.reduce((total, item) 
 const liveTotal = computed(() => liveSections.value.reduce((total, item) => total + item.total, 0));
 const liveScore = computed(() => Math.round(((liveTotal.value - liveMissingCount.value) / liveTotal.value) * 100));
 const liveComplete = computed(() => liveMissingCount.value === 0);
+const firstIncompleteSection = computed(() => liveSections.value.find(item => !item.complete) ?? null);
+const missingFieldTargets = {
+    'Merek usaha': { tab: 'identity', id: 'tenant-brand' },
+    'Tahun mulai usaha': { tab: 'identity', id: 'tenant-year' },
+    'Nomor WhatsApp': { tab: 'identity', id: 'tenant-phone' },
+    'Email bisnis': { tab: 'identity', id: 'tenant-email' },
+    'Alamat usaha': { tab: 'identity', id: 'tenant-address' },
+    'Kota/kabupaten': { tab: 'identity', id: 'tenant-city' },
+    'Kecamatan': { tab: 'identity', id: 'tenant-district' },
+    'Provinsi': { tab: 'identity', id: 'tenant-province' },
+    'Nama produk utama': { tab: 'product', id: 'tenant-product' },
+    'Deskripsi usaha': { tab: 'product', id: 'tenant-description' },
+    'Status produk di pasar': { tab: 'product', id: 'tenant-market-status' },
+    'Keunggulan produk': { tab: 'product', id: 'tenant-advantage' },
+    'Kapasitas produksi': { tab: 'product', id: 'tenant-capacity' },
+    'Target pasar': { tab: 'market', id: 'tenant-market' },
+    'Saluran pemasaran': { tab: 'market', id: 'tenant-marketing-channels' },
+    'Rentang omzet bulanan': { tab: 'market', id: 'tenant-revenue' },
+    'Jumlah tenaga kerja': { tab: 'management', id: 'tenant-employees' },
+    'Target pengembangan usaha': { tab: 'management', id: 'tenant-goals' },
+    'Kebutuhan inkubasi': { tab: 'management', id: 'tenant-incubation-needs' },
+    'Status legalitas': { tab: 'management', id: 'tenant-legal-status' },
+    'NIB': { tab: 'management', id: 'tenant-nib' },
+    'Logo usaha': { tab: 'identity', id: 'tenant-logo' },
+    'Foto produk': { tab: null, id: 'product-gallery' },
+};
 const regionOptions = ref({ provinces: [], regencies: [], districts: [], postalCodes: [] });
 const regionLoading = ref('');
 const regionMessage = ref('');
+
+async function goToMissing(sectionItem, label = sectionItem?.missing?.[0]) {
+    const target = missingFieldTargets[label];
+    if (!target) return;
+
+    if (target.tab) activeTab.value = target.tab;
+    await nextTick();
+
+    const element = document.getElementById(target.id);
+    if (!element) return;
+
+    element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const focusTarget = element.matches('input, select, textarea, button')
+        ? element
+        : element.querySelector('input, select, textarea, button');
+    focusTarget?.focus({ preventScroll: true });
+    element.classList.add('ring-4', 'ring-amber-200', 'ring-offset-2');
+    window.setTimeout(() => element.classList.remove('ring-4', 'ring-amber-200', 'ring-offset-2'), 2200);
+}
 
 async function fetchRegionOptions(level, parent = '') {
     regionLoading.value = level;
@@ -271,6 +317,24 @@ function removePhoto() {
                     <div class="mt-6 h-2 overflow-hidden rounded-full bg-white/10"><div class="h-full rounded-full bg-gradient-to-r from-amber-300 to-emerald-300 transition-all duration-300" :style="{ width: `${liveScore}%` }" /></div>
                 </section>
 
+                <details v-if="selectionSnapshot" class="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+                    <summary class="cursor-pointer list-none">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div><p class="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">Referensi terkunci</p><h2 class="mt-1 text-lg font-black text-slate-900">Data awal saat seleksi</h2></div>
+                            <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">Lihat data awal</span>
+                        </div>
+                        <p class="mt-2 text-sm leading-6 text-slate-500">Data ini berasal dari pendaftaran dan tidak berubah ketika Profil Usaha diperbarui.</p>
+                    </summary>
+                    <dl class="mt-5 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-3">
+                        <div><dt class="text-xs font-bold uppercase tracking-wide text-slate-400">Nama usaha</dt><dd class="mt-1 font-bold text-slate-800">{{ selectionSnapshot.businessName }}</dd></div>
+                        <div><dt class="text-xs font-bold uppercase tracking-wide text-slate-400">Jenis produk</dt><dd class="mt-1 font-bold text-slate-800">{{ selectionSnapshot.productType }}</dd></div>
+                        <div><dt class="text-xs font-bold uppercase tracking-wide text-slate-400">Diterima sebagai tenant</dt><dd class="mt-1 font-bold text-slate-800">{{ selectionSnapshot.acceptedAt || '-' }}</dd></div>
+                        <div><dt class="text-xs font-bold uppercase tracking-wide text-slate-400">Email pendaftaran</dt><dd class="mt-1 text-sm text-slate-700">{{ selectionSnapshot.email || '-' }}</dd></div>
+                        <div><dt class="text-xs font-bold uppercase tracking-wide text-slate-400">WhatsApp saat mendaftar</dt><dd class="mt-1 text-sm text-slate-700">{{ selectionSnapshot.phone || '-' }}</dd></div>
+                        <div class="sm:col-span-2 lg:col-span-3"><dt class="text-xs font-bold uppercase tracking-wide text-slate-400">Deskripsi awal</dt><dd class="mt-1 whitespace-pre-line text-sm leading-6 text-slate-700">{{ selectionSnapshot.description }}</dd></div>
+                    </dl>
+                </details>
+
                 <p v-if="!tenant" class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900">Akun belum terhubung ke data usaha. Hubungi Super Admin.</p>
 
                 <template v-else>
@@ -279,17 +343,26 @@ function removePhoto() {
                             <section class="rounded-3xl border border-slate-200 bg-white p-5">
                                 <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-black text-slate-900">Checklist profil</h2><span class="rounded-full px-2.5 py-1 text-xs font-black" :class="liveComplete ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'" aria-live="polite">{{ liveComplete ? 'Lengkap' : `${liveMissingCount} tersisa` }}</span></div>
                                 <p v-if="profile.isDirty" class="mt-2 text-xs font-semibold text-amber-700">Perubahan belum disimpan</p>
+                                <div v-if="!liveComplete" class="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                                    <p class="text-xs font-black uppercase tracking-wide text-amber-800">Masih perlu dilengkapi</p>
+                                    <p class="mt-1 text-sm leading-5 text-amber-950">{{ liveMissingCount }} data belum terisi. Pilih bagian di bawah untuk melihat rinciannya.</p>
+                                    <button v-if="firstIncompleteSection" type="button" class="mt-3 inline-flex items-center gap-2 rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-black text-amber-950 transition hover:bg-amber-300" @click="goToMissing(firstIncompleteSection)">Lengkapi sekarang <span aria-hidden="true">→</span></button>
+                                </div>
                                 <div class="mt-4 space-y-3">
-                                    <div v-for="item in liveSections" :key="item.key" class="flex items-center gap-3 rounded-2xl border p-3 transition" :class="item.complete ? 'border-emerald-100 bg-emerald-50/60' : 'border-slate-100 bg-slate-50/60'">
-                                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-black transition" :class="item.complete ? 'bg-emerald-100 text-emerald-700' : 'bg-white text-slate-400 ring-1 ring-slate-200'">{{ item.complete ? '✓' : '·' }}</span>
-                                        <p class="min-w-0 flex-1 text-sm font-bold text-slate-700">{{ item.label }}</p>
-                                        <span class="shrink-0 text-[11px] font-bold" :class="item.complete ? 'text-emerald-700' : 'text-slate-500'">{{ item.completed }}/{{ item.total }}</span>
-                                    </div>
+                                    <button v-for="item in liveSections" :key="item.key" type="button" :disabled="item.complete" class="w-full rounded-2xl border p-3 text-left transition" :class="item.complete ? 'cursor-default border-emerald-100 bg-emerald-50/60' : 'border-amber-200 bg-amber-50/60 hover:border-amber-300 hover:bg-amber-50'" :aria-label="item.complete ? `${item.label} lengkap` : `Lengkapi ${item.missing.join(', ')}`" @click="goToMissing(item)">
+                                        <span class="flex items-center gap-3">
+                                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black transition" :class="item.complete ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'">{{ item.complete ? '✓' : '!' }}</span>
+                                            <span class="min-w-0 flex-1 text-sm font-bold text-slate-700">{{ item.label }}</span>
+                                            <span class="shrink-0 text-[11px] font-bold" :class="item.complete ? 'text-emerald-700' : 'text-amber-800'">{{ item.completed }}/{{ item.total }}</span>
+                                            <span v-if="!item.complete" class="text-sm font-black text-amber-700" aria-hidden="true">→</span>
+                                        </span>
+                                        <span v-if="!item.complete" class="mt-2 block pl-10 text-xs font-semibold leading-5 text-amber-800">Belum diisi: {{ item.missing.join(', ') }}</span>
+                                    </button>
                                 </div>
                             </section>
                             <section class="rounded-3xl border border-emerald-100 bg-emerald-50 p-5 text-sm leading-6 text-emerald-900">
                                 <p class="font-black">Mengapa data ini diperlukan?</p>
-                                <p class="mt-2">Profil menjadi dasar pemetaan mentor, target inkubasi, legalitas, pasar, serta evaluasi perkembangan usaha.</p>
+                                <p class="mt-2">Profil ini mencatat kondisi usaha terkini untuk kebutuhan pembinaan. Data awal saat seleksi tetap disimpan terpisah sebagai referensi.</p>
                             </section>
                         </aside>
 
@@ -342,7 +415,7 @@ function removePhoto() {
                                 <section v-show="activeTab === 'market'" class="space-y-6">
                                     <div><p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">Bagian 3</p><h2 class="mt-1 text-xl font-black text-slate-900">Pasar dan penjualan</h2><p class="mt-2 text-sm text-slate-500">Data ini menjadi dasar penetapan target pertumbuhan pasar dan omzet.</p></div>
                                     <div><label for="tenant-market" class="block text-sm font-bold text-slate-700">Target pelanggan/pasar</label><textarea id="tenant-market" v-model="profile.targetMarket" maxlength="3000" rows="3" placeholder="Contoh: keluarga muda di Kota Medan yang membutuhkan makanan praktis" class="mt-2 w-full rounded-xl border-slate-200" /><InputError :message="profile.errors.targetMarket" /></div>
-                                    <fieldset><legend class="text-sm font-bold text-slate-700">Saluran pemasaran yang digunakan</legend><div class="mt-3 grid gap-3 sm:grid-cols-2"><label v-for="option in profileOptions.marketingChannels" :key="option.value" class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-700 hover:border-emerald-300"><input v-model="profile.marketingChannels" type="checkbox" :value="option.value" class="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />{{ option.label }}</label></div><InputError :message="profile.errors.marketingChannels" /></fieldset>
+                                    <fieldset id="tenant-marketing-channels" class="scroll-mt-28 rounded-xl transition"><legend class="text-sm font-bold text-slate-700">Saluran pemasaran yang digunakan</legend><div class="mt-3 grid gap-3 sm:grid-cols-2"><label v-for="option in profileOptions.marketingChannels" :key="option.value" class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-700 hover:border-emerald-300"><input v-model="profile.marketingChannels" type="checkbox" :value="option.value" class="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />{{ option.label }}</label></div><InputError :message="profile.errors.marketingChannels" /></fieldset>
                                     <div><label for="tenant-revenue" class="block text-sm font-bold text-slate-700">Rentang omzet rata-rata per bulan</label><select id="tenant-revenue" v-model="profile.monthlyRevenueRange" class="mt-2 w-full rounded-xl border-slate-200"><option value="">Pilih rentang omzet</option><option v-for="option in profileOptions.revenueRanges" :key="option.value" :value="option.value">{{ option.label }}</option></select><p class="mt-2 text-xs text-slate-500">Rentang digunakan untuk pemetaan program; angka transaksi rinci tidak diminta di profil.</p><InputError :message="profile.errors.monthlyRevenueRange" /></div>
                                     <fieldset><legend class="text-sm font-bold text-slate-700">Media sosial dan situs</legend><div v-for="(social, index) in profile.socialMedia" :key="index" class="mt-3"><div class="flex flex-wrap gap-2"><select v-model="social.type" :aria-label="`Jenis media sosial ${index + 1}`" class="rounded-xl border-slate-200 text-sm"><option v-for="type in ['instagram','facebook','tiktok','website','x','linkedin']" :key="type">{{ type }}</option></select><input v-model="social.value" :aria-label="`Username atau alamat media sosial ${index + 1}`" placeholder="Username atau alamat situs" required maxlength="255" class="min-w-0 flex-1 rounded-xl border-slate-200 text-sm" /><button type="button" @click="profile.socialMedia.splice(index, 1)" class="rounded-xl px-3 text-sm font-bold text-red-700 hover:bg-red-50">Hapus</button></div><InputError :message="profile.errors[`socialMedia.${index}.value`] || profile.errors[`socialMedia.${index}.type`]" /></div><button v-if="profile.socialMedia.length < 10" type="button" @click="profile.socialMedia.push({ type: 'instagram', value: '' })" class="mt-3 text-sm font-bold text-emerald-700">+ Tambah media sosial</button><InputError :message="profile.errors.socialMedia" /></fieldset>
                                 </section>
@@ -358,7 +431,7 @@ function removePhoto() {
                                     </div>
                                     <fieldset><legend class="text-sm font-bold text-slate-700">Perizinan/sertifikasi yang sudah dimiliki</legend><div class="mt-3 grid gap-3 sm:grid-cols-2"><label v-for="option in profileOptions.certifications" :key="option.value" class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-700 hover:border-emerald-300"><input v-model="profile.certifications" type="checkbox" :value="option.value" class="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />{{ option.label }}</label></div><InputError :message="profile.errors.certifications" /></fieldset>
                                     <div><label for="tenant-goals" class="block text-sm font-bold text-slate-700">Target usaha selama mengikuti inkubasi</label><textarea id="tenant-goals" v-model="profile.businessGoals" maxlength="5000" rows="3" placeholder="Tuliskan hasil yang ingin dicapai dalam 6–12 bulan" class="mt-2 w-full rounded-xl border-slate-200" /><InputError :message="profile.errors.businessGoals" /></div>
-                                    <fieldset><legend class="text-sm font-bold text-slate-700">Kebutuhan pendampingan utama</legend><div class="mt-3 grid gap-3 sm:grid-cols-2"><label v-for="option in profileOptions.incubationNeeds" :key="option.value" class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-700 hover:border-emerald-300"><input v-model="profile.incubationNeeds" type="checkbox" :value="option.value" class="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />{{ option.label }}</label></div><InputError :message="profile.errors.incubationNeeds" /></fieldset>
+                                    <fieldset id="tenant-incubation-needs" class="scroll-mt-28 rounded-xl transition"><legend class="text-sm font-bold text-slate-700">Kebutuhan pendampingan utama</legend><div class="mt-3 grid gap-3 sm:grid-cols-2"><label v-for="option in profileOptions.incubationNeeds" :key="option.value" class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-700 hover:border-emerald-300"><input v-model="profile.incubationNeeds" type="checkbox" :value="option.value" class="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />{{ option.label }}</label></div><InputError :message="profile.errors.incubationNeeds" /></fieldset>
                                 </section>
                             </div>
 
@@ -385,7 +458,7 @@ function removePhoto() {
                         </div>
                     </section>
 
-                    <section class="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
+                    <section id="product-gallery" tabindex="-1" class="scroll-mt-28 rounded-3xl border border-slate-200 bg-white p-5 transition sm:p-7">
                         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"><div><p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">Galeri produk</p><h2 class="mt-1 text-xl font-black text-slate-900">Foto Produk</h2></div><p class="text-sm text-slate-500">Maksimal 20 foto per usaha</p></div>
                         <p v-if="!tenantProfile.productPhotos.length" class="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">Belum ada foto produk. Tambahkan minimal satu foto agar profil lengkap.</p>
                         <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"><article v-for="photo in tenantProfile.productPhotos" :key="photo.id" class="overflow-hidden rounded-2xl border border-slate-200 bg-white"><img :src="photo.url" :alt="photo.description || 'Foto produk'" class="h-52 w-full bg-slate-50 object-contain" /><div class="p-4"><form v-if="editing === photo.id" @submit.prevent="savePhoto" class="space-y-2"><label :for="`photo-${photo.id}`" class="text-sm font-bold">Deskripsi foto</label><textarea :id="`photo-${photo.id}`" v-model="edit.description" maxlength="1000" class="w-full rounded-xl border-slate-200 text-sm" /><InputError :message="edit.errors.description" /><div class="flex gap-3 text-sm"><button :disabled="edit.processing" class="font-bold text-emerald-700">{{ edit.processing ? 'Menyimpan...' : 'Simpan' }}</button><button type="button" :disabled="edit.processing" @click="editing = null">Batal</button></div></form><template v-else><p class="min-h-10 text-sm leading-5 text-slate-600">{{ photo.description || 'Belum ada deskripsi.' }}</p><div class="mt-3 flex gap-4 text-sm"><button @click="editPhoto(photo)" class="font-bold text-emerald-700">Ubah</button><button @click="removal.clearErrors(); removing = photo" class="font-bold text-red-700">Hapus</button></div></template></div></article></div>

@@ -64,19 +64,9 @@ class InkubisProgram extends Model
         return $this->belongsTo(InkubisStage::class, 'tahapan_inkubasi_id');
     }
 
-    public function progressIndicators()
+    public function postIncubationPeriods()
     {
-        return $this->hasMany(InkubisProgressIndicator::class, 'inkubis_program_id')
-            ->orderBy('sort_order')->orderBy('id');
+        return $this->hasMany(PostIncubationPeriod::class, 'inkubis_program_id');
     }
 
-    public function progressReports()
-    {
-        return $this->hasMany(InkubisProgressReport::class, 'inkubis_program_id');
-    }
-
-    public function formalEvaluations()
-    {
-        return $this->hasMany(InkubisFormalEvaluation::class, 'inkubis_program_id');
-    }
 }

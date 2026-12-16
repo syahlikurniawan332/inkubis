@@ -146,6 +146,7 @@ class PendaftaranController extends Controller
                 $tenant->forceFill([
                     'user_id' => $user->id,
                     'inkubis_program_id' => $form->inkubis_program_id,
+                    'source_registration_id' => $form->id,
                     'tahapan_inkubasi_id' => $incubationStage->id,
                     'nama_tenant' => $form->nama_tenant,
                     'brand_name' => $form->nama_tenant,

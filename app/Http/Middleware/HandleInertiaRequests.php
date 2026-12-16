@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Support\TenantStageTransitionManager;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -31,6 +32,12 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
+        if ($user?->role === 'tenant') {
+            $tenantId = $user->tenant()->value('id');
+            if ($tenantId) {
+                TenantStageTransitionManager::applyDue($tenantId);
+            }
+        }
 
         return [
             ...parent::share($request),
@@ -46,6 +53,7 @@ class HandleInertiaRequests extends Middleware
                 ]
                 : null,
                 'learningStageSlug' => fn () => $this->learningStageSlug($user),
+                'isPostIncubationTenant' => fn () => $this->isPostIncubationTenant($user),
             ],
         ];
     }
@@ -66,5 +74,18 @@ class HandleInertiaRequests extends Middleware
             'Pasca-Inkubasi' => 'pasca-inkubasi',
             default => 'inkubasi',
         };
+    }
+
+    private function isPostIncubationTenant(?User $user): bool
+    {
+        if (! $user || $user->role !== 'tenant') {
+            return false;
+        }
+
+        $tenant = $user->tenant()->with(['stage', 'inkubis.stage'])->first();
+        $participantStage = $tenant?->stage?->tahapan_inkubasi
+            ?? $tenant?->inkubis?->stage?->tahapan_inkubasi;
+
+        return $participantStage === 'Pasca-Inkubasi';
     }
 }

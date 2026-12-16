@@ -106,12 +106,6 @@ class ManajemenProgramController extends Controller
                             }
                         }
                     }
-                    foreach (\App\Models\InkubisProgressEvidence::whereHas('report', fn ($query) => $query->where('inkubis_program_id', $program->id))->get() as $evidence) {
-                        if (str_starts_with($evidence->path, $oldName.'/')) {
-                            $evidence->path = $data['nama'].substr($evidence->path, strlen($oldName));
-                            $evidence->save();
-                        }
-                    }
                 }
                 $program->nama_program = $data['nama'];
                 $program->deskripsi = $data['deskripsi'];

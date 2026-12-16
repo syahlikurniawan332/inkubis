@@ -102,6 +102,13 @@ onMounted(() => {
                                 >
                                     Profil Usaha
                                 </NavLink>
+                                <NavLink
+                                    v-if="page.props.auth.user?.role === 'tenant'"
+                                    :href="route('tenant.post-incubation.index')"
+                                    :active="route().current('tenant.post-incubation.*')"
+                                >
+                                    Laporan Pasca-Inkubasi
+                                </NavLink>
                             </div>
                         </div>
 
@@ -217,12 +224,13 @@ onMounted(() => {
                     <div v-if="page.props.auth.user?.role === 'super_admin'" class="space-y-1 pb-3">
                         <ResponsiveNavLink :href="route('admin.kelola-program')" :active="route().current('admin.kelola-program')">Manajemen Program</ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('admin.learning.index')" :active="route().current('admin.learning.*')">Pembelajaran Inkubasi</ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('admin.evaluations.index')" :active="route().current('admin.evaluations.*')">Evaluasi Formal</ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('admin.post-incubation.index')" :active="route().current('admin.post-incubation.*')">Pasca-Inkubasi</ResponsiveNavLink>
                     </div>
 
                     <div v-if="page.props.auth.user?.role === 'tenant'" class="space-y-1 pb-3">
                         <ResponsiveNavLink :href="route('learning.show', learningStageSlug)" :active="route().current('learning.show')">Materi Inkubasi</ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('tenant.profile')" :active="route().current('tenant.profile*')">Profil Usaha</ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('tenant.post-incubation.index')" :active="route().current('tenant.post-incubation.*')">Laporan Pasca-Inkubasi</ResponsiveNavLink>
                     </div>
 
                     <!-- Responsive Settings Options -->
@@ -260,7 +268,7 @@ onMounted(() => {
             </header>
 
             <!-- Page Content -->
-            <main class="relative z-0">
+            <main class="relative">
                 <slot />
             </main>
         </div>

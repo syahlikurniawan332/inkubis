@@ -48,6 +48,11 @@ class InkubisTenant extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function sourceRegistration()
+    {
+        return $this->belongsTo(FormPendaftaran::class, 'source_registration_id');
+    }
+
     public function accessibleDocuments()
     {
         // Relasi ke Model InkubisDocument
@@ -59,13 +64,14 @@ class InkubisTenant extends Model
         )->withTimestamps();
     }
 
-    public function progressReports()
+    public function postIncubationReports()
     {
-        return $this->hasMany(InkubisProgressReport::class, 'inkubis_tenant_id');
+        return $this->hasMany(PostIncubationReport::class, 'inkubis_tenant_id');
     }
 
-    public function formalEvaluations()
+    public function stageTransitions()
     {
-        return $this->hasMany(InkubisFormalEvaluation::class, 'inkubis_tenant_id');
+        return $this->hasMany(TenantStageTransition::class, 'inkubis_tenant_id');
     }
+
 }

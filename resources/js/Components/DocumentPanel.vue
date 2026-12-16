@@ -28,7 +28,6 @@ const tenantDocumentTypes = [
 const managerDocumentTypes = [
     { value: 'materi', label: 'Materi / Panduan', hint: 'Materi belajar atau panduan untuk tenant.' },
     { value: 'template', label: 'Template Dokumen', hint: 'Format tugas, laporan, atau dokumen kerja.' },
-    { value: 'evaluasi', label: 'Hasil Evaluasi', hint: 'Catatan evaluasi atau hasil penilaian tenant.' },
     { value: 'pengumuman', label: 'Pengumuman Program', hint: 'Informasi resmi atau jadwal kegiatan.' },
     { value: 'internal', label: 'Dokumen Internal', hint: 'Dokumen yang hanya digunakan tim pengelola.' },
     { value: 'lainnya', label: 'Dokumen Lainnya', hint: 'Dokumen program di luar kategori tersebut.' },

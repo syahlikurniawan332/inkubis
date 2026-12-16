@@ -8,6 +8,7 @@ import { computed } from 'vue';
 const props = defineProps({
     tenantProfile: Object,
     tenant: Object,
+    selectionSnapshot: { type: Object, default: null },
     documents: Array,
     stages: Array,
     profileCompleteness: Object,
@@ -54,10 +55,10 @@ const learningStageSlug = computed(() => page.props.auth.learningStageSlug ?? 'i
                 <template v-else>
                     <section aria-labelledby="fokus-dashboard">
                         <div class="mb-4"><p class="brand-section-kicker">Akses utama</p><h2 id="fokus-dashboard" class="mt-1 text-xl font-black text-slate-900">Fokus Anda saat ini</h2></div>
-                        <div class="grid gap-4 md:grid-cols-3">
+                        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                             <Link :href="route('tenant.profile')" class="brand-card brand-card-interactive group flex items-center gap-4 rounded-3xl p-5">
                                 <span class="brand-icon-tile h-12 w-12 shrink-0 rounded-2xl"><svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-3-3v6m7 5H5a2 2 0 01-2-2V6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2z" /></svg></span>
-                                <span class="min-w-0 flex-1"><span class="block font-black text-slate-900">Profil usaha</span><span class="mt-1 block text-sm leading-5 text-slate-500">Data usaha, produk, dan legalitas.</span></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-emerald-600">→</span>
+                                <span class="min-w-0 flex-1"><span class="block font-black text-slate-900">Profil usaha</span><span class="mt-1 block text-sm leading-5 text-slate-500">Data usaha terkini; data awal seleksi tetap tersimpan.</span></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-emerald-600">→</span>
                             </Link>
                             <Link :href="route('learning.show', learningStageSlug)" class="brand-card brand-card-interactive group flex items-center gap-4 rounded-3xl p-5">
                                 <span class="brand-icon-tile h-12 w-12 shrink-0 rounded-2xl"><svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg></span>
@@ -70,6 +71,13 @@ const learningStageSlug = computed(() => page.props.auth.learningStageSlug ?? 'i
                                 <span class="brand-icon-tile h-12 w-12 shrink-0 rounded-2xl"><svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9l-6-6H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg></span>
                                 <span class="min-w-0 flex-1"><span class="block font-black text-slate-900">Dokumen inkubasi</span><span class="mt-1 block text-sm leading-5 text-slate-500">Tugas dan dokumen program.</span></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-emerald-600">↓</span>
                             </a>
+                            <Link :href="route('tenant.post-incubation.index')" class="brand-card brand-card-interactive group flex items-center gap-4 rounded-3xl p-5">
+                                <span class="brand-icon-tile h-12 w-12 shrink-0 rounded-2xl"><svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-6m4 6V7m4 10v-3M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg></span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="flex flex-wrap items-center gap-2"><span class="font-black text-slate-900">Laporan Pasca-Inkubasi</span><span v-if="tenantProfile.phase !== 'Pasca-Inkubasi'" class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-500">Terkunci</span></span>
+                                    <span class="mt-1 block text-sm leading-5 text-slate-500">{{ tenantProfile.phase === 'Pasca-Inkubasi' ? 'Isi laporan dan lihat grafik perkembangan usaha.' : 'Wadah laporan tersedia setelah masuk tahap Pasca-Inkubasi.' }}</span>
+                                </span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-emerald-600">{{ tenantProfile.phase === 'Pasca-Inkubasi' ? '→' : '🔒' }}</span>
+                            </Link>
                         </div>
                     </section>
 

@@ -20,13 +20,24 @@ class TenantController extends Controller
 {
     private function profileData(Request $request): array
     {
-        $tenant = $request->user()->tenant()->with(['stage', 'inkubis.stage'])->first();
+        $tenant = $request->user()->tenant()->with(['stage', 'inkubis.stage', 'sourceRegistration'])->first();
+        $sourceRegistration = $tenant?->sourceRegistration;
         $participantStage = $tenant?->stage?->tahapan_inkubasi
             ?? $tenant?->inkubis?->stage?->tahapan_inkubasi
             ?? '-';
 
         return [
             'tenant' => $tenant,
+            'selectionSnapshot' => $sourceRegistration ? [
+                'registrationId' => $sourceRegistration->id,
+                'businessName' => $sourceRegistration->nama_tenant,
+                'productType' => $sourceRegistration->jenis_produk,
+                'description' => $sourceRegistration->deskripsi,
+                'email' => $sourceRegistration->email,
+                'phone' => $sourceRegistration->no_hp,
+                'submittedAt' => $sourceRegistration->submitted_at?->format('d-m-Y H:i'),
+                'acceptedAt' => $sourceRegistration->accepted_at?->format('d-m-Y H:i'),
+            ] : null,
             'tenantProfile' => [
                 'name' => $request->user()->name,
                 'businessName' => $tenant?->nama_tenant ?? 'Belum terhubung ke program',

@@ -109,12 +109,22 @@ class SelectionFlowTest extends TestCase
         $this->assertSame('accepted', $this->registration->fresh()->status);
         $this->assertSame('tenant', $this->applicant->fresh()->role);
         $this->assertSame('Masa-Inkubasi', $this->program->fresh()->stage->tahapan_inkubasi);
-        $this->assertDatabaseHas('inkubis_tenants', ['user_id' => $this->applicant->id, 'inkubis_program_id' => $this->program->id]);
+        $this->assertDatabaseHas('inkubis_tenants', [
+            'user_id' => $this->applicant->id,
+            'inkubis_program_id' => $this->program->id,
+            'source_registration_id' => $this->registration->id,
+        ]);
         $this->assertSame('Masa-Inkubasi', $this->applicant->fresh()->tenant->stage->tahapan_inkubasi);
         $this->actingAs($this->applicant->fresh())->get(route('tenant.dashboard'))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Tenant/Dashboard')
+                ->where('selectionSnapshot.businessName', 'Kopi Seleksi')
+                ->where('selectionSnapshot.description', 'Usaha kopi lokal.')
                 ->where('auth.learningStageSlug', 'inkubasi'));
+        $this->patch(route('tenant.profile.update'), ['description' => 'Kondisi usaha terkini setelah diterima.'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('Kondisi usaha terkini setelah diterima.', $this->applicant->fresh()->tenant->deskripsi);
+        $this->assertSame('Usaha kopi lokal.', $this->registration->fresh()->deskripsi);
         $postIncubationStageId = InkubisStage::where('tahapan_inkubasi', 'Pasca-Inkubasi')->value('id');
         $this->program->forceFill(['tahapan_inkubasi_id' => $postIncubationStageId])->save();
         $this->applicant->fresh()->tenant->forceFill(['tahapan_inkubasi_id' => $postIncubationStageId])->save();

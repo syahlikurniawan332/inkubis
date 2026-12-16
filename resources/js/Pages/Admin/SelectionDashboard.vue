@@ -47,8 +47,7 @@ const statusClass = (value) => ({
         <section class="brand-hero rounded-3xl p-6 sm:p-9">
           <p class="brand-kicker text-xs">Pusat Kendali Super Admin</p>
           <div class="mt-2 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <div><h1 class="text-2xl font-black sm:text-3xl">Ringkasan Operasional INBIS</h1><p class="mt-2 max-w-2xl text-sm leading-6 text-brand-100">Lihat pekerjaan yang perlu ditindaklanjuti, lalu masuk ke seleksi atau evaluasi formal tanpa berpindah-pindah menu.</p></div>
-            <div class="flex flex-wrap gap-2"><Link :href="route('admin.evaluations.index')" class="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-brand-950">Evaluasi Formal</Link></div>
+            <div><h1 class="text-2xl font-black sm:text-3xl">Ringkasan Operasional INBIS</h1><p class="mt-2 max-w-2xl text-sm leading-6 text-brand-100">Pantau pendaftaran calon tenant dan akses modul operasional dari satu tempat.</p></div>
           </div>
         </section>
 
@@ -56,7 +55,7 @@ const statusClass = (value) => ({
           <article v-for="item in [
             ['Total pendaftaran', totals.registrations],
             ['Dalam seleksi', totals.inReview],
-            ['Evaluasi perlu diperiksa', totals.evaluationsWaiting],
+            ['Menunggu penetapan', totals.awaitingFinal],
           ]" :key="item[0]" class="brand-card rounded-2xl p-5">
             <p class="text-sm font-medium text-slate-500">{{ item[0] }}</p><p class="mt-2 text-3xl font-black text-slate-900">{{ item[1] }}</p>
           </article>
@@ -65,7 +64,7 @@ const statusClass = (value) => ({
         <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <Link v-for="module in [
             {title:'Program & Pendaftaran',text:'Atur program, jadwal, dan periode pendaftaran.',route:'admin.kelola-program'},
-            {title:'Evaluasi Formal',text:'Kelola empat instrumen evaluasi resmi 2026.',route:'admin.evaluations.index'},
+            {title:'Pengguna',text:'Kelola akun pengguna dan hak akses sistem.',route:'admin.kelola-user'},
             {title:'Pembelajaran Inkubasi',text:'Kelola materi, bank soal, dan tes Klasikal.',route:'admin.learning.index'},
           ]" :key="module.title" :href="route(module.route)" class="brand-card brand-card-interactive rounded-2xl p-5"><span class="inline-flex rounded-lg bg-brand-50 px-3 py-1 text-[10px] font-black uppercase tracking-wide text-brand-800">Buka modul</span><h2 class="mt-4 font-black text-slate-900">{{ module.title }}</h2><p class="mt-2 text-sm leading-6 text-slate-500">{{ module.text }}</p></Link>
         </section>
