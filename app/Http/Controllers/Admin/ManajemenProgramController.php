@@ -22,11 +22,15 @@ class ManajemenProgramController extends Controller
     public function index()
     {
         ProgramStageSynchronizer::synchronize();
+        $driveFolderId = trim((string) config('filesystems.disks.google.folderId'));
 
         return inertia('Admin/KelolaProgram', [
             'programs' => InkubisProgram::with(['stage', 'tenants'])->get(),
             'jadwalPendaftaran' => JadwalPendaftaran::with('inkubis')->get(),
             'registrationStages' => InkubisProgram::REGISTRATION_SCHEDULE_STAGES,
+            'googleDriveUrl' => $driveFolderId !== ''
+                ? 'https://drive.google.com/drive/folders/'.rawurlencode($driveFolderId)
+                : null,
         ]);
     }
 

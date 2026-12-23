@@ -1,0 +1,1970 @@
+[
+  {
+    "title": "Business Model Canvas (BMC) untuk IKM",
+    "description": "Soal berikut disusun berdasarkan materi PowerPoint Business Model Canvas untuk IKM yang terdiri dari 35 slide. Pre-test berfokus pada pemahaman dasar, sedangkan post-test berfokus pada pemahaman dan penerapan BMC dalam kegiatan usaha IKM.",
+    "questions": [
+      {
+        "number": 1,
+        "prompt": "Apa yang dimaksud dengan Business Model Canvas (BMC)?",
+        "options": {
+          "A": "Alat untuk membuat laporan keuangan tahunan",
+          "B": "Alat visual untuk menggambarkan model bisnis dalam satu halaman",
+          "C": "Metode untuk menentukan jumlah tenaga kerja",
+          "D": "Strategi untuk membuat desain kemasan produk",
+          "E": "Dokumen untuk mengurus perizinan usaha"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 2,
+        "prompt": "Dalam Business Model Canvas, Customer Segments (Segmen Pelanggan) digunakan untuk menentukan ...",
+        "options": {
+          "A": "Jumlah modal yang dibutuhkan",
+          "B": "Jenis bahan baku yang digunakan",
+          "C": "Biaya operasional perusahaan",
+          "D": "Kelompok pelanggan yang menjadi sasaran usaha",
+          "E": "Jumlah produk yang akan diproduksi"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 3,
+        "prompt": "Apa yang dimaksud dengan Value Propositions (Proposisi Nilai)?",
+        "options": {
+          "A": "Manfaat dan keunggulan produk yang ditawarkan kepada pelanggan",
+          "B": "Jumlah produk yang tersedia di gudang",
+          "C": "Biaya yang dikeluarkan untuk produksi",
+          "D": "Jumlah tenaga kerja yang dimiliki",
+          "E": "Lokasi tempat usaha"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 4,
+        "prompt": "Berikut ini yang merupakan contoh Channels (Saluran) dalam BMC adalah ...",
+        "options": {
+          "A": "Mesin produksi",
+          "B": "Modal usaha",
+          "C": "Bahan baku",
+          "D": "Biaya tenaga kerja",
+          "E": "WhatsApp, marketplace, dan toko penjualan"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 5,
+        "prompt": "Tujuan utama Customer Relationships (Hubungan Pelanggan) adalah ...",
+        "options": {
+          "A": "Mengurangi jumlah tenaga kerja",
+          "B": "Menentukan kebutuhan bahan baku",
+          "C": "Membangun hubungan baik dan mempertahankan loyalitas pelanggan",
+          "D": "Menentukan kapasitas mesin produksi",
+          "E": "Menghitung biaya sewa tempat usaha"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 6,
+        "prompt": "Berikut ini yang termasuk Key Resources (Sumber Daya Utama) adalah ...",
+        "options": {
+          "A": "Mesin produksi, tenaga kerja terampil, dan modal usaha",
+          "B": "Kegiatan mengemas produk",
+          "C": "Kegiatan mengirim barang",
+          "D": "Pelayanan terhadap keluhan pelanggan",
+          "E": "Kegiatan mempromosikan produk"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 7,
+        "prompt": "Apa yang dimaksud dengan Key Activities (Aktivitas Utama)?",
+        "options": {
+          "A": "Pihak yang memberikan pinjaman modal",
+          "B": "Kelompok pelanggan yang membeli produk",
+          "C": "Seluruh aset yang dimiliki perusahaan",
+          "D": "Kegiatan penting yang dilakukan untuk menjalankan usaha",
+          "E": "Sumber pendapatan perusahaan"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 8,
+        "prompt": "Berikut ini yang merupakan contoh Key Partnerships (Mitra Utama) bagi IKM adalah ...",
+        "options": {
+          "A": "Mesin dan peralatan produksi",
+          "B": "Pemasok bahan baku, reseller, dan mitra distribusi",
+          "C": "Biaya listrik dan biaya sewa",
+          "D": "Kegiatan pengemasan produk",
+          "E": "Target penjualan bulanan"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 9,
+        "prompt": "Cost Structure (Struktur Biaya) dalam BMC menjelaskan tentang ...",
+        "options": {
+          "A": "Keunggulan produk dibandingkan pesaing",
+          "B": "Cara memperoleh pelanggan baru",
+          "C": "Sumber pendapatan usaha",
+          "D": "Strategi meningkatkan loyalitas pelanggan",
+          "E": "Seluruh biaya yang diperlukan untuk menjalankan usaha"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 10,
+        "prompt": "Revenue Streams (Arus Pendapatan) dalam BMC menjelaskan tentang ...",
+        "options": {
+          "A": "Jenis mesin yang digunakan dalam produksi",
+          "B": "Cara memilih pemasok bahan baku",
+          "C": "Sumber dan cara usaha memperoleh pendapatan",
+          "D": "Cara mengatur persediaan barang",
+          "E": "Kegiatan pengawasan kualitas produk"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 1,
+        "prompt": "Seorang pelaku IKM telah menyusun Business Model Canvas untuk usahanya. Langkah selanjutnya yang paling tepat adalah ...",
+        "options": {
+          "A": "Langsung menambah jumlah tenaga kerja",
+          "B": "Membeli seluruh peralatan produksi baru",
+          "C": "Menguji model bisnis melalui tanggapan pelanggan dan hasil penjualan",
+          "D": "Meningkatkan harga seluruh produk",
+          "E": "Memproduksi barang sebanyak-banyaknya"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 2,
+        "prompt": "Sebuah IKM keripik tempe ingin menjual produknya sebagai camilan praktis untuk dikonsumsi saat jam istirahat. Segmen pelanggan yang paling sesuai adalah ...",
+        "options": {
+          "A": "Pekerja kantor yang membutuhkan makanan ringan praktis",
+          "B": "Pemasok bahan baku kedelai",
+          "C": "Produsen mesin pengemasan",
+          "D": "Penyedia jasa transportasi barang",
+          "E": "Produsen minyak goreng"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 3,
+        "prompt": "Sebuah IKM konveksi memproduksi seragam sekolah sesuai ukuran pelanggan, dengan jahitan yang rapi dan pengiriman tepat waktu. Hal tersebut merupakan contoh elemen ...",
+        "options": {
+          "A": "Customer Segments",
+          "B": "Key Partnerships",
+          "C": "Cost Structure",
+          "D": "Revenue Streams",
+          "E": "Value Propositions"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 4,
+        "prompt": "Pelaku IKM menggunakan Instagram untuk mengenalkan produknya, WhatsApp untuk menerima pesanan, dan kurir untuk mengirimkan produk. Kegiatan tersebut menggambarkan elemen BMC berupa ...",
+        "options": {
+          "A": "Key Resources",
+          "B": "Channels",
+          "C": "Cost Structure",
+          "D": "Customer Segments",
+          "E": "Revenue Streams"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 5,
+        "prompt": "Seorang pelaku IKM memberikan pelayanan yang cepat, menangani keluhan pelanggan dengan baik, serta memberikan potongan harga untuk pembelian ulang. Strategi tersebut termasuk dalam elemen ...",
+        "options": {
+          "A": "Key Activities",
+          "B": "Key Resources",
+          "C": "Value Propositions",
+          "D": "Customer Relationships",
+          "E": "Key Partnerships"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 6,
+        "prompt": "Sebuah IKM furnitur memiliki mesin pemotong kayu, bengkel produksi, tenaga kerja terampil, dan modal kerja. Seluruh komponen tersebut termasuk dalam elemen ...",
+        "options": {
+          "A": "Revenue Streams",
+          "B": "Channels",
+          "C": "Customer Segments",
+          "D": "Cost Structure",
+          "E": "Key Resources"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 7,
+        "prompt": "Kegiatan memilih bahan baku, mengiris tempe, menggoreng, memeriksa kualitas, dan mengemas keripik tempe merupakan contoh ...",
+        "options": {
+          "A": "Sumber pendapatan usaha",
+          "B": "Hubungan pelanggan",
+          "C": "Aktivitas utama usaha",
+          "D": "Segmen pelanggan",
+          "E": "Mitra utama usaha"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 8,
+        "prompt": "Sebuah IKM konveksi bekerja sama dengan pemasok kain dan penyedia jasa bordir untuk memenuhi pesanan pelanggan. Kerja sama tersebut termasuk dalam elemen ...",
+        "options": {
+          "A": "Customer Relationships",
+          "B": "Value Propositions",
+          "C": "Key Activities",
+          "D": "Key Partnerships",
+          "E": "Customer Segments"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 9,
+        "prompt": "Berikut ini yang merupakan contoh biaya tetap pada sebuah IKM adalah ...",
+        "options": {
+          "A": "Biaya sewa tempat produksi per bulan",
+          "B": "Biaya bahan baku setiap unit produk",
+          "C": "Biaya kemasan setiap produk",
+          "D": "Upah tenaga kerja berdasarkan jumlah produk yang dihasilkan",
+          "E": "Biaya bahan tambahan yang digunakan sesuai jumlah produksi"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 10,
+        "prompt": "Sebuah IKM berhasil menjual 500 bungkus keripik dengan harga Rp15.000 per bungkus. Apabila total biaya operasional sebesar Rp5.000.000, berapakah omzet dan laba operasional yang diperoleh?",
+        "options": {
+          "A": "Omzet Rp5.000.000 dan laba Rp2.500.000",
+          "B": "Omzet Rp7.500.000 dan laba Rp2.500.000",
+          "C": "Omzet Rp7.500.000 dan laba Rp5.000.000",
+          "D": "Omzet Rp2.500.000 dan laba Rp7.500.000",
+          "E": "Omzet Rp10.000.000 dan laba Rp5.000.000"
+        },
+        "correct_option": "B"
+      }
+    ]
+  },
+  {
+    "title": "Penguatan Branding Dasar dan Identitas Produk IKM",
+    "description": "Soal disusun berdasarkan materi PowerPoint Penguatan Branding Dasar dan Identitas Produk IKM yang terdiri dari 25 slide, termasuk materi analisis SWOT dan strategi penguatan merek.",
+    "questions": [
+      {
+        "number": 1,
+        "prompt": "Apa yang dimaksud dengan branding dalam suatu usaha?",
+        "options": {
+          "A": "Upaya membangun dan menjaga persepsi pelanggan terhadap suatu merek",
+          "B": "Kegiatan menghitung biaya produksi",
+          "C": "Proses membeli bahan baku",
+          "D": "Kegiatan menambah jumlah tenaga kerja",
+          "E": "Proses menentukan kapasitas produksi"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 2,
+        "prompt": "Mengapa pelaku IKM perlu menentukan target pelanggan sebelum mengembangkan merek?",
+        "options": {
+          "A": "Agar dapat mengurangi kualitas produk",
+          "B": "Agar dapat menjual produk dengan harga tertinggi",
+          "C": "Agar strategi merek sesuai dengan kebutuhan pelanggan yang dituju",
+          "D": "Agar tidak perlu melakukan promosi",
+          "E": "Agar dapat meniru produk pesaing"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 3,
+        "prompt": "Apa yang dimaksud dengan positioning dalam strategi branding?",
+        "options": {
+          "A": "Penentuan lokasi tempat produksi",
+          "B": "Penentuan jumlah persediaan produk",
+          "C": "Penempatan mesin produksi",
+          "D": "Pengaturan jadwal kerja karyawan",
+          "E": "Cara suatu merek ingin dikenal oleh pelanggan dibandingkan produk sejenis"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 4,
+        "prompt": "Berikut ini yang termasuk elemen identitas visual suatu merek adalah ...",
+        "options": {
+          "A": "Modal, pendapatan, dan keuntungan",
+          "B": "Logo, warna, jenis huruf, dan desain kemasan",
+          "C": "Bahan baku, mesin, dan tenaga kerja",
+          "D": "Pemasok, distributor, dan reseller",
+          "E": "Biaya listrik, air, dan transportasi"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 5,
+        "prompt": "Bagaimana cara membuat pesan dan slogan merek yang baik?",
+        "options": {
+          "A": "Menggunakan bahasa yang panjang dan sulit dipahami",
+          "B": "Meniru slogan milik pesaing",
+          "C": "Menggunakan klaim keunggulan tanpa bukti",
+          "D": "Menggunakan bahasa sederhana, mudah diingat, dan sesuai manfaat produk",
+          "E": "Menggunakan sebanyak mungkin istilah asing"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 6,
+        "prompt": "Mengapa konsistensi identitas merek penting bagi pelaku IKM?",
+        "options": {
+          "A": "Agar produk tidak perlu dipromosikan",
+          "B": "Agar biaya produksi selalu menurun",
+          "C": "Agar produk lebih mudah dikenali, diingat, dan dipercaya pelanggan",
+          "D": "Agar seluruh pelanggan membeli produk yang sama",
+          "E": "Agar usaha tidak memiliki pesaing"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 7,
+        "prompt": "Dalam analisis SWOT, faktor internal yang berasal dari kondisi usaha terdiri dari ...",
+        "options": {
+          "A": "Strengths dan Weaknesses",
+          "B": "Opportunities dan Threats",
+          "C": "Strengths dan Opportunities",
+          "D": "Weaknesses dan Threats",
+          "E": "Strengths dan Threats"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 8,
+        "prompt": "Berikut ini yang merupakan contoh Opportunities (Peluang) dalam analisis SWOT branding adalah ...",
+        "options": {
+          "A": "Logo produk sulit dikenali",
+          "B": "Kualitas produk tidak konsisten",
+          "C": "Kemasan produk kurang menarik",
+          "D": "Keterampilan tenaga kerja masih terbatas",
+          "E": "Meningkatnya minat masyarakat terhadap produk lokal"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 9,
+        "prompt": "Apa tujuan utama melakukan analisis SWOT dalam penguatan branding produk?",
+        "options": {
+          "A": "Menentukan jumlah karyawan yang harus diberhentikan",
+          "B": "Menghilangkan seluruh biaya pemasaran",
+          "C": "Menentukan harga produk tanpa mempertimbangkan pasar",
+          "D": "Mengidentifikasi kekuatan, kelemahan, peluang, dan ancaman sebagai dasar menyusun strategi",
+          "E": "Meniru seluruh strategi pemasaran pesaing"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 10,
+        "prompt": "Berikut ini yang dapat digunakan sebagai indikator keberhasilan branding adalah ...",
+        "options": {
+          "A": "Bertambahnya jumlah mesin produksi",
+          "B": "Meningkatnya pengenalan merek dan pembelian ulang pelanggan",
+          "C": "Bertambahnya jumlah bahan baku di gudang",
+          "D": "Semakin luasnya tempat produksi",
+          "E": "Meningkatnya jumlah biaya operasional"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 1,
+        "prompt": "Sebuah IKM memiliki produk makanan dengan rasa yang baik, tetapi produknya belum banyak dikenal masyarakat. Langkah penguatan branding yang paling tepat adalah ...",
+        "options": {
+          "A": "Mengganti seluruh tenaga kerja",
+          "B": "Meningkatkan jumlah produksi tanpa memperhatikan pasar",
+          "C": "Menurunkan kualitas bahan baku",
+          "D": "Memperjelas identitas merek, manfaat produk, dan melakukan promosi secara konsisten",
+          "E": "Menghilangkan nama merek dari kemasan"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 2,
+        "prompt": "Sebuah IKM memproduksi keripik tempe dalam kemasan praktis yang dapat ditutup kembali. Target pelanggan yang paling sesuai adalah ...",
+        "options": {
+          "A": "Produsen mesin industri",
+          "B": "Pekerja kantor yang membutuhkan camilan praktis saat beraktivitas",
+          "C": "Pemasok bahan bangunan",
+          "D": "Pengusaha jasa konstruksi",
+          "E": "Penyedia jasa perbaikan kendaraan"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 3,
+        "prompt": "Sebuah IKM konveksi ingin dikenal sebagai produsen seragam sekolah dengan jahitan rapi, ukuran sesuai pesanan, dan pengiriman tepat waktu. Strategi tersebut merupakan contoh ...",
+        "options": {
+          "A": "Positioning merek",
+          "B": "Pengelolaan persediaan",
+          "C": "Penghitungan biaya produksi",
+          "D": "Pengelolaan tenaga kerja",
+          "E": "Pengadaan bahan baku"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 4,
+        "prompt": "Sebuah IKM menggunakan logo dan warna yang berbeda-beda pada kemasan, katalog, serta media sosialnya. Tindakan perbaikan yang paling tepat adalah ...",
+        "options": {
+          "A": "Menghapus seluruh akun media sosial",
+          "B": "Mengganti logo setiap bulan",
+          "C": "Menggunakan warna yang berbeda untuk setiap promosi",
+          "D": "Menghilangkan nama merek pada kemasan",
+          "E": "Menetapkan standar logo, warna, dan jenis huruf yang digunakan secara konsisten"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 5,
+        "prompt": "Manakah contoh pesan branding yang paling tepat untuk produk keripik tempe?",
+        "options": {
+          "A": "Keripik tempe terbaik di seluruh dunia",
+          "B": "Keripik tempe nomor satu tanpa pesaing",
+          "C": "Keripik tempe gurih dan renyah dalam kemasan praktis untuk camilan sehari-hari",
+          "D": "Keripik tempe yang pasti menyembuhkan berbagai penyakit",
+          "E": "Keripik tempe paling sehat tanpa bukti pendukung"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 6,
+        "prompt": "Seorang pelanggan menyampaikan keluhan karena produk yang diterimanya tidak sesuai dengan pesanan. Untuk menjaga kepercayaan terhadap merek, pelaku IKM sebaiknya ...",
+        "options": {
+          "A": "Menanggapi keluhan dengan baik dan memberikan solusi sesuai permasalahan",
+          "B": "Mengabaikan keluhan pelanggan",
+          "C": "Menghapus komentar pelanggan",
+          "D": "Menyalahkan pelanggan atas kesalahan tersebut",
+          "E": "Menghentikan komunikasi dengan pelanggan"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 7,
+        "prompt": "Sebuah IKM memiliki produk dengan kualitas yang konsisten dan disukai pelanggan. Namun, desain kemasannya kurang menarik dan sulit dibedakan dari produk pesaing. Dalam analisis SWOT, kedua kondisi tersebut merupakan ...",
+        "options": {
+          "A": "Peluang dan ancaman",
+          "B": "Kelemahan dan peluang",
+          "C": "Ancaman dan kekuatan",
+          "D": "Kekuatan dan kelemahan",
+          "E": "Peluang dan kekuatan"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 8,
+        "prompt": "Sebuah toko oleh-oleh mulai membuka kesempatan bagi produk IKM lokal. Namun, terdapat banyak pesaing dengan merek yang lebih dikenal. Dalam analisis SWOT, kedua kondisi tersebut termasuk ...",
+        "options": {
+          "A": "Kekuatan dan kelemahan",
+          "B": "Peluang dan ancaman",
+          "C": "Kelemahan dan kekuatan",
+          "D": "Kekuatan dan peluang",
+          "E": "Ancaman dan kelemahan"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 9,
+        "prompt": "Sebuah IKM memiliki kelemahan berupa desain kemasan yang kurang menarik, sementara terdapat peluang untuk memasarkan produk melalui toko oleh-oleh. Strategi WO (Weaknesses–Opportunities) yang paling tepat adalah ...",
+        "options": {
+          "A": "Menghentikan produksi karena memiliki kelemahan",
+          "B": "Menambah jumlah produk tanpa memperbaiki kemasan",
+          "C": "Memperbaiki desain kemasan agar dapat memanfaatkan peluang pemasaran melalui toko oleh-oleh",
+          "D": "Mengabaikan kebutuhan calon pelanggan",
+          "E": "Mengganti produk tanpa melakukan evaluasi"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 10,
+        "prompt": "Setelah melakukan penguatan branding, sebuah IKM mengalami peningkatan jumlah pelanggan yang mampu mengingat nama merek, dari 4 orang menjadi 7 orang berdasarkan pengujian terhadap 10 orang. Kesimpulan yang paling tepat adalah ...",
+        "options": {
+          "A": "Kualitas produk pasti meningkat",
+          "B": "Biaya produksi pasti menurun",
+          "C": "Seluruh pelanggan pasti melakukan pembelian ulang",
+          "D": "Keuntungan usaha meningkat sebesar 30%",
+          "E": "Tingkat pengenalan merek pada kelompok yang diuji mengalami peningkatan dari 40% menjadi 70%"
+        },
+        "correct_option": "E"
+      }
+    ]
+  },
+  {
+    "title": "SOP Dasar Produksi dan Alur Kerja Produksi IKM",
+    "description": "Soal disusun berdasarkan materi PowerPoint SOP Dasar Produksi dan Alur Kerja Produksi IKM yang terdiri dari 25 slide.",
+    "questions": [
+      {
+        "number": 1,
+        "prompt": "Apa yang dimaksud dengan SOP (Standard Operating Procedure)?",
+        "options": {
+          "A": "Laporan keuangan perusahaan",
+          "B": "Panduan tertulis untuk melaksanakan pekerjaan secara standar",
+          "C": "Daftar harga jual produk",
+          "D": "Dokumen pemasaran produk",
+          "E": "Daftar kebutuhan bahan baku"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 2,
+        "prompt": "Apa tujuan utama penerapan SOP produksi?",
+        "options": {
+          "A": "Meningkatkan biaya produksi",
+          "B": "Menambah tahapan pekerjaan yang tidak diperlukan",
+          "C": "Mengurangi tanggung jawab pekerja",
+          "D": "Menjaga konsistensi mutu dan efisiensi pekerjaan",
+          "E": "Menghilangkan pemeriksaan produk"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 3,
+        "prompt": "Apa fungsi diagram alur kerja (flowchart) produksi?",
+        "options": {
+          "A": "Menggambarkan urutan proses produksi",
+          "B": "Menghitung keuntungan usaha",
+          "C": "Menentukan harga jual produk",
+          "D": "Menentukan gaji karyawan",
+          "E": "Mencatat transaksi penjualan"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 4,
+        "prompt": "Langkah pertama dalam menyusun SOP produksi adalah ...",
+        "options": {
+          "A": "Mencetak dokumen SOP",
+          "B": "Membeli mesin produksi baru",
+          "C": "Menentukan harga produk",
+          "D": "Menambah jumlah pekerja",
+          "E": "Mengamati proses kerja yang sedang berlangsung"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 5,
+        "prompt": "Berikut ini yang termasuk bagian utama dalam dokumen SOP adalah ...",
+        "options": {
+          "A": "Daftar pelanggan dan pesaing",
+          "B": "Target pemasaran dan penjualan",
+          "C": "Tujuan, penanggung jawab, langkah kerja, dan standar hasil",
+          "D": "Daftar harga produk pesaing",
+          "E": "Laporan keuntungan bulanan"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 6,
+        "prompt": "Apa fungsi checklist dalam kegiatan produksi?",
+        "options": {
+          "A": "Menentukan harga bahan baku",
+          "B": "Membuat desain produk",
+          "C": "Menentukan jumlah pelanggan",
+          "D": "Mencatat pelaksanaan pekerjaan dan hasil pemeriksaan",
+          "E": "Menghitung omzet usaha"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 7,
+        "prompt": "Apa yang dimaksud dengan Quality Control (QC)?",
+        "options": {
+          "A": "Pengendalian biaya pemasaran",
+          "B": "Pemeriksaan dan pengendalian mutu produk",
+          "C": "Pengaturan gaji karyawan",
+          "D": "Pengelolaan modal usaha",
+          "E": "Pengaturan strategi penjualan"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 8,
+        "prompt": "Apa yang harus dilakukan terhadap produk yang tidak memenuhi standar mutu?",
+        "options": {
+          "A": "Memisahkan, memberi tanda, mencatat, dan menentukan tindak lanjut",
+          "B": "Langsung menjual kepada pelanggan",
+          "C": "Mencampurkan dengan produk yang baik",
+          "D": "Mengabaikan ketidaksesuaian produk",
+          "E": "Mengemas tanpa pemeriksaan ulang"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 9,
+        "prompt": "Mengapa kebersihan dan keselamatan kerja perlu dimasukkan ke dalam SOP?",
+        "options": {
+          "A": "Agar produk menjadi lebih mahal",
+          "B": "Agar jumlah produksi selalu meningkat",
+          "C": "Agar pekerjaan menjadi lebih panjang",
+          "D": "Agar tidak diperlukan pemeriksaan mutu",
+          "E": "Untuk mengurangi risiko kontaminasi dan kecelakaan kerja"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 10,
+        "prompt": "Kapan SOP produksi perlu dievaluasi dan diperbarui?",
+        "options": {
+          "A": "Hanya ketika usaha mengalami kerugian",
+          "B": "Hanya ketika perusahaan berganti pemilik",
+          "C": "Ketika terdapat perubahan proses, peralatan, atau masalah dalam pelaksanaannya",
+          "D": "Hanya ketika jumlah pelanggan meningkat",
+          "E": "SOP tidak perlu diperbarui"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 1,
+        "prompt": "Sebuah IKM menghasilkan produk dengan kualitas yang berbeda karena setiap pekerja menggunakan cara kerja masing-masing. Solusi yang paling tepat adalah ...",
+        "options": {
+          "A": "Mengurangi jumlah pekerja",
+          "B": "Meningkatkan harga jual",
+          "C": "Menyusun SOP produksi dan melatih seluruh pekerja",
+          "D": "Menambah jumlah bahan baku",
+          "E": "Mengurangi kegiatan pemeriksaan"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 2,
+        "prompt": "Manakah contoh penerapan SOP pengemasan yang tepat?",
+        "options": {
+          "A": "Menimbang produk sesuai spesifikasi, memeriksa segel, dan memastikan label benar",
+          "B": "Mengemas produk tanpa ditimbang",
+          "C": "Menggunakan label secara acak",
+          "D": "Mengemas produk berdasarkan perkiraan",
+          "E": "Mengabaikan kondisi segel kemasan"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 3,
+        "prompt": "Urutan alur kerja produksi keripik tempe yang tepat adalah ...",
+        "options": {
+          "A": "Pengemasan → pengolahan → penerimaan bahan",
+          "B": "Pengolahan → pengiriman → pemeriksaan bahan",
+          "C": "Penyimpanan → pengemasan → pengolahan",
+          "D": "Pengemasan → penerimaan bahan → pengiriman",
+          "E": "Penerimaan bahan → persiapan → pengolahan → pemeriksaan mutu proses → pengemasan → pemeriksaan akhir"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 4,
+        "prompt": "Sebuah IKM sering mengalami masalah berat produk yang tidak sesuai dan segel kemasan yang bocor. SOP yang perlu diprioritaskan adalah ...",
+        "options": {
+          "A": "SOP pemasaran",
+          "B": "SOP pengemasan produk",
+          "C": "SOP penerimaan pesanan",
+          "D": "SOP administrasi keuangan",
+          "E": "SOP pelayanan pelanggan"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 5,
+        "prompt": "Manakah contoh instruksi kerja yang paling jelas dan terukur?",
+        "options": {
+          "A": "Kemas produk dengan baik",
+          "B": "Gunakan bahan secukupnya",
+          "C": "Periksa produk seperlunya",
+          "D": "Timbang produk sesuai spesifikasi 50 gram dan pastikan segel tidak bocor",
+          "E": "Kerjakan produksi seperti biasanya"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 6,
+        "prompt": "Seorang operator telah menyelesaikan pengemasan produk. Dokumen yang digunakan untuk mencatat hasil pemeriksaan berat, segel, dan label adalah ...",
+        "options": {
+          "A": "Checklist pemeriksaan pengemasan",
+          "B": "Laporan penjualan",
+          "C": "Daftar hadir pelanggan",
+          "D": "Katalog produk",
+          "E": "Daftar harga bahan baku"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 7,
+        "prompt": "Dari 100 bungkus produk yang diperiksa, 98 bungkus dinyatakan lulus pemeriksaan mutu. Berapakah persentase produk yang lulus?",
+        "options": {
+          "A": "90%",
+          "B": "95%",
+          "C": "98%",
+          "D": "99%",
+          "E": "100%"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 8,
+        "prompt": "Petugas QC menemukan dua bungkus keripik dengan segel kemasan bocor. Tindakan yang paling tepat adalah ...",
+        "options": {
+          "A": "Langsung mengirimkan produk",
+          "B": "Menjual dengan harga normal",
+          "C": "Mencampurkan dengan produk yang telah lulus",
+          "D": "Mengabaikan karena jumlahnya sedikit",
+          "E": "Memisahkan produk, mencatat masalah, dan menindaklanjuti sesuai SOP"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 9,
+        "prompt": "Dalam kegiatan produksi pangan, tindakan yang tepat untuk mencegah kontaminasi adalah ...",
+        "options": {
+          "A": "Menggunakan peralatan kotor secara bergantian",
+          "B": "Menjaga kebersihan pekerja, peralatan, dan memisahkan bahan mentah dari produk jadi",
+          "C": "Menyimpan bahan pembersih bersama produk",
+          "D": "Mengabaikan kebersihan area kerja",
+          "E": "Menggunakan kemasan yang kotor"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 10,
+        "prompt": "Sebuah IKM mengganti mesin pengemasannya dengan mesin baru yang memiliki cara pengoperasian berbeda. Tindakan yang sebaiknya dilakukan adalah ...",
+        "options": {
+          "A": "Tetap menggunakan SOP lama tanpa perubahan",
+          "B": "Membiarkan pekerja menentukan prosedur masing-masing",
+          "C": "Menghapus seluruh dokumen SOP",
+          "D": "Memperbarui SOP, melatih pekerja, dan mengevaluasi hasil penerapannya",
+          "E": "Menghilangkan pemeriksaan kualitas produk"
+        },
+        "correct_option": "D"
+      }
+    ]
+  },
+  {
+    "title": "Membuat Kemasan Produk yang Menarik dan Label Dasar",
+    "description": "Soal disusun berdasarkan materi PowerPoint Membuat Kemasan Produk yang Menarik dan Label Dasar yang terdiri dari 25 slide.",
+    "questions": [
+      {
+        "number": 1,
+        "prompt": "Apa fungsi utama kemasan produk?",
+        "options": {
+          "A": "Meningkatkan biaya produksi",
+          "B": "Melindungi produk dan memberikan daya tarik kepada konsumen",
+          "C": "Mengurangi berat produk",
+          "D": "Menggantikan fungsi bahan baku",
+          "E": "Menambah jumlah tenaga kerja"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 2,
+        "prompt": "Apa yang dimaksud dengan kemasan primer?",
+        "options": {
+          "A": "Kemasan untuk pengiriman barang",
+          "B": "Kemasan untuk mengelompokkan beberapa produk",
+          "C": "Kemasan khusus untuk promosi",
+          "D": "Kemasan yang menjadi wadah langsung produk",
+          "E": "Kemasan untuk menyimpan peralatan"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 3,
+        "prompt": "Apa fungsi utama label produk?",
+        "options": {
+          "A": "Memberikan identitas dan informasi produk kepada konsumen",
+          "B": "Menambah berat produk",
+          "C": "Mengurangi biaya produksi",
+          "D": "Menggantikan kualitas produk",
+          "E": "Menentukan jumlah produksi"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 4,
+        "prompt": "Faktor utama yang perlu diperhatikan dalam memilih bahan kemasan adalah ...",
+        "options": {
+          "A": "Harga kemasan yang paling mahal",
+          "B": "Warna yang sedang populer",
+          "C": "Kesesuaian bahan dengan karakteristik dan kebutuhan produk",
+          "D": "Desain milik pesaing",
+          "E": "Ukuran kemasan yang paling besar"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 5,
+        "prompt": "Desain kemasan yang baik seharusnya ...",
+        "options": {
+          "A": "Menggunakan sebanyak mungkin warna",
+          "B": "Memuat tulisan yang sulit dibaca",
+          "C": "Meniru identitas merek pesaing",
+          "D": "Mengutamakan gambar tanpa informasi produk",
+          "E": "Menarik, informatif, mudah dikenali, dan mudah dibaca"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 6,
+        "prompt": "Berikut ini yang merupakan informasi dasar pada label produk pangan adalah ...",
+        "options": {
+          "A": "Jumlah karyawan dan modal usaha",
+          "B": "Nama produk, komposisi, berat bersih, dan informasi produsen",
+          "C": "Jumlah mesin dan kapasitas produksi",
+          "D": "Target keuntungan bulanan",
+          "E": "Biaya transportasi dan distribusi"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 7,
+        "prompt": "Apa yang dimaksud dengan netto pada label produk?",
+        "options": {
+          "A": "Berat kemasan kosong",
+          "B": "Berat produk beserta kemasannya",
+          "C": "Jumlah produk yang terjual",
+          "D": "Berat bersih isi produk tanpa kemasan",
+          "E": "Harga jual produk"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 8,
+        "prompt": "Apa fungsi kode produksi pada label kemasan?",
+        "options": {
+          "A": "Memudahkan penelusuran kelompok atau batch produksi",
+          "B": "Menentukan harga jual",
+          "C": "Memperindah tampilan kemasan",
+          "D": "Menggantikan nama merek",
+          "E": "Menentukan keuntungan usaha"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 9,
+        "prompt": "Apa yang perlu dilakukan sebelum mencetak kemasan dalam jumlah besar?",
+        "options": {
+          "A": "Langsung memesan seluruh kebutuhan kemasan",
+          "B": "Mengikuti desain pesaing",
+          "C": "Menghilangkan informasi produk",
+          "D": "Memilih kemasan berdasarkan harga saja",
+          "E": "Menguji sampel kemasan dan memeriksa kelengkapan informasi label"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 10,
+        "prompt": "Mengapa biaya kemasan perlu diperhitungkan dalam HPP?",
+        "options": {
+          "A": "Karena kemasan tidak memiliki nilai ekonomi",
+          "B": "Karena kemasan tidak memengaruhi biaya produksi",
+          "C": "Karena biaya kemasan merupakan bagian dari biaya produksi",
+          "D": "Karena kemasan menggantikan bahan baku",
+          "E": "Karena seluruh kemasan diperoleh secara gratis"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 1,
+        "prompt": "Sebuah IKM memproduksi keripik tempe yang mudah kehilangan kerenyahannya akibat kelembapan. Kemasan yang paling sesuai adalah ...",
+        "options": {
+          "A": "Kantong kertas terbuka",
+          "B": "Kotak tanpa penutup",
+          "C": "Pouch dengan penghalang kelembapan yang disegel dengan baik",
+          "D": "Kantong kain",
+          "E": "Kemasan dengan banyak lubang"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 2,
+        "prompt": "Sebuah IKM menjual burger siap santap. Kemasan yang sebaiknya digunakan adalah ...",
+        "options": {
+          "A": "Kotak atau pembungkus yang tahan minyak dan sesuai untuk kontak pangan",
+          "B": "Kertas koran bekas",
+          "C": "Kantong kain",
+          "D": "Kardus bekas yang kotor",
+          "E": "Kemasan yang tidak sesuai dengan suhu produk"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 3,
+        "prompt": "Sebuah produk memiliki desain kemasan menarik, tetapi informasi merek, varian, dan berat bersih sulit dibaca. Tindakan yang paling tepat adalah ...",
+        "options": {
+          "A": "Menambahkan lebih banyak gambar",
+          "B": "Memperkecil ukuran tulisan",
+          "C": "Menghilangkan informasi berat bersih",
+          "D": "Menggunakan warna tulisan yang sama dengan latar belakang",
+          "E": "Memperbaiki ukuran huruf, kontras warna, dan tata letak informasi"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 4,
+        "prompt": "Sebuah IKM pangan belum memiliki sertifikat halal yang sah. Tindakan yang tepat terhadap pencantuman logo halal adalah ...",
+        "options": {
+          "A": "Menyalin logo halal dari produk lain",
+          "B": "Tidak mencantumkan logo halal sebelum memperoleh sertifikat yang sah",
+          "C": "Membuat logo halal sendiri",
+          "D": "Menggunakan nomor sertifikat milik usaha lain",
+          "E": "Mencantumkan logo halal tanpa verifikasi"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 5,
+        "prompt": "Sebuah IKM ingin menentukan masa simpan produk untuk dicantumkan pada label. Dasar penetapan yang paling tepat adalah ...",
+        "options": {
+          "A": "Meniru tanggal kedaluwarsa produk pesaing",
+          "B": "Menggunakan perkiraan pemilik usaha",
+          "C": "Menentukan berdasarkan harga produk",
+          "D": "Melakukan pengujian atau validasi umur simpan sesuai karakteristik produk",
+          "E": "Menetapkan masa simpan selama mungkin"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 6,
+        "prompt": "Sebuah produk keripik tempe menggunakan kedelai sebagai bahan utama. Informasi yang tepat pada label adalah ...",
+        "options": {
+          "A": "Mencantumkan komposisi aktual dan informasi alergen kedelai sesuai ketentuan",
+          "B": "Menghilangkan informasi bahan baku",
+          "C": "Mengganti nama kedelai dengan bahan lain",
+          "D": "Menuliskan seluruh bahan sebagai bumbu rahasia",
+          "E": "Mencantumkan klaim bebas alergen tanpa bukti"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 7,
+        "prompt": "Sebuah kemasan berisi 100 gram produk dan memiliki berat kemasan kosong sebesar 10 gram. Berat bersih yang dicantumkan pada label adalah ...",
+        "options": {
+          "A": "90 gram",
+          "B": "110 gram",
+          "C": "100 gram",
+          "D": "120 gram",
+          "E": "10 gram"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 8,
+        "prompt": "Dalam pengujian kemasan ditemukan beberapa produk mengalami kebocoran pada bagian segel. Langkah yang paling tepat adalah ...",
+        "options": {
+          "A": "Tetap menggunakan kemasan tersebut",
+          "B": "Langsung mencetak kemasan dalam jumlah besar",
+          "C": "Mengganti warna label saja",
+          "D": "Meningkatkan harga jual produk",
+          "E": "Memperbaiki bahan atau proses penyegelan, kemudian melakukan pengujian ulang"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 9,
+        "prompt": "Biaya produksi sebelum kemasan sebesar Rp8.000 per produk. Jika biaya kemasan sebesar Rp1.500, berapakah HPP produksi per unit?",
+        "options": {
+          "A": "Rp8.500",
+          "B": "Rp9.500",
+          "C": "Rp10.000",
+          "D": "Rp7.500",
+          "E": "Rp11.000"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 10,
+        "prompt": "Dari 20 calon konsumen, sebanyak 13 orang memilih desain kemasan B karena merek dan informasi produk lebih jelas. Kesimpulan yang tepat adalah ...",
+        "options": {
+          "A": "Seluruh konsumen menyukai desain B",
+          "B": "Desain B pasti meningkatkan keuntungan usaha",
+          "C": "Desain A harus langsung dihentikan",
+          "D": "Desain B lebih disukai oleh 65% responden dan perlu diuji lebih lanjut",
+          "E": "Pengujian kemasan tidak diperlukan lagi"
+        },
+        "correct_option": "D"
+      }
+    ]
+  },
+  {
+    "title": "Manajemen Stok Bahan Baku dan Persediaan IKM",
+    "description": "Soal disusun berdasarkan materi PowerPoint Manajemen Stok Bahan Baku dan Persediaan IKM yang terdiri dari 20 slide.",
+    "questions": [
+      {
+        "number": 1,
+        "prompt": "Apa tujuan utama manajemen persediaan?",
+        "options": {
+          "A": "Menambah stok sebanyak-banyaknya",
+          "B": "Menjaga ketersediaan barang dan mengendalikan biaya persediaan",
+          "C": "Mengurangi jumlah pelanggan",
+          "D": "Meningkatkan biaya penyimpanan",
+          "E": "Menghentikan kegiatan pembelian"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 2,
+        "prompt": "Berikut ini yang termasuk bahan baku utama pada IKM keripik tempe adalah ...",
+        "options": {
+          "A": "Mesin penggorengan",
+          "B": "Rak penyimpanan",
+          "C": "Timbangan digital",
+          "D": "Tempe",
+          "E": "Kendaraan pengiriman"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 3,
+        "prompt": "Apa risiko memiliki persediaan yang terlalu banyak?",
+        "options": {
+          "A": "Modal tertahan dan risiko kerusakan barang meningkat",
+          "B": "Biaya penyimpanan selalu menurun",
+          "C": "Keuntungan pasti meningkat",
+          "D": "Kualitas produk selalu meningkat",
+          "E": "Seluruh barang langsung terjual"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 4,
+        "prompt": "Apa fungsi kartu stok?",
+        "options": {
+          "A": "Mencatat gaji karyawan",
+          "B": "Menentukan harga jual",
+          "C": "Menghitung biaya promosi",
+          "D": "Mencatat pelanggan baru",
+          "E": "Mencatat barang masuk, barang keluar, dan saldo persediaan"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 5,
+        "prompt": "Apa yang dimaksud dengan metode FIFO (First In, First Out)?",
+        "options": {
+          "A": "Barang termahal digunakan terlebih dahulu",
+          "B": "Barang terbaru digunakan terlebih dahulu",
+          "C": "Barang yang masuk lebih dahulu dikeluarkan lebih dahulu",
+          "D": "Barang terbesar dijual terlebih dahulu",
+          "E": "Barang dikeluarkan secara acak"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 6,
+        "prompt": "Apa yang dimaksud dengan metode FEFO (First Expired, First Out)?",
+        "options": {
+          "A": "Barang termurah digunakan terlebih dahulu",
+          "B": "Barang dengan tanggal kedaluwarsa terdekat digunakan terlebih dahulu",
+          "C": "Barang terbaru selalu digunakan terlebih dahulu",
+          "D": "Barang dengan jumlah terbanyak digunakan terlebih dahulu",
+          "E": "Barang yang rusak digunakan terlebih dahulu"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 7,
+        "prompt": "Apa yang dimaksud dengan Safety Stock?",
+        "options": {
+          "A": "Barang yang tidak dapat dijual",
+          "B": "Persediaan yang telah rusak",
+          "C": "Barang yang telah kedaluwarsa",
+          "D": "Persediaan cadangan untuk menghadapi ketidakpastian kebutuhan atau pasokan",
+          "E": "Barang yang dikembalikan pelanggan"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 8,
+        "prompt": "Apa yang dimaksud dengan Lead Time?",
+        "options": {
+          "A": "Waktu sejak pemesanan hingga barang siap digunakan",
+          "B": "Waktu penyelesaian laporan keuangan",
+          "C": "Waktu pelaksanaan promosi",
+          "D": "Waktu pembayaran gaji karyawan",
+          "E": "Waktu penjualan produk kepada pelanggan"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 9,
+        "prompt": "Reorder Point (ROP) merupakan ...",
+        "options": {
+          "A": "Jumlah keuntungan yang ditargetkan",
+          "B": "Jumlah barang yang rusak",
+          "C": "Biaya penyimpanan barang",
+          "D": "Harga pembelian bahan baku",
+          "E": "Titik persediaan yang menjadi dasar untuk melakukan pemesanan ulang"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 10,
+        "prompt": "Apa tujuan melakukan stock opname?",
+        "options": {
+          "A": "Menentukan harga jual produk",
+          "B": "Menambah jumlah pemasok",
+          "C": "Mencocokkan jumlah stok fisik dengan catatan persediaan",
+          "D": "Membuat desain kemasan",
+          "E": "Menghitung biaya promosi"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 1,
+        "prompt": "Sebuah IKM sering kehabisan bahan baku sehingga produksi terhambat. Solusi yang paling tepat adalah ...",
+        "options": {
+          "A": "Menghentikan pencatatan stok",
+          "B": "Membeli bahan tanpa perencanaan",
+          "C": "Menetapkan stok pengaman dan titik pemesanan ulang",
+          "D": "Mengurangi kualitas bahan baku",
+          "E": "Menunggu stok habis sebelum memesan"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 2,
+        "prompt": "Persediaan awal tepung sebanyak 50 kg. Kemudian dibeli 30 kg dan digunakan untuk produksi sebanyak 40 kg. Berapakah persediaan akhirnya?",
+        "options": {
+          "A": "40 kg",
+          "B": "50 kg",
+          "C": "60 kg",
+          "D": "70 kg",
+          "E": "80 kg"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 3,
+        "prompt": "Sebuah IKM akan memproduksi 200 bungkus keripik. Setiap bungkus membutuhkan satu pouch, sedangkan stok pouch tersedia 150 buah. Berapa kekurangan kemasannya?",
+        "options": {
+          "A": "150 buah",
+          "B": "200 buah",
+          "C": "100 buah",
+          "D": "75 buah",
+          "E": "50 buah"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 4,
+        "prompt": "Ketika menerima bahan baku dari pemasok, tindakan yang paling tepat adalah ...",
+        "options": {
+          "A": "Langsung memasukkan seluruh bahan ke gudang",
+          "B": "Memeriksa jumlah, kondisi, mutu, dan kesesuaian pesanan",
+          "C": "Mengabaikan tanggal kedaluwarsa",
+          "D": "Mencampurkan bahan rusak dengan bahan yang baik",
+          "E": "Menerima barang tanpa pencatatan"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 5,
+        "prompt": "Kemasan yang diterima tanggal 1 Mei digunakan sebelum kemasan yang diterima tanggal 5 Mei. Metode tersebut disebut ...",
+        "options": {
+          "A": "FEFO",
+          "B": "Safety Stock",
+          "C": "Lead Time",
+          "D": "FIFO",
+          "E": "Stock Opname"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 6,
+        "prompt": "Bumbu A kedaluwarsa pada 31 Juli, sedangkan bumbu B kedaluwarsa pada 30 Juni. Jika keduanya masih layak digunakan, berdasarkan metode FEFO, bumbu yang digunakan terlebih dahulu adalah ...",
+        "options": {
+          "A": "Bumbu B",
+          "B": "Bumbu A",
+          "C": "Bumbu dengan harga tertinggi",
+          "D": "Bumbu dengan jumlah terbanyak",
+          "E": "Bumbu yang terakhir diterima"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 7,
+        "prompt": "Sebuah IKM menggunakan bahan baku sebanyak 10 kg per hari. Waktu pasok 3 hari dan stok pengaman 10 kg. Berapakah Reorder Point (ROP)?",
+        "options": {
+          "A": "20 kg",
+          "B": "30 kg",
+          "C": "40 kg",
+          "D": "50 kg",
+          "E": "60 kg"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 8,
+        "prompt": "Target persediaan bahan baku adalah 70 kg, sedangkan stok siap pakai tersedia 35 kg. Jika tidak ada pesanan masuk atau kebutuhan tertunda, berapa jumlah bahan yang perlu dipesan?",
+        "options": {
+          "A": "70 kg",
+          "B": "60 kg",
+          "C": "50 kg",
+          "D": "40 kg",
+          "E": "35 kg"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 9,
+        "prompt": "Dalam kartu stok tercatat persediaan minyak goreng sebanyak 40 kg, tetapi hasil penghitungan fisik hanya 39 kg. Berapakah jumlah kekurangan stok tersebut?",
+        "options": {
+          "A": "2 kg",
+          "B": "1 kg",
+          "C": "3 kg",
+          "D": "4 kg",
+          "E": "5 kg"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 10,
+        "prompt": "Apabila ditemukan perbedaan antara stok fisik dan catatan persediaan, tindakan yang paling tepat adalah ...",
+        "options": {
+          "A": "Mengabaikan perbedaan tersebut",
+          "B": "Menghapus seluruh catatan persediaan",
+          "C": "Langsung mengubah catatan tanpa pemeriksaan",
+          "D": "Menelusuri penyebab selisih dan melakukan penyesuaian setelah disetujui",
+          "E": "Menghentikan seluruh kegiatan produksi"
+        },
+        "correct_option": "D"
+      }
+    ]
+  },
+  {
+    "title": "Pengembangan Produk dan Inovasi Produk IKM",
+    "description": "Soal disusun berdasarkan materi PowerPoint Pengembangan Produk dan Inovasi Produk untuk IKM yang terdiri dari 25 slide.",
+    "questions": [
+      {
+        "number": 1,
+        "prompt": "Apa yang dimaksud dengan pengembangan produk?",
+        "options": {
+          "A": "Kegiatan mengurangi jumlah produksi",
+          "B": "Kegiatan mengganti tenaga kerja",
+          "C": "Kegiatan menaikkan harga jual",
+          "D": "Proses menciptakan produk baru atau menyempurnakan produk yang sudah ada",
+          "E": "Proses menghentikan pemasaran produk"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 2,
+        "prompt": "Apa tujuan utama inovasi produk?",
+        "options": {
+          "A": "Memberikan nilai tambah dan memenuhi kebutuhan pelanggan",
+          "B": "Meningkatkan biaya produksi",
+          "C": "Mengurangi kualitas produk",
+          "D": "Meniru seluruh produk pesaing",
+          "E": "Mengurangi pilihan pelanggan"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 3,
+        "prompt": "Langkah pertama dalam pengembangan produk adalah ...",
+        "options": {
+          "A": "Membeli mesin baru",
+          "B": "Menetapkan harga jual",
+          "C": "Mengidentifikasi kebutuhan dan permasalahan pelanggan",
+          "D": "Melakukan produksi massal",
+          "E": "Mengganti seluruh bahan baku"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 4,
+        "prompt": "Berikut ini yang merupakan contoh inovasi produk adalah ...",
+        "options": {
+          "A": "Mengurangi kualitas bahan untuk menekan biaya",
+          "B": "Mengembangkan dan memasarkan keripik tempe dengan cita rasa khas andaliman",
+          "C": "Menghentikan kegiatan promosi",
+          "D": "Menambah jumlah produk tanpa perubahan",
+          "E": "Menaikkan harga tanpa memberikan manfaat tambahan"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 5,
+        "prompt": "Apa tujuan melakukan riset pasar sebelum mengembangkan produk?",
+        "options": {
+          "A": "Menentukan gaji karyawan",
+          "B": "Menghitung jumlah mesin produksi",
+          "C": "Mengurangi jumlah pelanggan",
+          "D": "Menentukan biaya sewa tempat",
+          "E": "Mengetahui kebutuhan, selera, dan peluang pasar"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 6,
+        "prompt": "Apa yang dimaksud dengan prototipe produk?",
+        "options": {
+          "A": "Contoh awal produk yang dibuat untuk diuji dan dikembangkan",
+          "B": "Produk yang telah diproduksi massal",
+          "C": "Produk yang tidak layak dijual",
+          "D": "Laporan keuangan perusahaan",
+          "E": "Daftar harga bahan baku"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 7,
+        "prompt": "Faktor yang perlu dipertimbangkan dalam memilih ide inovasi adalah ...",
+        "options": {
+          "A": "Keinginan pemilik usaha saja",
+          "B": "Harga produk pesaing saja",
+          "C": "Jumlah tenaga kerja saja",
+          "D": "Manfaat bagi pelanggan, biaya, kemampuan produksi, dan potensi pasar",
+          "E": "Warna kemasan saja"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 8,
+        "prompt": "Mengapa produk baru perlu melalui pengujian mutu?",
+        "options": {
+          "A": "Agar biaya produksi meningkat",
+          "B": "Agar produk dapat dijual lebih mahal",
+          "C": "Agar proses produksi menjadi lebih panjang",
+          "D": "Agar tidak perlu melakukan evaluasi",
+          "E": "Untuk memastikan kualitas, keamanan, dan kesesuaian produk dengan standar"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 9,
+        "prompt": "Apa tujuan menghitung HPP sebelum memasarkan produk baru?",
+        "options": {
+          "A": "Menentukan nama merek",
+          "B": "Mengetahui biaya produksi sebagai dasar penetapan harga jual",
+          "C": "Memilih warna kemasan",
+          "D": "Menentukan jumlah pelanggan",
+          "E": "Mengatur jadwal promosi"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 10,
+        "prompt": "Apa tujuan melakukan uji pasar terhadap produk baru?",
+        "options": {
+          "A": "Menghabiskan seluruh bahan baku",
+          "B": "Mengurangi jumlah pesaing",
+          "C": "Mengetahui penerimaan pelanggan dan potensi penjualan produk",
+          "D": "Menghapus produk lama",
+          "E": "Meningkatkan jumlah mesin produksi"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 1,
+        "prompt": "Pelanggan mengeluhkan kemasan keripik tempe 100 gram terlalu besar untuk sekali makan. Inovasi yang paling sesuai adalah ...",
+        "options": {
+          "A": "Memperbesar ukuran kemasan",
+          "B": "Mengembangkan kemasan ukuran 50 gram",
+          "C": "Mengurangi kualitas produk",
+          "D": "Menaikkan harga jual",
+          "E": "Menghentikan produksi"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 2,
+        "prompt": "Sebuah IKM burger ingin menciptakan produk yang memiliki cita rasa khas Sumatera Utara. Ide inovasi yang tepat adalah ...",
+        "options": {
+          "A": "Menjual burger tanpa perubahan",
+          "B": "Mengganti nama produk pesaing",
+          "C": "Mengurangi jumlah bahan isian",
+          "D": "Menaikkan harga burger reguler",
+          "E": "Mengembangkan burger ayam dengan bumbu khas napinadar atau andaliman"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 3,
+        "prompt": "Sebuah IKM konveksi menerima keluhan bahwa apron pekerja dapur tidak memiliki tempat penyimpanan alat kecil. Inovasi yang tepat adalah ...",
+        "options": {
+          "A": "Mengembangkan apron dengan beberapa saku yang mudah dijangkau",
+          "B": "Menghilangkan tali apron",
+          "C": "Mengurangi ukuran apron",
+          "D": "Mengganti warna tanpa memperbaiki fungsi",
+          "E": "Menggunakan bahan yang lebih tipis tanpa pengujian"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 4,
+        "prompt": "Pelaku IKM memiliki beberapa ide produk baru. Cara terbaik untuk menentukan ide yang akan dikembangkan adalah ...",
+        "options": {
+          "A": "Memilih ide yang paling mahal",
+          "B": "Memilih ide secara acak",
+          "C": "Mengikuti seluruh pendapat pesaing",
+          "D": "Membandingkan manfaat, biaya, kemampuan produksi, dan potensi pasar",
+          "E": "Langsung menjalankan seluruh ide"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 5,
+        "prompt": "Sebelum memproduksi produk inovasi dalam jumlah besar, pelaku IKM sebaiknya ...",
+        "options": {
+          "A": "Membeli mesin sebanyak-banyaknya",
+          "B": "Langsung memperluas pasar",
+          "C": "Membuat prototipe serta melakukan pengujian mutu dan penerimaan pelanggan",
+          "D": "Menambah jumlah karyawan",
+          "E": "Mengabaikan masukan pelanggan"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 6,
+        "prompt": "Hasil pengujian menunjukkan keripik inovasi disukai pelanggan, tetapi rasanya dianggap terlalu pedas. Tindakan yang tepat adalah ...",
+        "options": {
+          "A": "Mengabaikan keluhan pelanggan",
+          "B": "Menambah tingkat kepedasan",
+          "C": "Menghentikan seluruh kegiatan usaha",
+          "D": "Langsung melakukan produksi massal",
+          "E": "Menyesuaikan tingkat kepedasan dan melakukan pengujian ulang"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 7,
+        "prompt": "Total biaya produksi untuk menghasilkan 100 bungkus produk inovasi adalah Rp650.000. Berapakah HPP per bungkus?",
+        "options": {
+          "A": "Rp5.500",
+          "B": "Rp6.500",
+          "C": "Rp7.500",
+          "D": "Rp8.500",
+          "E": "Rp9.500"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 8,
+        "prompt": "Sebuah IKM menjual produk inovasi dengan harga Rp10.000 per bungkus dan HPP Rp6.500. Berapakah laba kotor per bungkus?",
+        "options": {
+          "A": "Rp1.500",
+          "B": "Rp2.500",
+          "C": "Rp3.500",
+          "D": "Rp4.500",
+          "E": "Rp5.500"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 9,
+        "prompt": "Dari 20 responden, sebanyak 15 orang menyatakan berminat membeli produk baru. Berapakah persentase responden yang berminat membeli?",
+        "options": {
+          "A": "45%",
+          "B": "55%",
+          "C": "65%",
+          "D": "75%",
+          "E": "85%"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 10,
+        "prompt": "Hasil uji pasar menunjukkan 80 dari 100 produk inovasi terjual dan kualitas produk memenuhi standar. Langkah selanjutnya yang paling tepat adalah ...",
+        "options": {
+          "A": "Melanjutkan produksi secara bertahap dan memantau pembelian ulang",
+          "B": "Langsung memproduksi sebanyak-banyaknya",
+          "C": "Menghentikan pengembangan produk",
+          "D": "Mengurangi kualitas bahan baku",
+          "E": "Mengabaikan evaluasi pelanggan"
+        },
+        "correct_option": "A"
+      }
+    ]
+  },
+  {
+    "title": "Manajemen Keuangan, HPP dan Penetapan Harga Jual IKM",
+    "description": "Soal disusun berdasarkan materi PowerPoint Manajemen Keuangan, HPP dan Penetapan Harga Jual IKM yang terdiri dari 35 slide.",
+    "questions": [
+      {
+        "number": 1,
+        "prompt": "Apa tujuan utama manajemen keuangan bagi IKM?",
+        "options": {
+          "A": "Menambah pengeluaran usaha",
+          "B": "Mengelola keuangan agar usaha berjalan efisien dan menguntungkan",
+          "C": "Meningkatkan jumlah utang",
+          "D": "Mengurangi pencatatan transaksi",
+          "E": "Menghabiskan modal usaha"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 2,
+        "prompt": "Mengapa uang pribadi dan uang usaha perlu dipisahkan?",
+        "options": {
+          "A": "Agar biaya produksi meningkat",
+          "B": "Agar tidak perlu membuat laporan keuangan",
+          "C": "Agar modal usaha cepat habis",
+          "D": "Agar kondisi keuangan dan keuntungan usaha dapat diketahui dengan jelas",
+          "E": "Agar jumlah transaksi berkurang"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 3,
+        "prompt": "Apa yang dimaksud dengan omzet?",
+        "options": {
+          "A": "Total nilai penjualan barang atau jasa dalam suatu periode",
+          "B": "Total keuntungan setelah dikurangi biaya",
+          "C": "Jumlah utang perusahaan",
+          "D": "Jumlah modal awal usaha",
+          "E": "Jumlah biaya produksi"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 4,
+        "prompt": "Penjualan produk kepada pelanggan yang belum dibayar akan menimbulkan ...",
+        "options": {
+          "A": "Utang usaha",
+          "B": "Biaya produksi",
+          "C": "Tambahan modal",
+          "D": "Pengambilan pribadi",
+          "E": "Piutang usaha"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 5,
+        "prompt": "Apa yang dimaksud dengan Harga Pokok Produksi (HPP)?",
+        "options": {
+          "A": "Harga jual produk kepada pelanggan",
+          "B": "Jumlah keuntungan yang diperoleh",
+          "C": "Biaya yang melekat pada produk yang telah selesai diproduksi",
+          "D": "Jumlah modal yang dimiliki",
+          "E": "Biaya promosi produk"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 6,
+        "prompt": "Komponen utama biaya produksi terdiri dari ...",
+        "options": {
+          "A": "Bahan baku langsung, tenaga kerja langsung, dan overhead produksi",
+          "B": "Modal, utang, dan piutang",
+          "C": "Omzet, keuntungan, dan kas",
+          "D": "Biaya promosi, komisi penjualan, dan diskon",
+          "E": "Harga jual, laba, dan pendapatan"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 7,
+        "prompt": "Berikut ini yang merupakan contoh biaya tetap adalah ...",
+        "options": {
+          "A": "Biaya bahan baku per unit",
+          "B": "Biaya kemasan per unit",
+          "C": "Upah borongan per produk",
+          "D": "Biaya sewa tempat produksi per bulan",
+          "E": "Biaya bahan tambahan per produk"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 8,
+        "prompt": "Apa yang dimaksud dengan markup dalam penetapan harga jual?",
+        "options": {
+          "A": "Persentase keuntungan terhadap harga jual",
+          "B": "Persentase keuntungan terhadap biaya",
+          "C": "Jumlah persediaan produk",
+          "D": "Jumlah utang perusahaan",
+          "E": "Potongan harga penjualan"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 9,
+        "prompt": "Apa yang dimaksud dengan Break-Even Point (BEP)?",
+        "options": {
+          "A": "Kondisi ketika keuntungan mencapai nilai tertinggi",
+          "B": "Kondisi ketika seluruh stok habis terjual",
+          "C": "Kondisi ketika modal usaha habis",
+          "D": "Kondisi ketika biaya produksi meningkat",
+          "E": "Kondisi ketika total pendapatan sama dengan total biaya"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 10,
+        "prompt": "Faktor yang perlu dipertimbangkan dalam menentukan harga jual adalah ...",
+        "options": {
+          "A": "Keinginan pemilik usaha saja",
+          "B": "Harga pesaing saja",
+          "C": "Biaya, target keuntungan, nilai produk, dan kondisi pasar",
+          "D": "Jumlah tenaga kerja saja",
+          "E": "Warna kemasan produk"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 1,
+        "prompt": "Pemilik IKM mengambil uang kas usaha untuk kebutuhan keluarga. Transaksi tersebut sebaiknya dicatat sebagai ...",
+        "options": {
+          "A": "Biaya bahan baku",
+          "B": "Pendapatan usaha",
+          "C": "Prive atau pengambilan pribadi pemilik",
+          "D": "Utang pelanggan",
+          "E": "Biaya pemasaran"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 2,
+        "prompt": "Sebuah IKM menjual 200 bungkus keripik dengan harga Rp15.000 per bungkus. Berapakah omzet yang diperoleh?",
+        "options": {
+          "A": "Rp3.000.000",
+          "B": "Rp2.000.000",
+          "C": "Rp2.500.000",
+          "D": "Rp3.500.000",
+          "E": "Rp4.000.000"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 3,
+        "prompt": "Sebuah IKM menjual produk senilai Rp1.000.000. Pelanggan membayar Rp600.000 secara tunai dan sisanya belum dibayar. Berapakah jumlah piutang usaha?",
+        "options": {
+          "A": "Rp100.000",
+          "B": "Rp200.000",
+          "C": "Rp300.000",
+          "D": "Rp600.000",
+          "E": "Rp400.000"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 4,
+        "prompt": "Total biaya produksi 100 bungkus keripik adalah Rp900.000. Jika seluruh produk selesai dan layak jual, berapakah HPP per bungkus?",
+        "options": {
+          "A": "Rp8.000",
+          "B": "Rp9.000",
+          "C": "Rp10.000",
+          "D": "Rp11.000",
+          "E": "Rp12.000"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 5,
+        "prompt": "Sebuah IKM memiliki biaya sewa tempat produksi sebesar Rp1.000.000 per bulan. Biaya tersebut termasuk ...",
+        "options": {
+          "A": "Biaya variabel",
+          "B": "Piutang usaha",
+          "C": "Pendapatan usaha",
+          "D": "Biaya tetap",
+          "E": "Modal usaha"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 6,
+        "prompt": "Sebuah IKM memperoleh omzet Rp15.000.000 dengan harga pokok penjualan Rp9.000.000 dan beban pemasaran sebesar Rp1.000.000. Berapakah laba operasionalnya?",
+        "options": {
+          "A": "Rp5.000.000",
+          "B": "Rp6.000.000",
+          "C": "Rp7.000.000",
+          "D": "Rp8.000.000",
+          "E": "Rp9.000.000"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 7,
+        "prompt": "Biaya penuh suatu produk sebesar Rp10.000 per unit. Jika pelaku IKM menetapkan markup sebesar 30%, berapakah harga jualnya?",
+        "options": {
+          "A": "Rp11.000",
+          "B": "Rp12.000",
+          "C": "Rp13.000",
+          "D": "Rp14.000",
+          "E": "Rp15.000"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 8,
+        "prompt": "Sebuah produk dijual dengan harga Rp15.000 dan memiliki biaya penuh sebesar Rp10.000 per unit. Berapakah persentase margin keuntungannya?",
+        "options": {
+          "A": "20%",
+          "B": "25%",
+          "C": "30%",
+          "D": "50%",
+          "E": "33,3%"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 9,
+        "prompt": "Sebuah IKM memiliki biaya tetap Rp2.000.000 per bulan, harga jual Rp15.000 per unit, dan biaya variabel Rp10.000 per unit. Berapakah BEP penjualannya?",
+        "options": {
+          "A": "200 unit",
+          "B": "400 unit",
+          "C": "300 unit",
+          "D": "500 unit",
+          "E": "600 unit"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 10,
+        "prompt": "Sebuah produk memiliki harga jual Rp20.000 dan biaya penuh Rp12.000 per unit. Jika diberikan diskon 10%, berapakah laba per unit setelah diskon dengan asumsi biaya tidak berubah?",
+        "options": {
+          "A": "Rp3.000",
+          "B": "Rp4.000",
+          "C": "Rp5.000",
+          "D": "Rp6.000",
+          "E": "Rp8.000"
+        },
+        "correct_option": "D"
+      }
+    ]
+  },
+  {
+    "title": "Sumber Daya Manusia yang Mendukung Operasional IKM",
+    "description": "Soal disusun berdasarkan materi PowerPoint Sumber Daya Manusia yang Mendukung Operasional IKM yang terdiri dari 25 slide.",
+    "questions": [
+      {
+        "number": 1,
+        "prompt": "Apa yang dimaksud dengan Sumber Daya Manusia (SDM) dalam IKM?",
+        "options": {
+          "A": "Seluruh mesin produksi",
+          "B": "Seluruh modal usaha",
+          "C": "Orang beserta kemampuan dan keterampilan yang menjalankan kegiatan usaha",
+          "D": "Seluruh bahan baku produksi",
+          "E": "Seluruh persediaan produk"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 2,
+        "prompt": "Apa tujuan utama pengelolaan SDM dalam IKM?",
+        "options": {
+          "A": "Meningkatkan produktivitas dan mendukung kelancaran operasional usaha",
+          "B": "Menambah beban kerja tanpa perencanaan",
+          "C": "Meningkatkan biaya operasional",
+          "D": "Mengurangi kualitas produk",
+          "E": "Menambah jumlah pekerja tanpa mempertimbangkan kebutuhan"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 3,
+        "prompt": "Apa fungsi uraian jabatan (job description)?",
+        "options": {
+          "A": "Menentukan harga jual produk",
+          "B": "Menghitung keuntungan usaha",
+          "C": "Menentukan jumlah bahan baku",
+          "D": "Mengatur strategi pemasaran",
+          "E": "Menjelaskan tugas dan tanggung jawab setiap pekerja"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 4,
+        "prompt": "Dasar utama dalam menentukan kebutuhan jumlah tenaga kerja adalah ...",
+        "options": {
+          "A": "Jumlah pelanggan saja",
+          "B": "Beban kerja, target produksi, dan waktu kerja efektif",
+          "C": "Jumlah pesaing",
+          "D": "Luas tempat usaha saja",
+          "E": "Keinginan pemilik usaha saja"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 5,
+        "prompt": "Apa yang dimaksud dengan PIC (Person in Charge)?",
+        "options": {
+          "A": "Pelanggan utama perusahaan",
+          "B": "Pemasok bahan baku",
+          "C": "Pemilik modal usaha",
+          "D": "Orang yang bertanggung jawab atas suatu pekerjaan",
+          "E": "Petugas pemasaran eksternal"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 6,
+        "prompt": "Faktor utama yang perlu diperhatikan dalam merekrut pekerja adalah ...",
+        "options": {
+          "A": "Kedekatan pribadi dengan pemilik usaha",
+          "B": "Kesesuaian kemampuan, keterampilan, dan kebutuhan pekerjaan",
+          "C": "Penampilan fisik saja",
+          "D": "Jumlah anggota keluarga",
+          "E": "Lokasi tempat tinggal saja"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 7,
+        "prompt": "Apa tujuan memberikan pelatihan kepada pekerja IKM?",
+        "options": {
+          "A": "Menambah waktu istirahat",
+          "B": "Mengurangi tanggung jawab pekerja",
+          "C": "Meningkatkan biaya usaha",
+          "D": "Meningkatkan kompetensi, produktivitas, dan kualitas pekerjaan",
+          "E": "Mengurangi jumlah produksi"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 8,
+        "prompt": "Apa fungsi matriks keterampilan (skill matrix)?",
+        "options": {
+          "A": "Memetakan kemampuan pekerja dan kebutuhan pelatihan",
+          "B": "Menghitung biaya bahan baku",
+          "C": "Menentukan harga jual produk",
+          "D": "Membuat laporan penjualan",
+          "E": "Mengatur persediaan barang"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 9,
+        "prompt": "Apa tujuan penerapan Keselamatan dan Kesehatan Kerja (K3)?",
+        "options": {
+          "A": "Meningkatkan jumlah jam kerja",
+          "B": "Mengurangi waktu istirahat pekerja",
+          "C": "Meningkatkan biaya produksi",
+          "D": "Menghilangkan kebutuhan SOP",
+          "E": "Mencegah kecelakaan dan menjaga kesehatan pekerja"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 10,
+        "prompt": "Apa yang dimaksud dengan KPI (Key Performance Indicator)?",
+        "options": {
+          "A": "Daftar gaji pekerja",
+          "B": "Jadwal pembelian bahan baku",
+          "C": "Indikator yang digunakan untuk mengukur pencapaian kinerja",
+          "D": "Daftar pelanggan tetap",
+          "E": "Laporan persediaan produk"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 1,
+        "prompt": "Sebuah IKM sering mengalami tumpang tindih pekerjaan karena tugas setiap pekerja belum jelas. Solusi yang paling tepat adalah ...",
+        "options": {
+          "A": "Menambah seluruh jumlah pekerja",
+          "B": "Membebankan seluruh pekerjaan kepada pemilik",
+          "C": "Mengurangi kegiatan produksi",
+          "D": "Membiarkan pekerja menentukan tugas sendiri",
+          "E": "Menyusun pembagian tugas dan menetapkan penanggung jawab setiap pekerjaan"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 2,
+        "prompt": "Sebuah IKM menargetkan pengemasan 240 bungkus per hari. Setiap bungkus membutuhkan waktu 2 menit, sedangkan waktu kerja efektif setiap pekerja adalah 360 menit per hari. Berapa jumlah minimal pekerja yang dibutuhkan untuk tahap pengemasan?",
+        "options": {
+          "A": "1 orang",
+          "B": "4 orang",
+          "C": "2 orang",
+          "D": "3 orang",
+          "E": "5 orang"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 3,
+        "prompt": "Kapasitas produksi sebuah IKM mencapai 280 bungkus per hari, sedangkan kapasitas pengemasan hanya 180 bungkus. Bagian yang perlu diprioritaskan untuk ditingkatkan adalah ...",
+        "options": {
+          "A": "Pemasaran",
+          "B": "Pengemasan",
+          "C": "Administrasi keuangan",
+          "D": "Pembelian bahan baku",
+          "E": "Pengiriman produk"
+        },
+        "correct_option": "B"
+      },
+      {
+        "number": 4,
+        "prompt": "Sebuah IKM ingin merekrut pekerja bagian pengemasan. Metode seleksi yang paling tepat adalah ...",
+        "options": {
+          "A": "Memilih berdasarkan hubungan keluarga",
+          "B": "Menerima tanpa melakukan penilaian",
+          "C": "Memilih berdasarkan penampilan saja",
+          "D": "Melakukan wawancara dan uji praktik pengemasan",
+          "E": "Memilih secara acak"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 5,
+        "prompt": "Seorang pekerja baru belum memahami cara menggunakan peralatan produksi. Tindakan yang paling tepat adalah ...",
+        "options": {
+          "A": "Memberikan orientasi, demonstrasi SOP, dan pendampingan praktik",
+          "B": "Membiarkan pekerja belajar sendiri tanpa pengawasan",
+          "C": "Langsung memberikan target produksi yang tinggi",
+          "D": "Memberikan hukuman karena belum terampil",
+          "E": "Mengabaikan kesulitan pekerja"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 6,
+        "prompt": "Sebuah IKM hanya memiliki satu pekerja yang mampu melakukan pemeriksaan mutu. Untuk mengurangi ketergantungan terhadap pekerja tersebut, pemilik sebaiknya ...",
+        "options": {
+          "A": "Menghilangkan pemeriksaan mutu",
+          "B": "Menambah jam kerja tanpa perencanaan",
+          "C": "Mengurangi standar kualitas produk",
+          "D": "Melatih pekerja lain sebagai petugas cadangan pemeriksaan mutu",
+          "E": "Menyerahkan pemeriksaan mutu kepada pelanggan"
+        },
+        "correct_option": "D"
+      },
+      {
+        "number": 7,
+        "prompt": "Apa yang sebaiknya dilakukan sebelum memulai kegiatan produksi setiap hari?",
+        "options": {
+          "A": "Melakukan briefing mengenai target, pembagian tugas, dan kendala pekerjaan",
+          "B": "Langsung bekerja tanpa persiapan",
+          "C": "Mengubah tugas pekerja secara acak",
+          "D": "Menambah target tanpa mempertimbangkan kapasitas",
+          "E": "Mengabaikan kondisi peralatan"
+        },
+        "correct_option": "A"
+      },
+      {
+        "number": 8,
+        "prompt": "Seorang pekerja menemukan peralatan produksi dalam kondisi tidak aman. Tindakan yang paling tepat adalah ...",
+        "options": {
+          "A": "Tetap menggunakan peralatan",
+          "B": "Mengabaikan kondisi tersebut",
+          "C": "Meminta pekerja lain menggunakannya",
+          "D": "Mempercepat pekerjaan agar segera selesai",
+          "E": "Menghentikan penggunaan peralatan dan melaporkan kepada penanggung jawab"
+        },
+        "correct_option": "E"
+      },
+      {
+        "number": 9,
+        "prompt": "Sebuah IKM memeriksa 250 bungkus produk dan menemukan 10 bungkus cacat. Berapakah persentase tingkat kecacatan produk?",
+        "options": {
+          "A": "2%",
+          "B": "3%",
+          "C": "4%",
+          "D": "5%",
+          "E": "10%"
+        },
+        "correct_option": "C"
+      },
+      {
+        "number": 10,
+        "prompt": "Seorang pekerja berhasil mencapai target produksi, tetapi masih menghasilkan banyak produk cacat. Tindakan pemilik yang paling tepat adalah ...",
+        "options": {
+          "A": "Memberikan penghargaan berdasarkan jumlah produksi saja",
+          "B": "Mengevaluasi penyebab kecacatan, memberikan pembinaan, dan memantau perbaikan",
+          "C": "Mengabaikan produk cacat",
+          "D": "Meningkatkan target produksi",
+          "E": "Menghilangkan pemeriksaan mutu"
+        },
+        "correct_option": "B"
+      }
+    ]
+  }
+]

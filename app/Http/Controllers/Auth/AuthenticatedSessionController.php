@@ -40,11 +40,15 @@ class AuthenticatedSessionController extends Controller
 
     public function google_redirect()
     {
+        abort_unless(config('services.google.enabled'), 404);
+
         return Socialite::driver('google')->redirect();
     }
 
     public function google_callback()
     {
+        abort_unless(config('services.google.enabled'), 404);
+
         if (request()->has('error') || ! request()->has('code')) {
             return redirect()->route('login')
                 ->with('error', 'Login dibatalkan atau terjadi kesalahan.');

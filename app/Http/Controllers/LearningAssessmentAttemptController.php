@@ -82,12 +82,17 @@ class LearningAssessmentAttemptController extends Controller
             'durationMinutes' => $material->assessmentSetting->duration_minutes,
             'remainingSeconds' => max(0, (int) now()->diffInSeconds($attempt->started_at->copy()->addMinutes($material->assessmentSetting->duration_minutes), false)),
             'questions' => $questions->map(function ($question) use ($material) {
-                $options = collect(['A', 'B', 'C', 'D'])->map(fn ($key) => ['key' => $key, 'text' => $question->{'option_'.strtolower($key)}]);
+                $options = collect(['A', 'B', 'C', 'D', 'E'])
+                    ->map(fn ($key) => ['key' => $key, 'text' => $question->{'option_'.strtolower($key)}])
+                    ->filter(fn ($option) => filled($option['text']))
+                    ->values();
 
                 return [
                     'id' => $question->id,
                     'prompt' => $question->prompt,
-                    'options' => $material->assessmentSetting->randomize_questions ? $options->shuffle()->values() : $options,
+                    // Pertanyaan boleh diacak, tetapi label opsi harus tetap A-E
+                    // agar konsisten dengan sumber soal dan mudah dibaca tenant.
+                    'options' => $options,
                 ];
             }),
         ]);
@@ -102,7 +107,7 @@ class LearningAssessmentAttemptController extends Controller
         $answerCountRule = $timedOut ? 'max:'.count($attempt->question_ids) : 'size:'.count($attempt->question_ids);
         $data = $request->validate([
             'answers' => ['present', 'array', $answerCountRule],
-            'answers.*' => [Rule::in(['A', 'B', 'C', 'D'])],
+            'answers.*' => [Rule::in(['A', 'B', 'C', 'D', 'E'])],
             'timed_out' => ['sometimes', 'boolean'],
         ]);
         $questions = LearningQuestion::query()->whereIn('id', $attempt->question_ids)->get()->keyBy('id');

@@ -61,12 +61,11 @@ return [
         ],
 
         'google' => [
-            'driver' => 'google',
+            'driver' => 'google-folder-id',
             'clientId' => env('GOOGLE_CLIENT_ID'),
             'clientSecret' => env('GOOGLE_CLIENT_SECRET'),
-            // 'accessToken' => env('GOOGLE_DRIVE_ACCESS_TOKEN'), 
             'refreshToken' => env('GOOGLE_DRIVE_REFRESH_TOKEN'),
-            'folder' => env('GOOGLE_DRIVE_FOLDER'), 
+            'folderId' => env('GOOGLE_DRIVE_FOLDER'),
         ],
 
     ],

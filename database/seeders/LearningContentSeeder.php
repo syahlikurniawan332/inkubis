@@ -30,31 +30,17 @@ class LearningContentSeeder extends Seeder
             ],
             'inkubasi' => [
                 'Klasikal 1 — Fondasi Pengelolaan Usaha' => [
-                    'Business Model Canvas' => ['Apa itu Business Model Canvas?', 'Bagaimana mengisi sembilan bagian Business Model Canvas?', 'Bagaimana menguji dan memperbaiki Business Model Canvas?'],
-                    'Manajemen Proyek' => ['Apa itu proyek dan tujuan proyek?', 'Bagaimana menyusun kegiatan, waktu, dan sumber daya?', 'Bagaimana memantau hasil dan menangani risiko?'],
-                    'Manajemen Keuangan' => ['Mengapa keuangan pribadi dan usaha harus dipisahkan?', 'Bagaimana mencatat transaksi, arus kas, dan laba rugi?', 'Bagaimana memakai laporan keuangan untuk mengambil keputusan?'],
-                    'Branding dan Digital Marketing' => ['Apa itu merek dan posisi merek?', 'Bagaimana menentukan identitas serta pesan merek?', 'Bagaimana memilih kanal digital dan membuat konten?'],
-                    'Pengembangan SDM' => ['Bagaimana menentukan peran dalam tim?', 'Bagaimana membagi tugas dan membuat SOP sederhana?', 'Bagaimana mengevaluasi kinerja dan produktivitas?'],
-                    'Kemasan Produk' => ['Apa fungsi kemasan bagi produk?', 'Bagaimana memilih bahan, desain, dan informasi kemasan?', 'Bagaimana menguji dan memperbaiki kemasan?'],
+                    'Business Model Canvas (BMC) untuk IKM' => ['Materi Business Model Canvas (BMC) untuk IKM'],
+                    'Penguatan Branding Dasar dan Identitas Produk IKM' => ['Materi branding dasar dan identitas produk IKM'],
+                    'SOP Dasar Produksi dan Alur Kerja Produksi IKM' => ['Materi SOP dasar produksi dan alur kerja produksi IKM'],
+                    'Membuat Kemasan Produk yang Menarik dan Label Dasar' => ['Materi kemasan produk dan label dasar'],
+                    'Manajemen Stok Bahan Baku dan Persediaan IKM' => ['Materi manajemen stok bahan baku dan persediaan IKM'],
+                    'Pengembangan Produk dan Inovasi Produk IKM' => ['Materi pengembangan dan inovasi produk IKM'],
+                    'Manajemen Keuangan, HPP dan Penetapan Harga Jual IKM' => ['Materi manajemen keuangan, HPP, dan harga jual IKM'],
+                    'Sumber Daya Manusia yang Mendukung Operasional IKM' => ['Materi sumber daya manusia dan operasional IKM'],
                 ],
-                'Klasikal 2 — Pemasaran dan Legalitas' => [
-                    'Perbankan dan Pendanaan Usaha' => ['Apa saja produk pembiayaan perbankan?', 'Apa persyaratan pengajuan pembiayaan?', 'Bagaimana menyiapkan dokumen dan memilih pembiayaan?'],
-                    'Digital Marketing Lanjutan' => ['Bagaimana menyusun tujuan dan target kampanye?', 'Bagaimana menjalankan pemasaran organik dan berbayar?', 'Bagaimana membaca hasil dan memperbaiki kampanye?'],
-                    'Perizinan Industri' => [
-                        'Pengantar Legalitas dan Perizinan Usaha' => ['Pengantar legalitas dan perizinan usaha'],
-                        'Pembuatan Nomor Induk Berusaha (NIB)' => ['Apa itu NIB?', 'Kapan NIB digunakan?', 'Bagaimana membuat NIB?'],
-                        'Mengenal SPP-IRT' => ['Mengenal SPP-IRT'],
-                        'Mengenal Perizinan BPOM' => ['Mengenal perizinan BPOM'],
-                        'Sertifikasi Halal Produk' => ['Sertifikasi halal produk', 'Jalur dan persyaratan sertifikasi halal', 'Prosedur pengajuan dan pemeliharaan sertifikat'],
-                        'Pelindungan Kekayaan Intelektual (KI)' => ['Mengenal Kekayaan Intelektual', 'Bentuk dan strategi pelindungan KI', 'Prosedur pengajuan dan pengelolaan KI'],
-                        'Mengenal SIINas' => ['Pengenalan SIINas dan dasar hukum', 'Registrasi akun dan tata cara pelaporan SIINas', 'Pengelolaan data dan pemanfaatan SIINas'],
-                    ],
-                ],
-                'Klasikal 3 — Pengembangan Pasar dan Kemitraan' => [
-                    'Strategi Pendanaan Usaha' => ['Bagaimana menghitung kebutuhan dana?', 'Bagaimana membandingkan sumber pendanaan?', 'Bagaimana menyusun rencana penggunaan dan pengembalian dana?'],
-                    'Persiapan Pertemuan Mitra Usaha' => ['Bagaimana memilih calon mitra yang tepat?', 'Bagaimana menyiapkan profil usaha dan presentasi?', 'Bagaimana melakukan negosiasi dan tindak lanjut?'],
-                    'Analisis Pasar' => ['Bagaimana mengenali pelanggan dan ukuran pasar?', 'Bagaimana menganalisis pesaing?', 'Bagaimana mengubah hasil analisis menjadi strategi?'],
-                ],
+                'Klasikal 2 — Pemasaran dan Legalitas' => [],
+                'Klasikal 3 — Pengembangan Pasar dan Kemitraan' => [],
             ],
             'pasca-inkubasi' => [
                 'Pasca Klasikal 1 — Transisi dan Evaluasi' => [

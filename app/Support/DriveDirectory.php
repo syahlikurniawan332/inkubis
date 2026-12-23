@@ -11,7 +11,7 @@ class DriveDirectory
 {
     public static function structure(InkubisProgram $program): array
     {
-        return collect(['01 Pendaftaran', '02 Materi Program', '03 Data Tenant', '05 Dokumen Internal'])
+        return collect(['01 Pendaftaran', '02 Materi Program', '03 Data Tenant', '04 Laporan Pasca-Inkubasi', '05 Dokumen Internal'])
             ->map(fn ($folder) => $program->nama_program.'/'.$folder)->all();
     }
 
@@ -28,6 +28,11 @@ class DriveDirectory
     public static function tenantData(InkubisProgram $program, InkubisTenant $tenant): string
     {
         return $program->nama_program.'/03 Data Tenant/'.self::entity($tenant->id, $tenant->nama_tenant).'/Dokumen';
+    }
+
+    public static function tenantReportRoot(InkubisProgram $program, InkubisTenant $tenant): string
+    {
+        return $program->nama_program.'/04 Laporan Pasca-Inkubasi/'.self::entity($tenant->id, $tenant->nama_tenant);
     }
 
     public static function internal(InkubisProgram $program): string

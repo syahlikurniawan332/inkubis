@@ -7,6 +7,10 @@
 /public/build
 /public/hot
 /.php-config
+/.codex_tmp
+/artifacts
+/tmp
+/.phpunit.result.cache
 
 /storage/*.key
 /storage/logs/*

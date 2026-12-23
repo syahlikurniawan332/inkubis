@@ -469,7 +469,7 @@ class InkubisFlowTest extends TestCase
         $this->actingAs($this->admin())->get('/admin-dashboard')->assertInertia(fn (Assert $page) => $page
             ->where('totals.tenants', 1)->where('totals.programs', 1)
             ->where('totals.registrations', 0)->where('totals.openRegistrations', 1)
-            ->has('recentApplicants', 0));
+            ->has('registrations.data', 0));
     }
 
     public function test_database_failure_cleans_up_uploaded_registration(): void

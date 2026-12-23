@@ -73,6 +73,7 @@ class LearningAssessmentTest extends TestCase
             ->assertSessionHasNoErrors();
         $question = $bank->questions()->firstOrFail();
         $this->assertSame('B', $question->correct_option);
+        $this->assertNull($question->explanation);
 
         $this->patch('/kelola-materi/bank-soal/'.$bank->id, [
             'learning_classical_id' => $classical->id,
@@ -132,6 +133,15 @@ class LearningAssessmentTest extends TestCase
 
         $path = app(LearningQuestionWord::class)->makeTemplate();
         try {
+            $zip = new \ZipArchive;
+            $this->assertTrue($zip->open($path));
+            $documentXml = $zip->getFromName('word/document.xml');
+            $zip->close();
+            $this->assertStringNotContainsString('<w:tbl', $documentXml);
+            $this->assertStringNotContainsString('Pembahasan', $documentXml);
+            $this->assertStringContainsString('Pertanyaan:', $documentXml);
+            $this->assertStringContainsString('Jawaban: B', $documentXml);
+
             $preview = $this->postJson('/kelola-materi/bank-soal/'.$bank->id.'/impor/pratinjau', [
                 'file' => new UploadedFile(
                     $path,
@@ -147,6 +157,7 @@ class LearningAssessmentTest extends TestCase
                 ->assertSessionHasNoErrors();
             $this->assertCount(1, $bank->fresh()->questions);
             $this->assertSame('Dokumen utama untuk mendaftarkan produk pangan ke BPOM adalah ...', $bank->questions()->first()->prompt);
+            $this->assertNull($bank->questions()->first()->explanation);
             $this->assertFalse(Schema::hasColumn('learning_questions', 'usage'));
         } finally {
             @unlink($path);
@@ -171,8 +182,8 @@ class LearningAssessmentTest extends TestCase
             'option_b' => 'Legalitas dan data produk',
             'option_c' => 'Rekening pribadi',
             'option_d' => 'Kartu anggota',
+            'option_e' => 'Surat rekomendasi',
             'correct_option' => 'B',
-            'explanation' => 'Pengajuan memerlukan legalitas dan data produk.',
             'is_active' => true,
         ], $overrides);
     }

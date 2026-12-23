@@ -9,16 +9,7 @@ use ZipArchive;
 
 class LearningQuestionWord
 {
-    public const HEADERS = [
-        'No.',
-        'Pertanyaan',
-        'Pilihan A',
-        'Pilihan B',
-        'Pilihan C',
-        'Pilihan D',
-        'Jawaban',
-        'Pembahasan',
-    ];
+    private const OPTION_KEYS = ['A', 'B', 'C', 'D', 'E'];
 
     public function parse(string $path): array
     {
@@ -39,63 +30,74 @@ class LearningQuestionWord
         }
 
         $document = new DOMDocument;
-        $loaded = @$document->loadXML($xml, LIBXML_NONET);
-        if (! $loaded) {
+        if (! @$document->loadXML($xml, LIBXML_NONET)) {
             throw new RuntimeException('Isi dokumen Word tidak dapat dibaca.');
         }
 
         $xpath = new DOMXPath($document);
         $xpath->registerNamespace('w', 'http://schemas.openxmlformats.org/wordprocessingml/2006/main');
-        $rows = $xpath->query('//w:tbl[1]/w:tr');
-        if (! $rows || $rows->length < 2) {
-            throw new RuntimeException('Tabel soal tidak ditemukan. Gunakan template resmi tanpa mengubah judul kolom.');
-        }
-        if ($rows->length > 501) {
-            throw new RuntimeException('Satu dokumen hanya dapat memuat maksimal 500 soal.');
-        }
-
-        $header = $this->rowValues($xpath, $rows->item(0));
-        $expected = array_map($this->normalizeHeader(...), self::HEADERS);
-        if (array_map($this->normalizeHeader(...), $header) !== $expected) {
-            throw new RuntimeException('Judul atau urutan kolom tidak sesuai template resmi.');
+        $paragraphs = $xpath->query('//w:body/w:p');
+        if (! $paragraphs || $paragraphs->length === 0) {
+            throw new RuntimeException('Blok soal tidak ditemukan. Unduh dan gunakan template terbaru.');
         }
 
         $questions = [];
         $errors = [];
-        for ($index = 1; $index < $rows->length; $index++) {
-            $values = array_pad($this->rowValues($xpath, $rows->item($index)), count(self::HEADERS), '');
-            if (collect($values)->filter(fn ($value) => trim($value) !== '')->isEmpty()) {
+        $current = null;
+        $questionNumber = null;
+
+        foreach ($paragraphs as $paragraph) {
+            $text = $this->paragraphValue($xpath, $paragraph);
+            if ($text === '') {
                 continue;
             }
 
-            $row = $index + 1;
-            $answer = strtoupper(trim($values[6]));
-            $missing = [];
-            foreach ([1, 2, 3, 4, 5] as $column) {
-                if (trim($values[$column]) === '') {
-                    $missing[] = self::HEADERS[$column];
+            if (preg_match('/^SOAL\s+(\d+)\s*$/iu', $text, $match)) {
+                $this->finishQuestion($current, $questionNumber, $questions, $errors);
+                $questionNumber = (int) $match[1];
+                $current = $this->emptyQuestion();
+
+                continue;
+            }
+
+            if (preg_match('/^PERTANYAAN\s*:\s*(.*)$/iu', $text, $match)) {
+                if ($current === null) {
+                    $questionNumber = count($questions) + count($errors) + 1;
+                    $current = $this->emptyQuestion();
+                } elseif ($current['prompt'] !== '') {
+                    $this->finishQuestion($current, $questionNumber, $questions, $errors);
+                    $questionNumber = count($questions) + count($errors) + 1;
+                    $current = $this->emptyQuestion();
                 }
-            }
-            if ($missing) {
-                $errors[] = ['row' => $row, 'message' => 'Kolom wajib kosong: '.implode(', ', $missing).'.'];
+                $current['prompt'] = trim($match[1]);
 
                 continue;
             }
-            if (! in_array($answer, ['A', 'B', 'C', 'D'], true)) {
-                $errors[] = ['row' => $row, 'message' => 'Jawaban harus A, B, C, atau D.'];
+
+            if (preg_match('/^([A-E])\s*[.\):\-]\s*(.*)$/iu', $text, $match)) {
+                if ($current !== null) {
+                    $current['option_'.strtolower($match[1])] = trim($match[2]);
+                }
 
                 continue;
             }
-            $questions[] = [
-                'source_row' => $row,
-                'prompt' => trim($values[1]),
-                'option_a' => trim($values[2]),
-                'option_b' => trim($values[3]),
-                'option_c' => trim($values[4]),
-                'option_d' => trim($values[5]),
-                'correct_option' => $answer,
-                'explanation' => trim($values[7]) ?: null,
-            ];
+
+            if (preg_match('/^JAWABAN(?:\s+BENAR)?\s*:\s*([A-E])\s*$/iu', $text, $match)) {
+                if ($current !== null) {
+                    $current['correct_option'] = strtoupper($match[1]);
+                }
+
+                continue;
+            }
+        }
+
+        $this->finishQuestion($current, $questionNumber, $questions, $errors);
+
+        if (count($questions) + count($errors) === 0) {
+            throw new RuntimeException('Blok soal tidak ditemukan. Format tabel lama tidak lagi digunakan; unduh template terbaru.');
+        }
+        if (count($questions) + count($errors) > 500) {
+            throw new RuntimeException('Satu dokumen hanya dapat memuat maksimal 500 soal.');
         }
 
         return compact('questions', 'errors');
@@ -122,40 +124,96 @@ class LearningQuestionWord
         return $path;
     }
 
+    private function emptyQuestion(): array
+    {
+        return [
+            'prompt' => '',
+            'option_a' => '',
+            'option_b' => '',
+            'option_c' => '',
+            'option_d' => '',
+            'option_e' => '',
+            'correct_option' => '',
+        ];
+    }
+
+    private function finishQuestion(?array &$current, ?int $number, array &$questions, array &$errors): void
+    {
+        if ($current === null) {
+            return;
+        }
+
+        $number ??= count($questions) + count($errors) + 1;
+        $missing = [];
+        foreach ([
+            'prompt' => 'Pertanyaan',
+            'option_a' => 'Pilihan A',
+            'option_b' => 'Pilihan B',
+            'option_c' => 'Pilihan C',
+            'option_d' => 'Pilihan D',
+            'option_e' => 'Pilihan E',
+            'correct_option' => 'Jawaban',
+        ] as $field => $label) {
+            if (trim($current[$field]) === '') {
+                $missing[] = $label;
+            }
+        }
+
+        if ($missing) {
+            $errors[] = [
+                'question' => $number,
+                'row' => $number,
+                'message' => 'Bagian wajib belum diisi: '.implode(', ', $missing).'.',
+            ];
+        } elseif (! in_array($current['correct_option'], self::OPTION_KEYS, true)) {
+            $errors[] = [
+                'question' => $number,
+                'row' => $number,
+                'message' => 'Jawaban harus A, B, C, D, atau E.',
+            ];
+        } else {
+            $questions[] = ['source_question' => $number, 'source_row' => $number] + $current;
+        }
+
+        $current = null;
+    }
+
     private function documentXml(): string
     {
-        $rows = [
-            self::HEADERS,
-            ['1', 'Dokumen utama untuk mendaftarkan produk pangan ke BPOM adalah ...', 'KTP pemilik saja', 'Dokumen legalitas dan data produk', 'Foto tempat usaha saja', 'Rekening koran pribadi', 'B', 'Legalitas dan data produk menjadi bagian utama pengajuan.'],
-        ];
-        $tableRows = collect($rows)->map(fn ($row, $index) => '<w:tr>'.collect($row)->map(fn ($cell) => '<w:tc><w:tcPr><w:tcW w:w="1800" w:type="dxa"/></w:tcPr><w:p><w:r>'.($index === 0 ? '<w:rPr><w:b/></w:rPr>' : '').'<w:t xml:space="preserve">'.$this->escape($cell).'</w:t></w:r></w:p></w:tc>')->implode('').'</w:tr>')->implode('');
+        $content = $this->paragraph('Template Bank Soal INBIS BDI Medan', true, 32, 0, 180)
+            .$this->paragraph('Gunakan satu blok untuk satu soal. Salin seluruh blok saat menambah soal. Jangan mengubah label Pertanyaan, A–E, dan Jawaban. Isi Jawaban dengan satu huruf A, B, C, D, atau E.', false, 22, 0, 260)
+            .$this->paragraph('SOAL 1', true, 26, 160, 100)
+            .$this->paragraph('Pertanyaan: Dokumen utama untuk mendaftarkan produk pangan ke BPOM adalah ...', false, 22, 0, 80)
+            .$this->paragraph('A. KTP pemilik saja', false, 22, 0, 60)
+            .$this->paragraph('B. Dokumen legalitas dan data produk', false, 22, 0, 60)
+            .$this->paragraph('C. Foto tempat usaha saja', false, 22, 0, 60)
+            .$this->paragraph('D. Rekening koran pribadi', false, 22, 0, 60)
+            .$this->paragraph('E. Kartu anggota', false, 22, 0, 100)
+            .$this->paragraph('Jawaban: B', true, 22, 0, 180);
 
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             .'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
-            .'<w:p><w:r><w:rPr><w:b/><w:sz w:val="32"/></w:rPr><w:t>Template Bank Soal INBIS BDI Medan</w:t></w:r></w:p>'
-            .'<w:p><w:r><w:t xml:space="preserve">Petunjuk: jangan mengubah judul atau urutan kolom. Satu baris untuk satu soal. Jawaban diisi A, B, C, atau D. Hapus baris contoh sebelum mengunggah soal resmi.</w:t></w:r></w:p>'
-            .'<w:tbl><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4"/><w:left w:val="single" w:sz="4"/><w:bottom w:val="single" w:sz="4"/><w:right w:val="single" w:sz="4"/><w:insideH w:val="single" w:sz="4"/><w:insideV w:val="single" w:sz="4"/></w:tblBorders></w:tblPr>'.$tableRows.'</w:tbl>'
-            .'<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720"/></w:sectPr>'
+            .$content
+            .'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080"/></w:sectPr>'
             .'</w:body></w:document>';
     }
 
-    private function rowValues(DOMXPath $xpath, $row): array
+    private function paragraph(string $text, bool $bold, int $size, int $before, int $after): string
     {
-        $values = [];
-        foreach ($xpath->query('./w:tc', $row) as $cell) {
-            $text = '';
-            foreach ($xpath->query('.//w:t', $cell) as $node) {
-                $text .= $node->textContent;
-            }
-            $values[] = trim($text);
-        }
+        $runProperties = '<w:rPr>'.($bold ? '<w:b/>' : '').'<w:sz w:val="'.$size.'"/><w:szCs w:val="'.$size.'"/></w:rPr>';
 
-        return $values;
+        return '<w:p><w:pPr><w:spacing w:before="'.$before.'" w:after="'.$after.'"/></w:pPr><w:r>'
+            .$runProperties.'<w:t xml:space="preserve">'.$this->escape($text).'</w:t></w:r></w:p>';
     }
 
-    private function normalizeHeader(string $value): string
+    private function paragraphValue(DOMXPath $xpath, $paragraph): string
     {
-        return strtolower(preg_replace('/[^a-zA-Z0-9]+/', '', $value));
+        $text = '';
+        foreach ($xpath->query('.//w:t', $paragraph) as $node) {
+            $text .= $node->textContent;
+        }
+
+        return trim($text);
     }
 
     private function escape(string $value): string

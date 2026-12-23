@@ -32,9 +32,9 @@ class LearningContentTest extends TestCase
 
         $this->assertDatabaseCount('learning_stages', 3);
         $this->assertDatabaseCount('learning_classicals', 9);
-        $this->assertDatabaseCount('learning_materials', 24);
-        $this->assertDatabaseCount('learning_submaterials', 30);
-        $this->assertDatabaseCount('learning_lessons', 84);
+        $this->assertDatabaseCount('learning_materials', 20);
+        $this->assertDatabaseCount('learning_submaterials', 20);
+        $this->assertDatabaseCount('learning_lessons', 44);
         $this->assertSame(0, LearningMaterial::query()->where('is_published', true)->count());
         $this->assertSame(0, LearningSubmaterial::query()->where('is_published', true)->count());
 
@@ -44,21 +44,24 @@ class LearningContentTest extends TestCase
         }
     }
 
-    public function test_perizinan_industri_has_the_requested_submaterial_structure(): void
+    public function test_incubation_classical_one_matches_the_eight_client_question_topics(): void
     {
-        $material = LearningMaterial::query()->where('title', 'Perizinan Industri')->firstOrFail();
-
         $this->assertSame([
-            'Pengantar Legalitas dan Perizinan Usaha',
-            'Pembuatan Nomor Induk Berusaha (NIB)',
-            'Mengenal SPP-IRT',
-            'Mengenal Perizinan BPOM',
-            'Sertifikasi Halal Produk',
-            'Pelindungan Kekayaan Intelektual (KI)',
-            'Mengenal SIINas',
-        ], $material->submaterials()->pluck('title')->all());
-        $this->assertCount(1, $material->submaterials()->where('title', 'Pengantar Legalitas dan Perizinan Usaha')->firstOrFail()->lessons);
-        $this->assertCount(3, $material->submaterials()->where('title', 'Pembuatan Nomor Induk Berusaha (NIB)')->firstOrFail()->lessons);
+            'Business Model Canvas (BMC) untuk IKM',
+            'Penguatan Branding Dasar dan Identitas Produk IKM',
+            'SOP Dasar Produksi dan Alur Kerja Produksi IKM',
+            'Membuat Kemasan Produk yang Menarik dan Label Dasar',
+            'Manajemen Stok Bahan Baku dan Persediaan IKM',
+            'Pengembangan Produk dan Inovasi Produk IKM',
+            'Manajemen Keuangan, HPP dan Penetapan Harga Jual IKM',
+            'Sumber Daya Manusia yang Mendukung Operasional IKM',
+        ], LearningClassical::query()
+            ->whereHas('stage', fn ($query) => $query->where('slug', 'inkubasi'))
+            ->where('sort_order', 1)
+            ->firstOrFail()
+            ->materials()
+            ->pluck('title')
+            ->all());
     }
 
     public function test_only_super_admin_can_manage_learning_content(): void
@@ -285,8 +288,13 @@ class LearningContentTest extends TestCase
     {
         $material = LearningMaterial::query()
             ->whereHas('classical.stage', fn ($query) => $query->where('slug', 'inkubasi'))
-            ->whereHas('submaterials', fn ($query) => $query->where('sort_order', 2))
             ->firstOrFail();
+        $material->submaterials()->create([
+            'title' => 'Submateri Kedua',
+            'description' => null,
+            'sort_order' => 2,
+            'is_published' => false,
+        ]);
         $first = $material->submaterials()->firstOrFail();
         $second = $material->submaterials()->where('sort_order', 2)->firstOrFail();
 
@@ -310,9 +318,25 @@ class LearningContentTest extends TestCase
             ->whereHas('stage', fn ($query) => $query->where('slug', 'inkubasi'))
             ->where('sort_order', 2)
             ->firstOrFail();
-        $material = $classical->materials()->firstOrFail();
-        $submaterial = $material->submaterials()->firstOrFail();
-        $submaterial->lessons()->firstOrFail()->update(['drive_url' => 'https://drive.google.com/file/d/video-number/view']);
+        $material = $classical->materials()->create([
+            'title' => 'Materi Klasikal 2',
+            'description' => null,
+            'sort_order' => 1,
+            'is_published' => true,
+        ]);
+        $submaterial = $material->submaterials()->create([
+            'title' => 'Submateri Klasikal 2',
+            'description' => null,
+            'sort_order' => 1,
+            'is_published' => true,
+        ]);
+        $submaterial->lessons()->create([
+            'learning_material_id' => $material->id,
+            'title' => 'Video Klasikal 2',
+            'description' => null,
+            'drive_url' => 'https://drive.google.com/file/d/video-number/view',
+            'sort_order' => 1,
+        ]);
         $submaterial->update(['is_published' => true]);
         $material->update(['is_published' => true]);
 

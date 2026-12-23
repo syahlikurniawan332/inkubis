@@ -10,6 +10,7 @@ const props = defineProps({
     programs: Array,
     jadwalPendaftaran: Array,
     registrationStages: Array,
+    googleDriveUrl: String,
 })
 
 const stats = computed(() => [
@@ -262,10 +263,25 @@ const addProgram = () => {
               <h1 class="mt-2 text-2xl font-black text-white">Manajemen Program</h1>
               <p class="mt-2 text-sm text-brand-100">Kelola program inkubasi dan akselerasi bisnis Anda.</p>
           </div>
-          <div class="flex gap-3"> 
+          <div class="grid w-full gap-3 sm:grid-cols-2 md:w-auto xl:grid-cols-3">
+              <a
+                  v-if="googleDriveUrl"
+                  :href="googleDriveUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex h-12 items-center justify-center whitespace-nowrap rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20"
+                  title="Buka folder utama Dokumen Inkubis di Google Drive"
+              >
+                  <svg class="mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-9Z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m14 11 3 3m0 0-3 3m3-3H9" />
+                  </svg>
+                  Buka Google Drive
+              </a>
+
               <button 
                   @click="openRegisModal"
-                  class="flex items-center justify-center rounded-xl border border-white/30 bg-white/10 px-6 py-2.5 font-bold text-white backdrop-blur transition hover:bg-white/20"
+                  class="flex h-12 items-center justify-center whitespace-nowrap rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20"
               >
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -275,7 +291,7 @@ const addProgram = () => {
 
               <button 
                   @click="openAddModal"
-                  class="flex items-center justify-center rounded-xl bg-white px-6 py-2.5 font-bold text-brand-950 shadow transition hover:bg-brand-50"
+                  class="flex h-12 items-center justify-center whitespace-nowrap rounded-xl bg-white px-5 text-sm font-bold text-brand-950 shadow transition hover:bg-brand-50 sm:col-span-2 xl:col-span-1"
               >
                   <span class="text-xl mr-2 leading-none">+</span>
                   Tambah Program Baru

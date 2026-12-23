@@ -43,6 +43,8 @@ Route::middleware('auth')->group(function () {
 Route::get('/admin-dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'role:super_admin'])->name('admin.dashboard');
 
 Route::get('/kelola-user', [ManajemenUserController::class, 'index'])->middleware(['auth', 'role:super_admin'])->name('admin.kelola-user');
+Route::patch('/kelola-user/{user}', [ManajemenUserController::class, 'update'])->middleware(['auth', 'role:super_admin'])->name('admin.users.update');
+Route::put('/kelola-user/{user}/password', [ManajemenUserController::class, 'resetPassword'])->middleware(['auth', 'role:super_admin'])->name('admin.users.password');
 Route::delete('/kelola-user/{user}/delete', [ManajemenUserController::class, 'destroy'])->middleware(['auth', 'role:super_admin'])->name('admin.deleteUser');
 
 Route::get('/kelola-program', [ManajemenProgramController::class, 'index'])->middleware(['auth', 'role:super_admin'])->name('admin.kelola-program');

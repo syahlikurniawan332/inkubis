@@ -39,7 +39,7 @@ class LearningProgressFlowTest extends TestCase
         ]);
         $question = $bank->questions()->create([
             'prompt' => 'Jawaban yang benar?', 'option_a' => 'A', 'option_b' => 'Benar',
-            'option_c' => 'C', 'option_d' => 'D', 'correct_option' => 'B',
+            'option_c' => 'C', 'option_d' => 'D', 'option_e' => 'E', 'correct_option' => 'B',
             'is_active' => true, 'sort_order' => 1,
         ]);
         $setting = LearningAssessmentSetting::query()->create([
@@ -62,6 +62,11 @@ class LearningProgressFlowTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Learning/Assessment')
                 ->has('questions', 1)
+                ->where('questions.0.options.0.key', 'A')
+                ->where('questions.0.options.1.key', 'B')
+                ->where('questions.0.options.2.key', 'C')
+                ->where('questions.0.options.3.key', 'D')
+                ->where('questions.0.options.4.key', 'E')
                 ->where('remainingSeconds', fn ($seconds) => $seconds > 0 && $seconds <= 600));
         $preAttempt = $tenant->learningAssessmentAttempts()->where('type', 'pre')->firstOrFail();
         $preAttempt->update(['started_at' => now()->subMinutes(11)]);

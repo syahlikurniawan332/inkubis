@@ -16,22 +16,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::updateOrCreate(
+        User::firstOrCreate(
             ['email' => 'superadmin@inkubis.test'],
             [
                 'name' => 'Super Admin Inkubis',
-                'password' => bcrypt('SuperAdmin2026!'),
+                'password' => bcrypt('password'),
                 'role' => 'super_admin',
-                'email_verified_at' => now(),
-            ]
-        );
-
-        User::updateOrCreate(
-            ['email' => 'user@inkubis.test'],
-            [
-                'name' => 'Calon Tenant',
-                'password' => bcrypt('User2026!'),
-                'role' => 'user',
                 'email_verified_at' => now(),
             ]
         );
@@ -61,5 +51,8 @@ class DatabaseSeeder extends Seeder
                 ['deskripsi' => $stage['deskripsi']]
             );
         }
+
+        $this->call(LearningContentSeeder::class);
+        $this->call(ClientLearningAssessmentSeeder::class);
     }
 }

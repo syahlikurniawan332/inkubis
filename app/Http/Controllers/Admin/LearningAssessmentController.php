@@ -55,7 +55,10 @@ class LearningAssessmentController extends Controller
     {
         $this->assertManagedBank($bank);
         $data = $this->validateQuestion($request);
-        $bank->questions()->create($data + ['sort_order' => $bank->questions()->max('sort_order') + 1]);
+        $bank->questions()->create($data + [
+            'explanation' => null,
+            'sort_order' => $bank->questions()->max('sort_order') + 1,
+        ]);
 
         return to_route('admin.learning.question-banks.index')->with('success', 'Soal berhasil ditambahkan.');
     }
@@ -64,7 +67,7 @@ class LearningAssessmentController extends Controller
     {
         $question->loadMissing('bank.material.classical.stage');
         $this->assertManagedBank($question->bank);
-        $question->update($this->validateQuestion($request));
+        $question->update($this->validateQuestion($request) + ['explanation' => null]);
         $this->deactivateInvalidSetting($question->bank->learning_material_id);
 
         return to_route('admin.learning.question-banks.index')->with('success', 'Soal berhasil diperbarui.');
@@ -124,14 +127,15 @@ class LearningAssessmentController extends Controller
             'questions.*.option_b' => ['required', 'string', 'max:2000'],
             'questions.*.option_c' => ['required', 'string', 'max:2000'],
             'questions.*.option_d' => ['required', 'string', 'max:2000'],
-            'questions.*.correct_option' => ['required', Rule::in(['A', 'B', 'C', 'D'])],
-            'questions.*.explanation' => ['nullable', 'string', 'max:5000'],
+            'questions.*.option_e' => ['required', 'string', 'max:2000'],
+            'questions.*.correct_option' => ['required', Rule::in(['A', 'B', 'C', 'D', 'E'])],
         ]);
 
         DB::transaction(function () use ($bank, $data) {
             $nextOrder = (int) $bank->questions()->max('sort_order') + 1;
             foreach ($data['questions'] as $question) {
                 $bank->questions()->create($question + [
+                    'explanation' => null,
                     'is_active' => true,
                     'sort_order' => $nextOrder++,
                 ]);
@@ -206,8 +210,8 @@ class LearningAssessmentController extends Controller
             'option_b' => ['required', 'string', 'max:2000'],
             'option_c' => ['required', 'string', 'max:2000'],
             'option_d' => ['required', 'string', 'max:2000'],
-            'correct_option' => ['required', Rule::in(['A', 'B', 'C', 'D'])],
-            'explanation' => ['nullable', 'string', 'max:5000'],
+            'option_e' => ['required', 'string', 'max:2000'],
+            'correct_option' => ['required', Rule::in(['A', 'B', 'C', 'D', 'E'])],
             'is_active' => ['required', 'boolean'],
         ]);
     }
